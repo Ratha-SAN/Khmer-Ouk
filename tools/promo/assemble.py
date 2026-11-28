@@ -81,7 +81,10 @@ run(['ffmpeg', '-y', '-v', 'error'] + inputs + ['-filter_complex', chain.rstrip(
 
 # the soundtrack: the game's Khmer roneat music under the game's own move, capture and win sounds, each when it is heard
 A = os.path.join(D, 'audio'); random.seed(7)
-ain = ['-i', os.path.join(A, 'music_khmer1.wav')]; mix = '[0]atrim=0:%.2f,afade=t=in:d=0.6,afade=t=out:st=%.2f:d=1.6,volume=0.75[m]' % (total, total - 1.6)
+# the ad's own track (music.js) when it has been made, else the game's khmer1 music; PROMO_MUSIC picks another file
+MUSIC = os.environ.get('PROMO_MUSIC') or ('music_ad.wav' if os.path.exists(os.path.join(A, 'music_ad.wav')) else 'music_khmer1.wav')
+fade_in = 0.02 if MUSIC == 'music_ad.wav' else 0.6   # (the ad track starts on a hit)
+ain = ['-i', os.path.join(A, MUSIC)]; mix = '[0]atrim=0:%.2f,afade=t=in:d=%.2f,afade=t=out:st=%.2f:d=1.6,volume=0.8[m]' % (total, fade_in, total - 1.6)
 labels = ['[m]']
 for j, (k, t) in enumerate(events):
     f = 'win.wav' if k.startswith('end_win') else ('capture%d.wav' if k == 'capture' else 'move%d.wav') % random.randint(0, 2) if not k.startswith('end_') else None
@@ -89,7 +92,7 @@ for j, (k, t) in enumerate(events):
     ain += ['-i', os.path.join(A, f)]
     n = len(ain) // 2 - 1
     mix += ';[%d]adelay=%d|%d,volume=%.2f[s%d]' % (n, int(t * 1000), int(t * 1000), 1.6 if k == 'capture' else 1.4, n); labels.append('[s%d]' % n)
-mix += ';%samix=inputs=%d:normalize=0:duration=first,alimiter=limit=0.95[a]' % (''.join(labels), len(labels))
+mix += ';%samix=inputs=%d:normalize=0:duration=first,alimiter=limit=0.95,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[a]' % (''.join(labels), len(labels))  # (-14 LUFS: the level TikTok / Reels / Shorts play at)
 audio = os.path.join(OUT, 'audio.m4a')
 run(['ffmpeg', '-y', '-v', 'error'] + ain + ['-filter_complex', mix, '-map', '[a]', '-ac', '2', '-c:a', 'aac', '-b:a', '192k', audio])
 

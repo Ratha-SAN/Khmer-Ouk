@@ -17,6 +17,7 @@ bash tools/promo/setup.sh                          # libraries + Khmer font into
 python3 -m http.server 8791 >/dev/null 2>&1 &      # the recorder opens http://127.0.0.1:8791/index.html
 cd tools/promo
 node audio.js                                      # music_khmer1.wav, move/capture/win sounds from the game's own synth
+node music.js                                      # music_ad.wav: the ad's own upbeat track (used instead of khmer1 when present)
 node overlays.js                                   # caption bands: ov/intro, play, themes, learn, win
 bash runall.sh                                     # the seven scenes, two at a time (about 55 min)
 node endcard.js                                    # ov/end.png, over a blurred frame of the play scene
@@ -58,8 +59,8 @@ The web link and the Telegram link are set with `PROMO_SITE` and `PROMO_TG` when
 
 Segments are joined with 0.35 s cross-fades. Game scenes are cropped to the board area
 (`crop=810:1150:0:290`) and scaled to 1080 wide; menu scenes show the whole phone screen on a blurred copy of
-itself. Both sit under a 387 px caption band. The music
-plays at 0.75 volume with fades; move, capture and win sounds are placed at the times the game
+itself. Both sit under a 387 px caption band. The music (`music.js`: an original 120 BPM track, roneat, chhing and skor over a kick and bass,
+timed to the video, with a build and an impact on the checkmate) plays under everything; move, capture and win sounds are placed at the times the game
 really played them. Output: H.264 CRF 17, AAC 192k, `+faststart`.
 
 `pos1.json` and `pos4.json` are the two start positions (the play/themes scenes and the mate).
