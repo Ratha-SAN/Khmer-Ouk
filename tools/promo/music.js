@@ -16,7 +16,7 @@ async function renderInPage({ SECS, WIN_AT, END_AT, what }) {
   const SR = 44100, ctx = new OfflineAudioContext(2, Math.ceil(SECS * SR), SR);
   const BPM = 120, BEAT = 60 / BPM, STEP = BEAT / 4, BAR = BEAT * 4;
   const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
-  const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -18; comp.knee.value = 10; comp.ratio.value = 3; comp.attack.value = 0.006; comp.release.value = 0.15;
+  const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.knee.value = 12; comp.ratio.value = 2; comp.attack.value = 0.01; comp.release.value = 0.35; // (gentle: it let the bars' tails through)
   const master = ctx.createGain(); master.gain.value = 0.8; master.connect(comp); comp.connect(ctx.destination);
   const verb = ctx.createConvolver(); { const n = SR * 2.2, ir = ctx.createBuffer(2, n, SR); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3); } verb.buffer = ir; }
   const verbIn = ctx.createGain(); verbIn.gain.value = 0.3; verbIn.connect(verb); verb.connect(master);
@@ -33,14 +33,27 @@ async function renderInPage({ SECS, WIN_AT, END_AT, what }) {
     fl.frequency.setValueAtTime(600, 0); fl.frequency.exponentialRampToValueAtTime(5000, 0.32); g.gain.setValueAtTime(0.0001, 0); g.gain.exponentialRampToValueAtTime(0.5, 0.16); g.gain.exponentialRampToValueAtTime(0.0001, 0.42);
     s.connect(fl); fl.connect(g); g.connect(out); s.start(0); s.stop(0.5);
   } else {
-    const LEAD = bus(0.62, -0.05, 0.32), KONG = bus(0.34, -0.3, 0.4), RON = bus(0.22, 0.3, 0.25), SAMPHO = bus(0.55, -0.1, 0.1), SKOR = bus(0.75, 0.05, 0.15), CHH = bus(0.3, 0.2, 0.25), GONG = bus(0.45, 0, 0.5);
+    const LEAD = bus(0.55, -0.05, 0.34), KONG = bus(0.34, -0.3, 0.4), RON = bus(0.22, 0.3, 0.25), SAMPHO = bus(0.55, -0.1, 0.1), SKOR = bus(0.75, 0.05, 0.15), CHH = bus(0.3, 0.2, 0.25), GONG = bus(0.45, 0, 0.5);
     // ---- voices ----
     const kong = (t, m, v = 1) => { const f = mtof(m); [[1, 0.5, 0.9], [2.02, 0.16, 0.5], [3.01, 0.08, 0.3], [4.1, 0.05, 0.2]].forEach(([k, g, d]) => osc('sine', f * k, t, KONG, g * v, 0.002, d)); nz(t, 0.01, KONG, 0.08 * v, 'bandpass', f * 6, 2); };
-    // roneat thek (the low xylophone, accompaniment): darker, softer
-    const roneat = (t, m, v = 1) => { const f = mtof(m); osc('triangle', f, t, RON, 0.5 * v, 0.003, 0.26); osc('sine', f * 2, t, RON, 0.08 * v, 0.002, 0.08); nz(t, 0.012, RON, 0.04 * v, 'bandpass', f * 3, 2); };
-    // roneat ek (the high xylophone, the lead): a hardwood key, bright strike, a short ring
-    const ek = (t, m, v = 1) => { const f = mtof(m); osc('triangle', f, t, LEAD, 0.55 * v, 0.0015, 0.34); osc('sine', f * 2, t, LEAD, 0.16 * v, 0.001, 0.14);
-      osc('sine', f * 3.93, t, LEAD, 0.09 * v, 0.001, 0.06); nz(t, 0.008, LEAD, 0.12 * v, 'bandpass', f * 5, 2.5); };
+    // a roneat bar: a hard strike that falls back at once, then the wooden bar and its resonator ringing on
+    // (an exponential tail, tau seconds per 1/e: about 1.5 s audible for the high bars, 2 s for the low ones)
+    const bar = (out, t, m, v, tau, bright) => {
+      const f = mtof(m);
+      const part = (k, g, a, tk, type) => { const o = ctx.createOscillator(), gn = ctx.createGain(); o.type = type || 'sine'; o.frequency.value = f * k;
+        gn.gain.setValueAtTime(0, t); gn.gain.linearRampToValueAtTime(g * v, t + a); gn.gain.setTargetAtTime(0, t + a, tk);
+        o.connect(gn); gn.connect(out); o.start(t); o.stop(t + a + tk * 7); };
+      part(1, 0.4, 0.002, tau);                     // the bar's note
+      part(1.002, 0.2, 0.014, tau * 1.6);           // the resonator under it: slower to speak, slower to fade
+      part(2, 0.05 * bright, 0.001, tau * 0.35);
+      part(3.93, 0.15 * bright, 0.001, 0.04);       // the bright wooden overtone of the strike
+      part(9.2, 0.04 * bright, 0.0008, 0.012);      // the mallet's knock
+      nz(t, 0.006, out, 0.07 * bright * v, 'bandpass', f * 5, 2);
+    };
+    // roneat thek (the low xylophone, accompaniment): darker, softer, longer
+    const roneat = (t, m, v = 1) => bar(RON, t, m, v, 0.42, 0.45);
+    // roneat ek (the high xylophone, the lead): brighter
+    const ek = (t, m, v = 1) => bar(LEAD, t, m, v, 0.3, 1);
     const chhing = (t, open, v = 1) => { nz(t, open ? 0.28 : 0.04, CHH, (open ? 0.35 : 0.5) * v, 'highpass', open ? 6500 : 5000); [3135, 4699, 6272].forEach((f, i) => osc('sine', f * (1 + i * 0.004), t, CHH, (open ? 0.05 : 0.02) * v, 0.001, open ? 0.35 : 0.04)); };
     const tup = (t, v = 1) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(78, t + 0.07); env(g, t, 0.002, 0.8 * v, 0.2); o.connect(g); g.connect(SAMPHO); o.start(t); o.stop(t + 0.3); };
     const tak = (t, v = 1) => { nz(t, 0.05, SAMPHO, 0.5 * v, 'bandpass', 2200, 1.5); osc('triangle', 420, t, SAMPHO, 0.25 * v, 0.001, 0.05); };
