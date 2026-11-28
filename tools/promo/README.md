@@ -1,8 +1,8 @@
 # Ouk Chatrang promo video (vertical, about 45 s)
 
 Scripts that record the real game in a headless browser and turn the recordings into a
-1080×1920 MP4 ad (about 48 s) with Khmer and English captions, the game's own music and
-sounds, and an end card with the web link (ouk.bykhmer.com) and a QR code that opens the game in Telegram.
+1080×1920 MP4 ad (about 48 s) with animated Khmer and English captions and labels, an original
+Khmer-style soundtrack under the game's own sounds, and an end card with the web link (ouk.bykhmer.com) and a QR code that opens the game in Telegram.
 
 Nothing generated is committed (recordings, audio, caption images, fonts, the MP4). Everything
 goes in one working folder, `$PROMO_WORK` (default `/tmp/ouk-promo`), and can be rebuilt.
@@ -17,11 +17,10 @@ bash tools/promo/setup.sh                          # libraries + Khmer font into
 python3 -m http.server 8791 >/dev/null 2>&1 &      # the recorder opens http://127.0.0.1:8791/index.html
 cd tools/promo
 node audio.js                                      # music_khmer1.wav, move/capture/win sounds from the game's own synth
-node music.js                                      # music_ad.wav: the ad's own upbeat track (used instead of khmer1 when present)
-node overlays.js                                   # caption bands: ov/intro, play, themes, learn, win
+node music.js                                      # music_ad.wav (the ad's own Khmer-style track), tap.wav, whoosh.wav
 bash runall.sh                                     # the seven scenes, two at a time (about 55 min)
 node endcard.js                                    # ov/end.png, over a blurred frame of the play scene
-python3 assemble.py                                # -> $PROMO_WORK/ouk-chatrang-promo-vertical.mp4
+python3 assemble.py                                # footage + animated overlay (anim.js) + sound -> $PROMO_WORK/ouk-chatrang-promo-vertical.mp4
 ```
 
 `runall.sh` writes `$PROMO_WORK/all.done` when all seven scenes are recorded, and a log per scene
@@ -59,8 +58,13 @@ The web link and the Telegram link are set with `PROMO_SITE` and `PROMO_TG` when
 
 Segments are joined with 0.35 s cross-fades. Game scenes are cropped to the board area
 (`crop=810:1150:0:290`) and scaled to 1080 wide; menu scenes show the whole phone screen on a blurred copy of
-itself. Both sit under a 387 px caption band. The music (`music.js`: an original 120 BPM track, roneat, chhing and skor over a kick and bass,
-timed to the video, with a build and an impact on the checkmate) plays under everything; move, capture and win sounds are placed at the times the game
-really played them. Output: H.264 CRF 17, AAC 192k, `+faststart`.
+itself. Both sit under a 387 px caption band. The captions, the labels that say what is on screen, the tap ripples
+and the end card's pulse are one animated overlay (`anim.js`, transparent PNG frames over the footage).
+
+The music (`music.js`) is an original track in the style of a Khmer pinpeat / pradal serey ensemble: a sralai
+lead, kong vong, roneat octave rolls, sampho, skor thom and chhing, timed to the video (a build and an impact on the
+checkmate). It sits well under the game's own move, capture and win sounds (placed at the times the game really
+played them) and ducks further while they play; soft taps mark the touches and a whoosh each theme change.
+The mix is normalized to -16 LUFS (`PROMO_MUSIC_VOL` sets the music level, default 0.36). Output: H.264 CRF 17, AAC 192k, `+faststart`.
 
 `pos1.json` and `pos4.json` are the two start positions (the play/themes scenes and the mate).

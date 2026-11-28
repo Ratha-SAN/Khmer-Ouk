@@ -47,5 +47,8 @@ html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#140c06
   <div class="note">ទូរស័ព្ទ · កុំព្យូទ័រ — <span class="en">phone · computer · no download</span></div>
 </div></body></html>`);
   await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(500);
-  fs.mkdirSync(WORK + '/ov', { recursive: true }); await p.screenshot({ path: WORK + '/ov/end.png' }); await b.close(); console.log('end card');
+  fs.mkdirSync(WORK + '/ov', { recursive: true }); await p.screenshot({ path: WORK + '/ov/end.png' });
+  // where the link button and the QR code are, for the pulse in the animated overlay (anim.js)
+  const rects = await p.evaluate(() => Object.fromEntries(['.btn', '.qr'].map((k) => { const r = document.querySelector(k).getBoundingClientRect(); return [k.slice(1), [r.left, r.top, r.width, r.height].map(Math.round)]; })));
+  fs.writeFileSync(WORK + '/ov/end.json', JSON.stringify(rects)); await b.close(); console.log('end card');
 })();
