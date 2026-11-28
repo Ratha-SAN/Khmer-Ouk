@@ -1,6 +1,6 @@
 // An original track for the ad in the style of a Khmer pinpeat / pradal serey ensemble (120 BPM, D major pentatonic):
-// a sralai (quadruple-reed oboe) lead with slides and vibrato, kong vong (gong circle) on the beat, roneat ek
-// (xylophone) octave rolls, sampho and skor thom drums and the chhing's "chhing-chhap". Rendered offline with Web Audio
+// a roneat ek (high xylophone) lead in octaves with tremolo rolls, roneat thek (low xylophone) under it, kong vong
+// (gong circle) on the beat, sampho and skor thom drums and the chhing's "chhing-chhap". Rendered offline with Web Audio
 // in headless Chromium (no samples, nothing licensed) and timed to the video: a gong on the first frame, a build into
 // the checkmate (an impact when the win sound plays), the fullest part under the end card, a final gong.
 // Also makes two small effects for the video: tap.wav (a soft wooden tap) and whoosh.wav (a theme change).
@@ -33,37 +33,27 @@ async function renderInPage({ SECS, WIN_AT, END_AT, what }) {
     fl.frequency.setValueAtTime(600, 0); fl.frequency.exponentialRampToValueAtTime(5000, 0.32); g.gain.setValueAtTime(0.0001, 0); g.gain.exponentialRampToValueAtTime(0.5, 0.16); g.gain.exponentialRampToValueAtTime(0.0001, 0.42);
     s.connect(fl); fl.connect(g); g.connect(out); s.start(0); s.stop(0.5);
   } else {
-    const SRALAI = bus(0.5, 0, 0.35), KONG = bus(0.34, -0.3, 0.4), RON = bus(0.3, 0.3, 0.3), SAMPHO = bus(0.55, -0.1, 0.1), SKOR = bus(0.75, 0.05, 0.15), CHH = bus(0.3, 0.2, 0.25), GONG = bus(0.45, 0, 0.5);
+    const LEAD = bus(0.62, -0.05, 0.32), KONG = bus(0.34, -0.3, 0.4), RON = bus(0.22, 0.3, 0.25), SAMPHO = bus(0.55, -0.1, 0.1), SKOR = bus(0.75, 0.05, 0.15), CHH = bus(0.3, 0.2, 0.25), GONG = bus(0.45, 0, 0.5);
     // ---- voices ----
     const kong = (t, m, v = 1) => { const f = mtof(m); [[1, 0.5, 0.9], [2.02, 0.16, 0.5], [3.01, 0.08, 0.3], [4.1, 0.05, 0.2]].forEach(([k, g, d]) => osc('sine', f * k, t, KONG, g * v, 0.002, d)); nz(t, 0.01, KONG, 0.08 * v, 'bandpass', f * 6, 2); };
-    const roneat = (t, m, v = 1) => { const f = mtof(m); osc('triangle', f, t, RON, 0.5 * v, 0.002, 0.22); osc('sine', f * 3.9, t, RON, 0.07 * v, 0.001, 0.05); nz(t, 0.01, RON, 0.07 * v, 'bandpass', f * 4, 2); };
+    // roneat thek (the low xylophone, accompaniment): darker, softer
+    const roneat = (t, m, v = 1) => { const f = mtof(m); osc('triangle', f, t, RON, 0.5 * v, 0.003, 0.26); osc('sine', f * 2, t, RON, 0.08 * v, 0.002, 0.08); nz(t, 0.012, RON, 0.04 * v, 'bandpass', f * 3, 2); };
+    // roneat ek (the high xylophone, the lead): a hardwood key, bright strike, a short ring
+    const ek = (t, m, v = 1) => { const f = mtof(m); osc('triangle', f, t, LEAD, 0.55 * v, 0.0015, 0.34); osc('sine', f * 2, t, LEAD, 0.16 * v, 0.001, 0.14);
+      osc('sine', f * 3.93, t, LEAD, 0.09 * v, 0.001, 0.06); nz(t, 0.008, LEAD, 0.12 * v, 'bandpass', f * 5, 2.5); };
     const chhing = (t, open, v = 1) => { nz(t, open ? 0.28 : 0.04, CHH, (open ? 0.35 : 0.5) * v, 'highpass', open ? 6500 : 5000); [3135, 4699, 6272].forEach((f, i) => osc('sine', f * (1 + i * 0.004), t, CHH, (open ? 0.05 : 0.02) * v, 0.001, open ? 0.35 : 0.04)); };
     const tup = (t, v = 1) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(78, t + 0.07); env(g, t, 0.002, 0.8 * v, 0.2); o.connect(g); g.connect(SAMPHO); o.start(t); o.stop(t + 0.3); };
     const tak = (t, v = 1) => { nz(t, 0.05, SAMPHO, 0.5 * v, 'bandpass', 2200, 1.5); osc('triangle', 420, t, SAMPHO, 0.25 * v, 0.001, 0.05); };
     const skor = (t, v = 1) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(95, t); o.frequency.exponentialRampToValueAtTime(48, t + 0.25); env(g, t, 0.003, 0.9 * v, 0.55); o.connect(g); g.connect(SKOR); o.start(t); o.stop(t + 0.7); nz(t, 0.04, SKOR, 0.25 * v, 'lowpass', 700); };
     const gong = (t, m, v = 1) => { const f = mtof(m); [[1, 0.5, 3.2], [1.48, 0.2, 2.2], [2.16, 0.14, 1.6], [2.9, 0.08, 1.0]].forEach(([k, g, d]) => osc('sine', f * k, t, GONG, g * v, 0.006, d)); nz(t, 0.04, GONG, 0.1 * v, 'lowpass', 900); };
-    // the sralai: one reed voice per phrase, sliding between notes (with an upper grace note on long ones), vibrato
-    // that grows on held notes, and a breath of air; notes are [step, midi, length in 16ths]
-    const sralai = (t0, notes, v = 1) => {
-      const o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), lfo = ctx.createOscillator(), lfoG = ctx.createGain(), vg = ctx.createGain();
-      o1.type = 'sawtooth'; o2.type = 'square'; o2.detune.value = 6; lfo.frequency.value = 5.6; lfoG.gain.value = 0;
-      lfo.connect(lfoG); lfoG.connect(o1.frequency); lfoG.connect(o2.frequency);
-      const sum = ctx.createGain(); o1.connect(sum); o2.connect(sum);
-      [[1150, 3, 1], [2650, 4, 0.55], [3600, 0.7, 0.18]].forEach(([f, q, g], i) => { const fl = ctx.createBiquadFilter(), fg = ctx.createGain(); fl.type = i === 2 ? 'lowpass' : 'bandpass'; fl.frequency.value = f; fl.Q.value = q; fg.gain.value = g; sum.connect(fl); fl.connect(fg); fg.connect(vg); });
-      const air = ctx.createBufferSource(), airF = ctx.createBiquadFilter(), airG = ctx.createGain(); air.buffer = noise; air.loop = true; airF.type = 'bandpass'; airF.frequency.value = 2600; airF.Q.value = 1.2; airG.gain.value = 0.05; air.connect(airF); airF.connect(airG); airG.connect(vg);
-      vg.gain.value = 0.0001; vg.connect(SRALAI);
-      const first = mtof(notes[0][1]); o1.frequency.setValueAtTime(first, t0); o2.frequency.setValueAtTime(first, t0);
-      notes.forEach(([s, m, len], i) => {
-        const t = t0 + s * STEP, d = len * STEP, f = mtof(m), up = mtof(m + (m % 12 === 2 || m % 12 === 9 ? 2 : 3));
-        [o1, o2].forEach((o) => { if (len >= 4 && i > 0) { o.frequency.setTargetAtTime(up, Math.max(0, t - 0.012), 0.01); o.frequency.setTargetAtTime(f, t + 0.05, 0.02); } else o.frequency.setTargetAtTime(f, Math.max(0, t - 0.012), 0.018); });
-        vg.gain.setTargetAtTime(0.5 * v, t, 0.012);                                   // tongue the note
-        if (len >= 4) { lfoG.gain.setTargetAtTime(0, t, 0.02); lfoG.gain.setTargetAtTime(f * 0.012, t + d * 0.35, 0.12); } else lfoG.gain.setTargetAtTime(f * 0.004, t, 0.05);
-        vg.gain.setTargetAtTime(0.32 * v, t + d - 0.035, 0.01);                       // a small dip before the next
-      });
-      const last = notes[notes.length - 1], tEnd = t0 + (last[0] + last[2]) * STEP;
-      vg.gain.setTargetAtTime(0.0001, tEnd - 0.03, 0.05);
-      [o1, o2, lfo, air].forEach((o) => { o.start(Math.max(0, t0 - 0.02)); o.stop(tEnd + 0.4); });
-    };
+    // the lead: the roneat ek plays the tune in octaves (both mallets), and rolls (a fast tremolo) through the long
+    // notes the way roneat players sustain them; a little grace note from below on the long ones
+    const lead = (t0, notes, v = 1) => notes.forEach(([st, m, len], i) => {
+      const t = t0 + st * STEP;
+      if (len >= 4 && i > 0) ek(t - STEP / 2, m - (m % 12 === 2 || m % 12 === 9 ? 2 : 3), 0.45 * v);
+      if (len >= 3) { const n = Math.round(len * 2) - 1; for (let k = 0; k < n; k++) { const tk = t + k * STEP / 2, fade = 1 - 0.35 * k / n; ek(tk, k % 2 ? m - 12 : m, (k ? 0.55 : 1) * fade * v); } }
+      else { ek(t, m, v); ek(t + 0.012, m - 12, 0.5 * v); }
+    });
     // ---- the tune: four two-bar phrases (D major pentatonic: D E F# A B) ----
     const P = [
       [[0, 81, 4], [4, 83, 2], [6, 81, 2], [8, 78, 4], [12, 76, 2], [14, 78, 2], [16, 81, 6], [22, 78, 2], [24, 76, 4], [28, 74, 4]],
@@ -89,10 +79,10 @@ async function renderInPage({ SECS, WIN_AT, END_AT, what }) {
         if (busy) { skor(t0, 0.9); if (half) skor(t0 + 14 * STEP, 0.6); }
         if (bar % 4 === 3) [12, 13, 14, 15].forEach((st, i) => tak(t0 + st * STEP, 0.5 + i * 0.15));
       }
-      // the melody: the sralai leads; the kong vong strikes its notes on each beat; the roneat ek plays octave rolls
-      if (half === 0) sralai(t0, ph, build ? 0.75 : 1);
+      // the melody: the roneat ek leads; the kong vong strikes its notes on each beat; the roneat thek keeps eighths
+      if (half === 0) lead(t0, ph, build ? 0.7 : 1);
       for (let beat = 0; beat < 4; beat++) { const st = half * 16 + beat * 4, m = noteAt(ph, st); kong(t0 + beat * BEAT, m - 12, beat === 0 ? 0.9 : 0.6); }
-      if (busy && !build) for (let st = 0; st < 16; st += (s === 'B' ? 2 : 1)) { const m = noteAt(ph, half * 16 + st); roneat(t0 + st * STEP, st % 2 ? m - 12 : m, st % 4 === 0 ? 0.8 : 0.5); }
+      if (busy && !build) for (let st = 0; st < 16; st += 2) { const m = noteAt(ph, half * 16 + st) - 12; roneat(t0 + st * STEP, st % 4 ? m - 12 : m, st % 8 === 0 ? 0.9 : 0.6); }
       if (bar % 4 === 0 && !build) gong(t0, 50, 0.7);
     }
     // the build: the roneat rolls faster and louder, the skor rolls and speeds up, into the checkmate
