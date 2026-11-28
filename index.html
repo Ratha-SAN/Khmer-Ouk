@@ -25,6 +25,22 @@
     var tg = /tgWebApp(Data|Version|Platform)=/.test(location.hash || '');
     try { if (tg) sessionStorage.setItem('oukTgApp', '1'); else tg = sessionStorage.getItem('oukTgApp') === '1'; } catch (e) {}
     window.__oukTgApp = tg;
+    // where the game was opened from, put on every analytics event and on the session record:
+    // 'tgapp' (Telegram Mini App), 'pwa' (installed to the home screen) or 'web'
+    var standalone = false;
+    try { standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) {}
+    window.__oukSource = tg ? 'tgapp' : standalone ? 'pwa' : 'web';
+    var tgInfo = { platform: '', version: '' };
+    if (tg) {
+      var hp = function (k) { var m = (location.hash || '').match(new RegExp('[#&]' + k + '=([^&]*)')); return m ? decodeURIComponent(m[1]) : ''; };
+      try {
+        var saved = JSON.parse(sessionStorage.getItem('oukTgInfo') || '{}');
+        tgInfo.platform = hp('tgWebAppPlatform') || saved.platform || '';
+        tgInfo.version = hp('tgWebAppVersion') || saved.version || '';
+        sessionStorage.setItem('oukTgInfo', JSON.stringify(tgInfo));
+      } catch (e) {}
+    }
+    window.__oukTgInfo = tgInfo;
     if (!tg) return;
     document.documentElement.classList.add('tg-app');
     var sc = document.createElement('script');
@@ -3198,8 +3214,12 @@
       firebase.initializeApp(firebaseConfig);
       if (firebase.analytics) {
         var analytics = firebase.analytics();
+        // every event says where the game was opened from (app_source: tgapp / pwa / web), as a user property
+        // and as an event parameter, so any report can be split Telegram vs website
+        var appSource = window.__oukSource || 'web';
+        try { analytics.setUserProperties({ app_source: appSource }); } catch (e) {}
         window.__oukTrack = function (name, params) {
-          try { analytics.logEvent(name, params); } catch (e) {}
+          try { analytics.logEvent(name, Object.assign({ app_source: appSource }, params || {})); } catch (e) {}
         };
       }
       if (firebase.firestore) {
@@ -3210,7 +3230,10 @@
         sessionRef.set({
           sessionId: sessionId,
           startTime: firebase.firestore.FieldValue.serverTimestamp(),
-          userAgent: navigator.userAgent
+          userAgent: navigator.userAgent,
+          source: window.__oukSource || 'web', // tgapp / pwa / web (Telegram on iPhone has no "Telegram" in userAgent)
+          tgPlatform: (window.__oukTgInfo && window.__oukTgInfo.platform) || null,
+          tgVersion: (window.__oukTgInfo && window.__oukTgInfo.version) || null
         }).catch(function (err) { console.warn('Firestore session start failed:', err); });
         // Captures a Google/Apple profile (uid/email/displayName/provider)
         // so the same account is recognized on a later sign-in -- upserted
@@ -18366,8 +18389,17 @@ applyRulesLang();
 // and en string; the modal below renders them bilingually and the small
 // dot on the "What's New" button auto-clears once a player has opened it
 // for the current APP_VERSION (tracked in localStorage).
-const APP_VERSION = '1.6.122';
+const APP_VERSION = '1.6.123';
 const WHATS_NEW = [
+  {
+    version: '1.6.123',
+    date: '2026-11-28',
+    title: { kh: 'ស្ថិតិ៖ ដឹងថាអ្នកលេងមកពី Telegram ឬគេហទំព័រ', en: 'Stats: Telegram vs website' },
+    items: [
+      { kh: 'ស្ថិតិនីមួយៗ (ហ្គេម ការឈ្នះ ល្បែងប្រាជ្ញា...) ឥឡូវកត់ថាហ្គេមត្រូវបានបើកពី Telegram ពីអេក្រង់ដើម ឬពីគេហទំព័រ', en: 'Every stat (games, wins, puzzles...) now records whether the game was opened in Telegram, from the home screen or on the website' },
+      { kh: 'មិនកត់ឈ្មោះ ឬលេខសម្គាល់ Telegram របស់អ្នកទេ', en: 'Your Telegram name and ID are not recorded' }
+    ]
+  },
   {
     version: '1.6.122',
     date: '2026-11-22',
