@@ -4,14 +4,22 @@ D = os.environ.get('PROMO_WORK', '/tmp/ouk-promo')  # recordings, audio, caption
 OUT = os.path.join(D, 'out'); os.makedirs(OUT, exist_ok=True)
 FPS, XF = 30, 0.35            # frame rate, cross-fade length between scenes
 # scene clips: (clip, clip start, clip end, [(overlay, from, to) in segment time], segment length)
-SEGS = [
-    ('play',   0.00, 9.50, [('intro', 0, 3.6), ('play', 3.6, 99)], 9.60),
-    ('themes', 0.05, 5.60, [('themes', 0, 99)], 5.55),
-    ('learn',  0.05, 5.60, [('learn', 0, 99)], 5.55),
-    ('win',    0.40, 6.40, [('win', 0, 99)], 5.60),
+SEGS = [  # (clip, from, to, captions, length, framing)
+    ('start',  0.05, 6.50, [('intro', 0, 3.4), ('tap', 3.4, 99)], 6.40, 'full'),
+    ('menu',   0.10, 7.10, [('modes', 0, 3.0), ('levels', 3.0, 99)], 7.00, 'full'),
+    ('play',   0.00, 9.50, [('play', 0, 99)], 9.60, 'game'),
+    ('themes', 0.05, 5.60, [('themes', 0, 99)], 5.55, 'game'),
+    ('learn',  0.05, 5.60, [('learn', 0, 99)], 5.55, 'game'),
+    ('win',    0.40, 6.40, [('win', 0, 99)], 5.60, 'game'),
 ]
-END_LEN = 5.10
-GAME = "crop=810:1150:0:290,scale=1080:1533:flags=lanczos,pad=1080:1920:0:387:color=0x140c06"
+END_LEN = 7.00
+# 'game': the board area of the phone screen, under the caption band; 'full': the whole phone screen (menus and
+# pages), under the caption band, on a blurred copy of itself
+FRAMING = {
+    'game': 'crop=810:1150:0:290,scale=1080:1533:flags=lanczos,pad=1080:1920:0:387:color=0x140c06[v0]',
+    'full': 'split[fa][fb];[fa]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=40:2,eq=brightness=-0.3[fbg];'
+            '[fb]scale=-2:1533:flags=lanczos[ffg];[fbg][ffg]overlay=(W-w)/2:387[v0]',
+}
 def run(cmd): subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
 
 def footage(name, a, b, L):
@@ -30,11 +38,12 @@ def footage(name, a, b, L):
         fh.write("file '%s'\n" % sel[-1]['f'])
     return lst, tl['sfx']
 
-def segment(i, name, a, b, ovs, L):
+def segment(i, name, a, b, ovs, L, framing):
     lst, sfx = footage(name, a, b, L)
     out = os.path.join(OUT, 'seg%d.mp4' % i)
     inputs = ['-f', 'concat', '-safe', '0', '-i', lst]
-    chain = '[0]%s,fps=%d,trim=duration=%.3f,setpts=PTS-STARTPTS[v0]' % (GAME, FPS, L)
+    # (the last frame is held if the clip runs short, so every segment is exactly L long)
+    chain = '[0]fps=%d,tpad=stop_mode=clone:stop_duration=3,trim=duration=%.3f,setpts=PTS-STARTPTS,%s' % (FPS, L, FRAMING[framing])
     for k, (ov, t0, t1) in enumerate(ovs):
         inputs += ['-loop', '1', '-t', str(L), '-i', os.path.join(D, 'ov', ov + '.png')]
         fin = 'fade=in:st=%.2f:d=0.35:alpha=1' % t0 if t0 > 0 else 'null'
@@ -47,13 +56,13 @@ def endcard():
     out = os.path.join(OUT, 'seg_end.mp4')
     # a slow push-in on the end card
     run(['ffmpeg', '-y', '-v', 'error', '-loop', '1', '-t', str(END_LEN), '-i', os.path.join(D, 'ov', 'end.png'),
-         '-vf', "scale=2160:3840,zoompan=z='1+0.035*on/%d':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=1080x1920:fps=%d,format=yuv420p" % (int(END_LEN * FPS), FPS),
+         '-vf', "scale=2160:3840,zoompan=z='1+0.02*on/%d':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=1080x1920:fps=%d,format=yuv420p" % (int(END_LEN * FPS), FPS),
          '-frames:v', str(int(END_LEN * FPS)), '-c:v', 'libx264', '-preset', 'medium', '-crf', '16', '-pix_fmt', 'yuv420p', out])
     return out
 
 segs, events, start = [], [], 0.0
-for i, (name, a, b, ovs, L) in enumerate(SEGS):
-    path, ev = segment(i, name, a, b, ovs, L)
+for i, (name, a, b, ovs, L, framing) in enumerate(SEGS):
+    path, ev = segment(i, name, a, b, ovs, L, framing)
     segs.append((path, L)); events += [(k, start + t) for k, t in ev]
     start += L - XF
 segs.append((endcard(), END_LEN))
@@ -83,7 +92,7 @@ mix += ';%samix=inputs=%d:normalize=0:duration=first,alimiter=limit=0.95[a]' % (
 audio = os.path.join(OUT, 'audio.m4a')
 run(['ffmpeg', '-y', '-v', 'error'] + ain + ['-filter_complex', mix, '-map', '[a]', '-ac', '2', '-c:a', 'aac', '-b:a', '192k', audio])
 
-final = os.path.join(D, 'ouk-chatrang-promo-30s-vertical.mp4')
+final = os.path.join(D, 'ouk-chatrang-promo-vertical.mp4')
 run(['ffmpeg', '-y', '-v', 'error', '-i', video, '-i', audio, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'copy', '-shortest', '-movflags', '+faststart', final])
 print('total %.2f s, sounds %s' % (total, [(k, round(t, 2)) for k, t in events]))
 print(final)

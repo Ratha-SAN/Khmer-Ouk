@@ -3,7 +3,7 @@ const WORK = process.env.PROMO_WORK || '/tmp/ouk-promo'; fs.mkdirSync(WORK + '/a
 (async () => {
   const { b, p, errs } = await R.open({ K: 1, dsf: 1 }); await R.load(p);
   const save = (name, r) => { fs.writeFileSync(WORK + '/audio/' + name + '.wav', Buffer.from(r.wav, 'base64')); console.log(name, 'peak', r.peak && r.peak.toFixed ? r.peak.toFixed(2) : r.peak); };
-  save('music_khmer1', await p.evaluate(() => window.__ouk.debugRenderMusic('khmer1', 32)));
+  save('music_khmer1', await p.evaluate(() => window.__ouk.debugRenderMusic('khmer1', 62)));
   for (const k of ['move', 'capture']) for (let i = 0; i < 3; i++) save(k + i, await p.evaluate((k) => window.__ouk.debugRenderSfx('traditional', k, 1.2), k));
   // the win fanfare, as the game plays it: a rising pentatonic roneat run and a gong (playEndSound), drawn here the
   // same way the game's roneat and gong voices are (a triangle strike with a bright overtone, a gong of four partials)

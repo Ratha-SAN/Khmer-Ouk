@@ -24,8 +24,14 @@ const pages = {
     <div class="en" style="font-size:40px;letter-spacing:10px;color:#f0c35e;font-weight:600">OUK CHATRANG</div></div></div>
     <div style="font-size:52px;font-weight:700;margin-top:22px">អុកខ្មែរ · លេងឥតគិតថ្លៃ</div>
     <div class="en enl" style="font-size:40px;font-weight:500;opacity:.9">Khmer chess · free to play</div></div>`,
+  tap: `<div class="band"></div><div class="cap"><div class="kh">ចុចម្ដង ចូលលេងភ្លាម</div><div class="en enl">One tap and you're playing</div>
+    <div class="chip">គ្មានការដំឡើង · <span class="en">no download needed</span></div></div>`,
+  modes: `<div class="band"></div><div class="cap"><div class="kh">ជ្រើសរបៀបលេង</div><div class="en enl">Computer · 2 players · online</div>
+    <div class="chip">អញ្ជើញមិត្តភក្ដិ · <span class="en">invite a friend</span></div></div>`,
+  levels: `<div class="band"></div><div class="cap"><div class="kh">៦ កម្រិតកុំព្យូទ័រ</div><div class="en enl">6 computer levels</div>
+    <div class="chip">ពីអ្នកចាប់ផ្ដើម ដល់អ្នកជំនាញ · <span class="en">Starter to Expert</span></div></div>`,
   play: `<div class="band"></div><div class="cap"><div class="kh">លេងជាមួយកុំព្យូទ័រ</div><div class="en enl">Play the computer</div>
-    <div class="chip">៦ កម្រិត ពីងាយដល់ពិបាក · <span class="en">6 levels</span></div></div>`,
+    <div class="chip">គូប្រកួតឆ្លាតវៃ · <span class="en">a smart opponent</span></div></div>`,
   themes: `<div class="band"></div><div class="cap"><div class="kh">ស្បែកស្រស់ស្អាតជាង ២០</div><div class="en enl">20+ beautiful themes</div>
     <div class="chip">3D និង 2D · <span class="en">3D and 2D</span></div></div>`,
   learn: `<div class="band"></div><div class="cap"><div class="kh" style="font-size:84px">រៀនលេង · ល្បែងប្រាជ្ញា</div><div class="en enl">Learn to play · daily puzzles</div>

@@ -18,6 +18,8 @@ if [ ! -d package/files ]; then
   t="$(npm pack @fontsource/noto-sans-khmer@5.0.8 --silent | tail -1)"
   tar -xzf "$t"
 fi
+mkdir -p "$W/cache/qr"
+[ -d "$W/cache/qr/node_modules/qrcode" ] || (cd "$W/cache/qr" && npm install --silent --no-audit --no-fund qrcode@1.5.4)   # the end card's Telegram QR code
 command -v ffmpeg >/dev/null || echo "note: ffmpeg is missing (needed by assemble.py): apt-get install -y ffmpeg"
 node -e "require('playwright')" 2>/dev/null || echo "note: Playwright is missing (needed by the recorder)"
 echo "promo cache ready in $W/cache"

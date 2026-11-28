@@ -1,8 +1,8 @@
-# Ouk Chatrang promo video (vertical, 30 s)
+# Ouk Chatrang promo video (vertical, about 45 s)
 
 Scripts that record the real game in a headless browser and turn the recordings into a
-1080×1920, about 30-second MP4 ad with Khmer and English captions, the game's own music
-and sounds, and a "Play free · oukkhmer.com" end card.
+1080×1920 MP4 ad (about 45 s) with Khmer and English captions, the game's own music and
+sounds, and an end card with the web link (ouk.bykhmer.com) and a QR code that opens the game in Telegram.
 
 Nothing generated is committed (recordings, audio, caption images, fonts, the MP4). Everything
 goes in one working folder, `$PROMO_WORK` (default `/tmp/ouk-promo`), and can be rebuilt.
@@ -18,12 +18,12 @@ python3 -m http.server 8791 >/dev/null 2>&1 &      # the recorder opens http://1
 cd tools/promo
 node audio.js                                      # music_khmer1.wav, move/capture/win sounds from the game's own synth
 node overlays.js                                   # caption bands: ov/intro, play, themes, learn, win
-bash runall.sh                                     # the four scenes, two at a time (about 30 min)
+bash runall.sh                                     # the six scenes, two at a time (about 45 min)
 node endcard.js                                    # ov/end.png, over a blurred frame of the play scene
-python3 assemble.py                                # -> $PROMO_WORK/ouk-chatrang-promo-30s-vertical.mp4
+python3 assemble.py                                # -> $PROMO_WORK/ouk-chatrang-promo-vertical.mp4
 ```
 
-`runall.sh` writes `$PROMO_WORK/all.done` when all four scenes are recorded, and a log per scene
+`runall.sh` writes `$PROMO_WORK/all.done` when all six scenes are recorded, and a log per scene
 (`log_play.txt` …). One scene can be re-recorded alone: `K=110 node scene.js win`.
 
 ## How the recording works
@@ -44,14 +44,20 @@ slows the page's whole clock instead (`rec.js`):
 
 | Segment | Length | What happens | Caption |
 |---|---|---|---|
-| play | 9.6 s | Wood theme; White's Ses takes a Tuuk, the computer (level 3) replies, White moves again. The intro title is shown for the first 3.6 s | អុកចត្រង្គ / OUK CHATRANG, then លេងជាមួយកុំព្យូទ័រ / Play the computer · ៦ កម្រិត · 6 levels |
+| start | 6.4 s | The start page a new player sees; Play now is tapped and the board appears. Whole phone screen | អុកចត្រង្គ / OUK CHATRANG · free to play, then ចុចម្ដង ចូលលេងភ្លាម / One tap and you're playing |
+| menu | 7.0 s | The play menu (computer, 2 players, online, invite, learn), then More options with the six computer levels; Expert is picked. Whole phone screen | ជ្រើសរបៀបលេង / Computer · 2 players · online, then ៦ កម្រិតកុំព្យូទ័រ / 6 computer levels |
+| play | 9.6 s | Wood theme; White's Ses takes a Tuuk, the computer replies, White moves again | លេងជាមួយកុំព្យូទ័រ / Play the computer |
 | themes | 5.55 s | The board changes theme four times | ស្បែកស្រស់ស្អាតជាង ២០ / 20+ beautiful themes |
 | learn | 5.55 s | A first lesson puzzle solved | រៀនលេង · ល្បែងប្រាជ្ញា / Learn to play · daily puzzles |
 | win | 5.6 s | A smothered mate (e5–f7) and the win screen | អុកងាប់! / Checkmate: you win! |
-| end card | 5.1 s | Logo, "Play free now", the oukkhmer.com button, Phone / Computer / Telegram, a slow push-in | |
+| end card | 7.0 s | Logo, "Play free now", the ouk.bykhmer.com button, a Telegram QR code (t.me/Oukkhmerbot), a slow push-in | |
 
-Segments are joined with 0.35 s cross-fades. Each frame is cropped to the board area
-(`crop=810:1150:0:290`), scaled to 1080 wide and placed under a 387 px caption band. The music
+The web link and the Telegram link are set with `PROMO_SITE` and `PROMO_TG` when running `endcard.js`
+(defaults: `ouk.bykhmer.com`, `https://t.me/Oukkhmerbot`).
+
+Segments are joined with 0.35 s cross-fades. Game scenes are cropped to the board area
+(`crop=810:1150:0:290`) and scaled to 1080 wide; menu scenes show the whole phone screen on a blurred copy of
+itself. Both sit under a 387 px caption band. The music
 plays at 0.75 volume with fades; move, capture and win sounds are placed at the times the game
 really played them. Output: H.264 CRF 17, AAC 192k, `+faststart`.
 

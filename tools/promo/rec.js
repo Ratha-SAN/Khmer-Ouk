@@ -45,7 +45,7 @@ exports.load = async function (p) {
   });
 };
 // a clean picture: no buttons, clocks, banners or toolbar -- only the board, the title and the player cards
-exports.clean = (p) => p.addStyleTag({ content: '#hud,#camControls,#movelist,#fullscreenBtn,#topBtns,#viewBtns,#panelToggle,#settingsBtn,#zoomBtns,.mobileBar,#mobileUiRoot,#learnBanner,#installBanner,#updateBar,#thinking,#statusBar,#status,#countPanel,#adBannerBar,#onlineThinkingTip{display:none!important}' });
+exports.clean = (p) => p.addStyleTag({ content: '#hud,#camControls,#movelist,#fullscreenBtn,#topBtns,#viewBtns,#panelToggle,#settingsBtn,#zoomBtns,.mobileBar,#mobileUiRoot,#learnBanner,#installBanner,#updateBar,#thinking,#statusBar,#status,#countPanel,#adBannerBar,#onlineThinkingTip,#toastNotice{display:none!important}' });
 // record `secs` of (slow) page time; `start` runs in the page at the beginning (its setTimeouts are in page time)
 exports.record = async function (p, dir, secs, start) {
   fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
