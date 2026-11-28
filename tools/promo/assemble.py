@@ -55,7 +55,7 @@ def segment(i, name, a, b, ovs, L, framing):
 def endcard():
     out = os.path.join(OUT, 'seg_end.mp4')
     # a slow push-in on the end card
-    run(['ffmpeg', '-y', '-v', 'error', '-loop', '1', '-t', str(END_LEN), '-i', os.path.join(D, 'ov', 'end.png'),
+    run(['ffmpeg', '-y', '-v', 'error', '-loop', '1', '-framerate', str(FPS), '-t', str(END_LEN), '-i', os.path.join(D, 'ov', 'end.png'),
          '-vf', "scale=2160:3840,zoompan=z='1+0.02*on/%d':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=1080x1920:fps=%d,format=yuv420p" % (int(END_LEN * FPS), FPS),
          '-frames:v', str(int(END_LEN * FPS)), '-c:v', 'libx264', '-preset', 'medium', '-crf', '16', '-pix_fmt', 'yuv420p', out])
     return out
