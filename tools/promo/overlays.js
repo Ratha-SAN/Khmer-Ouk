@@ -33,7 +33,9 @@ const pages = {
   play: `<div class="band"></div><div class="cap"><div class="kh">លេងជាមួយកុំព្យូទ័រ</div><div class="en enl">Play the computer</div>
     <div class="chip">គូប្រកួតឆ្លាតវៃ · <span class="en">a smart opponent</span></div></div>`,
   themes: `<div class="band"></div><div class="cap"><div class="kh">ស្បែកស្រស់ស្អាតជាង ២០</div><div class="en enl">20+ beautiful themes</div>
-    <div class="chip">3D និង 2D · <span class="en">3D and 2D</span></div></div>`,
+    <div class="chip">ក្ដារ 3D · <span class="en">realistic 3D boards</span></div></div>`,
+  themes2d: `<div class="band"></div><div class="cap"><div class="kh">ក្ដារ 2D ក៏មាន</div><div class="en enl">Clean 2D boards too</div>
+    <div class="chip">ស្រួលមើលលើទូរស័ព្ទ · <span class="en">easy on a phone screen</span></div></div>`,
   learn: `<div class="band"></div><div class="cap"><div class="kh" style="font-size:84px">រៀនលេង · ល្បែងប្រាជ្ញា</div><div class="en enl">Learn to play · daily puzzles</div>
     <div class="chip">សម្រាប់អ្នកចាប់ផ្ដើម · <span class="en">great for beginners</span></div></div>`,
   win: `<div class="band"></div><div class="cap"><div class="kh" style="font-size:104px">អុកងាប់!</div><div class="en enl">Checkmate: you win!</div>

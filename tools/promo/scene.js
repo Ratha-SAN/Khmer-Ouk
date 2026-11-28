@@ -27,6 +27,11 @@ const SCENES = {
     const set = (k) => { const s = document.getElementById('themeSel'); s.value = k; s.dispatchEvent(new Event('change', { bubbles: true })); };
     [['gems', 1000], ['inkwash', 2100], ['okNaga', 3200], ['flat2d', 4300]].forEach(([k, t]) => setTimeout(() => set(k), t));
   } },
+  // the flat 2D boards (each drawn once off camera first, so the switches are quick)
+  themes2d: { theme: 'flatVec', warm: ['flatKhmer', 'flatClassic', 'flatNight', 'inkFlat'], secs: 5.6, pos: POS1.S, start: () => {
+    const set = (k) => { const s = document.getElementById('themeSel'); s.value = k; s.dispatchEvent(new Event('change', { bubbles: true })); };
+    [['flatKhmer', 1000], ['flatClassic', 2100], ['flatNight', 3200], ['inkFlat', 4300]].forEach(([k, t]) => setTimeout(() => set(k), t));
+  } },
   learn: { theme: 'woodReal', secs: 5.6, puzzle: 'l1p1', start: () => {
     const E = window.OukEngine;
     setTimeout(() => window.__ouk.debugSelect(E.sqIndex('g1')), 900);
@@ -52,6 +57,11 @@ const SCENES = {
     const s = document.getElementById('themeSel'); s.value = th; s.dispatchEvent(new Event('change', { bubbles: true }));
   }, sc.theme);
   await R.clean(p);
+  for (const k of sc.warm || []) { // draw these themes once at normal speed, then back to the scene's own
+    await p.evaluate((k) => { const s = document.getElementById('themeSel'); s.value = k; s.dispatchEvent(new Event('change', { bubbles: true })); }, k);
+    await new Promise((r) => setTimeout(r, 3500));
+  }
+  if (sc.warm) await p.evaluate((k) => { const s = document.getElementById('themeSel'); s.value = k; s.dispatchEvent(new Event('change', { bubbles: true })); }, sc.theme);
   await new Promise((r) => setTimeout(r, 6000));
   if (sc.atStart) {
     // the wood theme's first drawing is slow: play once off camera, then bring the start page back for the take

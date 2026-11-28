@@ -8,7 +8,8 @@ SEGS = [  # (clip, from, to, captions, length, framing)
     ('start',  0.05, 6.50, [('intro', 0, 3.4), ('tap', 3.4, 99)], 6.40, 'full'),
     ('menu',   0.10, 7.10, [('modes', 0, 3.0), ('levels', 3.0, 99)], 7.00, 'full'),
     ('play',   0.00, 9.50, [('play', 0, 99)], 9.60, 'game'),
-    ('themes', 0.05, 5.60, [('themes', 0, 99)], 5.55, 'game'),
+    ('themes', 0.05, 4.25, [('themes', 0, 99)], 4.20, 'game'),
+    ('themes2d', 0.05, 5.60, [('themes2d', 0, 99)], 5.55, 'game'),
     ('learn',  0.05, 5.60, [('learn', 0, 99)], 5.55, 'game'),
     ('win',    0.40, 6.40, [('win', 0, 99)], 5.60, 'game'),
 ]

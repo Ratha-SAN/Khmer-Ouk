@@ -1,7 +1,7 @@
 # Ouk Chatrang promo video (vertical, about 45 s)
 
 Scripts that record the real game in a headless browser and turn the recordings into a
-1080×1920 MP4 ad (about 45 s) with Khmer and English captions, the game's own music and
+1080×1920 MP4 ad (about 48 s) with Khmer and English captions, the game's own music and
 sounds, and an end card with the web link (ouk.bykhmer.com) and a QR code that opens the game in Telegram.
 
 Nothing generated is committed (recordings, audio, caption images, fonts, the MP4). Everything
@@ -18,12 +18,12 @@ python3 -m http.server 8791 >/dev/null 2>&1 &      # the recorder opens http://1
 cd tools/promo
 node audio.js                                      # music_khmer1.wav, move/capture/win sounds from the game's own synth
 node overlays.js                                   # caption bands: ov/intro, play, themes, learn, win
-bash runall.sh                                     # the six scenes, two at a time (about 45 min)
+bash runall.sh                                     # the seven scenes, two at a time (about 55 min)
 node endcard.js                                    # ov/end.png, over a blurred frame of the play scene
 python3 assemble.py                                # -> $PROMO_WORK/ouk-chatrang-promo-vertical.mp4
 ```
 
-`runall.sh` writes `$PROMO_WORK/all.done` when all six scenes are recorded, and a log per scene
+`runall.sh` writes `$PROMO_WORK/all.done` when all seven scenes are recorded, and a log per scene
 (`log_play.txt` …). One scene can be re-recorded alone: `K=110 node scene.js win`.
 
 ## How the recording works
@@ -47,7 +47,8 @@ slows the page's whole clock instead (`rec.js`):
 | start | 6.4 s | The start page a new player sees; Play now is tapped and the board appears. Whole phone screen | អុកចត្រង្គ / OUK CHATRANG · free to play, then ចុចម្ដង ចូលលេងភ្លាម / One tap and you're playing |
 | menu | 7.0 s | The play menu (computer, 2 players, online, invite, learn), then More options with the six computer levels; Expert is picked. Whole phone screen | ជ្រើសរបៀបលេង / Computer · 2 players · online, then ៦ កម្រិតកុំព្យូទ័រ / 6 computer levels |
 | play | 9.6 s | Wood theme; White's Ses takes a Tuuk, the computer replies, White moves again | លេងជាមួយកុំព្យូទ័រ / Play the computer |
-| themes | 5.55 s | The board changes theme four times | ស្បែកស្រស់ស្អាតជាង ២០ / 20+ beautiful themes |
+| themes | 4.2 s | The board changes between 3D themes | ស្បែកស្រស់ស្អាតជាង ២០ / 20+ beautiful themes · realistic 3D boards |
+| themes2d | 5.55 s | Five flat 2D boards (blue, orange, green, night, watercolour) | ក្ដារ 2D ក៏មាន / Clean 2D boards too |
 | learn | 5.55 s | A first lesson puzzle solved | រៀនលេង · ល្បែងប្រាជ្ញា / Learn to play · daily puzzles |
 | win | 5.6 s | A smothered mate (e5–f7) and the win screen | អុកងាប់! / Checkmate: you win! |
 | end card | 7.0 s | Logo, "Play free now", the ouk.bykhmer.com button, a Telegram QR code (t.me/Oukkhmerbot), a slow push-in | |
