@@ -38,7 +38,7 @@ const TAGS = [
   [S.menu + 1.12, S.menu + 2.75, 870, full(0, 334)[1], '', '2 Players', 'r'],
   [S.menu + 1.24, S.menu + 2.75, 870, full(0, 394)[1], '', 'Online', 'r'],
   [S.menu + 5.0, S.menu + 6.9, 888, full(0, 538)[1], 'កម្រិត ៥ · ជំនាញ', 'Level 5: Expert', 'r'],
-  ...bt('play', [[1.25, 2.7, 'ស៊ីបាន!', 'Capture!'], [2.85, 4.7, 'កុំព្យូទ័រឆ្លើយភ្លាម', 'The computer replies'], [5.3, 7.2, 'លេងរលូន លឿន', 'Smooth and fast'], [7.4, 9.5, 'ពីងាយ ដល់ពិបាក', 'From easy to expert']]),
+  ...bt('play', [[1.25, 2.2, 'ស៊ីបាន!', 'Capture!'], [2.3, 4.6, 'កុំព្យូទ័រឆ្លើយភ្លាម', 'The computer replies'], [5.75, 7.6, 'កុំព្យូទ័រស៊ីវិញ!', 'The computer strikes back!'], [7.75, 9.5, 'ពីងាយ ដល់ពិបាក', 'From easy to expert']]), // (the take: capture 1.21, reply 1.86, move 5.15, the computer's capture 5.71)
   ...bt('themes', [[0.12, 0.85, 'ឈើពិត', 'Realistic Wood'], [1.2, 1.95, 'ត្បូងភ្លឺចាំង', 'Gem Blitz'], [2.3, 3.05, 'ទឹកខ្មៅ', 'Ink & Watercolour'], [3.4, 4.15, 'មរកត', 'Jade']]),
   ...bt('themes2d', [[0.15, 0.85, 'រាបស្មើ 2D', 'Flat 2D'], [1.2, 1.95, 'រាបស្មើ ខ្មែរ', 'Flat Khmer'], [2.3, 3.05, 'រាបស្មើ បុរាណ', 'Flat Classic'], [3.4, 4.15, 'រាបស្មើ យប់', 'Flat Night'], [4.5, 5.5, 'ទឹកខ្មៅ 2D', 'Watercolour 2D']]),
   ...bt('learn', [[0.9, 2.4, 'ជ្រើសទូក', 'Pick the Tuuk'], [2.9, 5.5, 'ត្រឹមត្រូវ! អុក!', 'Correct: check!']]),
