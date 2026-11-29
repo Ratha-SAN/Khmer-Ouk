@@ -94,17 +94,18 @@ run(['ffmpeg', '-y', '-v', 'error', '-i', raw, '-framerate', str(FPS), '-i', os.
 A = os.path.join(D, 'audio'); random.seed(7)
 # the ad's own track (music.js) when it has been made, else the game's khmer1 music; PROMO_MUSIC picks another file
 MUSIC = os.environ.get('PROMO_MUSIC') or ('music_ad.wav' if os.path.exists(os.path.join(A, 'music_ad.wav')) else 'music_khmer1.wav')
-MUSIC_VOL = float(os.environ.get('PROMO_MUSIC_VOL', '0.36'))
+MUSIC_VOL = float(os.environ.get('PROMO_MUSIC_VOL', '0.3'))
+SFX_VOL = float(os.environ.get('PROMO_SFX_VOL', '2.4'))  # the game's sounds are rendered quietly (peaks about 0.25): lifted well above the music
 fade_in = 0.02 if MUSIC == 'music_ad.wav' else 0.6   # (the ad track starts on a gong)
 ain = ['-i', os.path.join(A, MUSIC), '-f', 'lavfi', '-t', '%.2f' % total, '-i', 'anullsrc=r=44100:cl=stereo']
 mix = '[0]atrim=0:%.2f,afade=t=in:d=%.2f,afade=t=out:st=%.2f:d=1.6,volume=%.2f,aformat=sample_rates=44100:channel_layouts=stereo[m]' % (total, fade_in, total - 1.6, MUSIC_VOL)
 labels = ['[1]']
 for j, (k, t) in enumerate(events):
-    if k == 'tap': f, v = 'tap.wav', 1.0
-    elif k == 'whoosh': f, v = 'whoosh.wav', 0.7
-    elif k.startswith('end_'): f, v = ('win.wav', 1.5) if k.startswith('end_win') else (None, 0)
-    elif k == 'capture': f, v = 'capture%d.wav' % random.randint(0, 2), 1.7
-    else: f, v = 'move%d.wav' % random.randint(0, 2), 1.5
+    if k == 'tap': f, v = 'tap.wav', 1.6
+    elif k == 'whoosh': f, v = 'whoosh.wav', 1.0
+    elif k.startswith('end_'): f, v = ('win.wav', 1.2 * SFX_VOL) if k.startswith('end_win') else (None, 0)
+    elif k == 'capture': f, v = 'capture%d.wav' % random.randint(0, 2), 1.15 * SFX_VOL
+    else: f, v = 'move%d.wav' % random.randint(0, 2), SFX_VOL
     if not f or t < 0 or t > total or not os.path.exists(os.path.join(A, f)): continue
     ain += ['-i', os.path.join(A, f)]
     n = ain.count('-i') - 1   # (this sound's input number)
