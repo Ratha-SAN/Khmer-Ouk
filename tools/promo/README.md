@@ -7,6 +7,8 @@ Khmer-style soundtrack under the game's own sounds, and an end card with the web
 Nothing generated is committed (recordings, audio, caption images, fonts, the MP4). Everything
 goes in one working folder, `$PROMO_WORK` (default `/tmp/ouk-promo`), and can be rebuilt.
 
+For the general method (and how to reuse it for another game), see [PIPELINE.md](PIPELINE.md).
+
 ## Steps
 
 From the repository root:
