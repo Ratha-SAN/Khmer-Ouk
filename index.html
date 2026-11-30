@@ -1,4 +1,7 @@
 <!DOCTYPE html>
+<!-- Ouk Chatrang -- https://oukkhmer.com -- (c) 2026 Ouk Khmer. All rights reserved.
+     Copying, modifying or hosting this game or its parts without written permission is not allowed.
+     Terms of Use: https://oukkhmer.com/terms/ -- support@oukkhmer.com -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -16,6 +19,7 @@
   }
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="copyright" content="© 2026 Ouk Khmer (oukkhmer.com). All rights reserved.">
 <script>
   // Opened as a Telegram Mini App? Telegram starts the page with #tgWebAppData=...&tgWebAppVersion=... in the
   // address (and the game remembers it for this tab, since a reload can lose the hash). Only then is Telegram's own
@@ -111,6 +115,7 @@
   /* Khmer is shipped with the site (Noto Sans Khmer, OFL: /fonts/): a phone or PC without a proper Khmer font used to
      draw it from a font that cannot join the letters */
   @font-face{font-family:"Noto Sans Khmer";font-style:normal;font-weight:400;font-display:swap;src:local("Noto Sans Khmer"),local("NotoSansKhmer-Regular"),url(/fonts/noto-sans-khmer-400.woff2) format("woff2");unicode-range:U+1780-17FF,U+19E0-19FF,U+200C-200D,U+25CC}@font-face{font-family:"Noto Sans Khmer";font-style:normal;font-weight:600;font-display:swap;src:local("Noto Sans Khmer"),local("NotoSansKhmer-SemiBold"),url(/fonts/noto-sans-khmer-600.woff2) format("woff2");unicode-range:U+1780-17FF,U+19E0-19FF,U+200C-200D,U+25CC}@font-face{font-family:"Noto Sans Khmer";font-style:normal;font-weight:700;font-display:swap;src:local("Noto Sans Khmer"),local("NotoSansKhmer-Bold"),url(/fonts/noto-sans-khmer-700.woff2) format("woff2");unicode-range:U+1780-17FF,U+19E0-19FF,U+200C-200D,U+25CC}
+  .panelCopy { margin: 6px 0 0; font-size: 11px; text-align: center; color: var(--text-muted); opacity: .8; }
   body {
     font-family: "Noto Sans Khmer", "Khmer OS", "Khmer MN", "Leelawadee UI", "Segoe UI", system-ui, sans-serif;
     background: var(--surface-deep); color: var(--panel-fg); display: flex;
@@ -2476,6 +2481,7 @@
   </details>
 
   <p class="siteLinks panelLinks"><a href="/how-to-play/" target="_blank" rel="noopener"><span class="t-kh">វិធីលេង</span><span class="t-sep"> — </span><span class="t-en">How to play</span></a> · <a href="/strategy/" target="_blank" rel="noopener"><span class="t-kh">យុទ្ធសាស្ត្រ</span><span class="t-sep"> — </span><span class="t-en">Strategy</span></a> · <a href="/checkmate-patterns/" target="_blank" rel="noopener"><span class="t-kh">លំនាំអុកងាប់</span><span class="t-sep"> — </span><span class="t-en">Checkmate patterns</span></a> · <a href="/counting-rules/" target="_blank" rel="noopener"><span class="t-kh">ច្បាប់ការរាប់</span><span class="t-sep"> — </span><span class="t-en">Counting rules</span></a> · <a href="/glossary/" target="_blank" rel="noopener"><span class="t-kh">វាក្យសព្ទ</span><span class="t-sep"> — </span><span class="t-en">Glossary</span></a> · <a href="/history/" target="_blank" rel="noopener"><span class="t-kh">ប្រវត្តិ</span><span class="t-sep"> — </span><span class="t-en">History</span></a> · <a href="/account/" target="_blank" rel="noopener"><span class="t-kh">បង្កើតគណនី</span><span class="t-sep"> — </span><span class="t-en">Create an account</span></a> · <a href="/online/" target="_blank" rel="noopener"><span class="t-kh">លេងអនឡាញជាមួយមិត្ត</span><span class="t-sep"> — </span><span class="t-en">Play online with friends</span></a><br><a href="/about/" target="_blank" rel="noopener"><span class="t-kh">អំពី</span><span class="t-sep"> — </span><span class="t-en">About</span></a> · <a href="/privacy/" target="_blank" rel="noopener"><span class="t-kh">ឯកជនភាព</span><span class="t-sep"> — </span><span class="t-en">Privacy</span></a> · <a href="/terms/" target="_blank" rel="noopener"><span class="t-kh">លក្ខខណ្ឌ</span><span class="t-sep"> — </span><span class="t-en">Terms</span></a></p>
+  <p class="panelCopy">© 2026 Ouk Khmer · oukkhmer.com · <span class="t-kh">រក្សាសិទ្ធិគ្រប់យ៉ាង</span><span class="t-sep"> — </span><span class="t-en">All rights reserved</span></p>
 </div>
 
 <!-- Change Mode: a pop-up (opened from the panel's 🎮 button, or by anything that asks to change the mode) -->
@@ -16544,8 +16550,16 @@ applyRulesLang();
 // and en string; the modal below renders them bilingually and the small
 // dot on the "What's New" button auto-clears once a player has opened it
 // for the current APP_VERSION (tracked in localStorage).
-const APP_VERSION = '1.6.126';
+const APP_VERSION = '1.6.127';
 const WHATS_NEW = [
+  {
+    version: '1.6.127',
+    date: '2026-11-30',
+    title: { kh: 'សេចក្ដីជូនដំណឹងអំពីការរក្សាសិទ្ធិ', en: 'A copyright notice' },
+    items: [
+      { kh: 'ល្បែង និងទំព័រណែនាំ ឥឡូវបង្ហាញ «© 2026 Ouk Khmer · រក្សាសិទ្ធិគ្រប់យ៉ាង» (នៅខាងក្រោមផ្ទាំងការកំណត់)', en: 'The game and the guide pages now show "© 2026 Ouk Khmer · All rights reserved" (at the bottom of the settings panel)' }
+    ]
+  },
   {
     version: '1.6.126',
     date: '2026-11-30',
