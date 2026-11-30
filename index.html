@@ -1388,91 +1388,6 @@
     #scene.fx-shake-big { animation: none; }
   }
 
-  /* ============ Mario theme: 8-bit arcade motion effects ============
-     A block-bump for a normal move (echoing a classic question-block
-     bump) and a spinning coin + star burst for a capture, at the same
-     hard, sub-600ms pacing as the Magic themes' effects above. Blocky,
-     hard-edged shapes (no blur/gradients) to match the theme's pixelated
-     rendering rather than the Magic themes' glowing/neon look. */
-  .fx-mario-bump {
-    position: absolute; width: 26px; height: 26px; left: -13px; top: -13px;
-    background: #fbd000; border: 3px solid #7a4b1a; border-radius: 3px;
-    box-shadow: inset -3px -3px 0 rgba(0,0,0,.35), inset 3px 3px 0 rgba(255,255,255,.55);
-    animation: fxMarioBump 260ms steps(1, end) forwards;
-  }
-  @keyframes fxMarioBump {
-    0% { transform: translateY(0) scale(1); opacity: 1; }
-    35% { transform: translateY(-16px) scale(1.08); opacity: 1; }
-    70% { transform: translateY(2px) scale(.95); opacity: 1; }
-    100% { transform: translateY(0) scale(1); opacity: 0; }
-  }
-  .fx-mario-coin {
-    position: absolute; width: 18px; height: 18px; left: -9px; top: -9px;
-    background: var(--coincol, #fbd000); border: 2px solid var(--coinborder, #a8720c); border-radius: 50%;
-    box-shadow: inset 2px 2px 0 rgba(255,255,255,.6);
-    animation: fxMarioCoin 420ms ease-in forwards;
-  }
-  @keyframes fxMarioCoin {
-    0% { transform: translateY(0) scaleX(1); opacity: 1; }
-    25% { transform: translateY(-22px) scaleX(.3); opacity: 1; }
-    50% { transform: translateY(-30px) scaleX(1); opacity: 1; }
-    75% { transform: translateY(-22px) scaleX(.3); opacity: 1; }
-    100% { transform: translateY(-4px) scaleX(1); opacity: 0; }
-  }
-  .fx-mario-star {
-    position: absolute; width: 8px; height: 8px; left: -4px; top: -4px;
-    background: #fff5c0;
-    clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
-    animation: fxMarioStar 380ms ease-out forwards;
-  }
-  @keyframes fxMarioStar {
-    0% { transform: translate(0, 0) scale(.4) rotate(0deg); opacity: 1; }
-    100% { transform: translate(var(--mx), var(--my)) scale(1) rotate(120deg); opacity: 0; }
-  }
-
-  /* ============ Contra 1988 theme: run-and-gun motion effects ============
-     A bullet tracer + muzzle flash for a normal move, and a bigger
-     fireball/debris explosion for a capture -- grittier and more
-     "military action" than either the Magic themes' glowing neon or the
-     Mario theme's bright candy-colored blocks. */
-  .fx-contra-tracer {
-    position: absolute; height: 3px; border-radius: 1px; left: 0; top: 0;
-    transform-origin: 0 50%;
-    background: linear-gradient(90deg, transparent, #ffdd55 55%, #fff6c8);
-    box-shadow: 0 0 6px #ffcc33;
-    animation: fxContraTracerFade 180ms linear forwards;
-  }
-  @keyframes fxContraTracerFade { 0% { opacity: 1; } 100% { opacity: 0; } }
-  .fx-contra-muzzle {
-    position: absolute; width: 20px; height: 20px; left: -10px; top: -10px;
-    background: radial-gradient(circle, #fff6c8, #ffcc33 40%, transparent 70%);
-    border-radius: 50%;
-    animation: fxContraMuzzle 160ms ease-out forwards;
-  }
-  @keyframes fxContraMuzzle {
-    0% { transform: scale(.3); opacity: 1; }
-    100% { transform: scale(1.4); opacity: 0; }
-  }
-  .fx-contra-explosion {
-    position: absolute; width: 44px; height: 44px; left: -22px; top: -22px; border-radius: 50%;
-    background: radial-gradient(circle, #fff2c8 0%, #ff8a2a 35%, #b3241a 60%, transparent 75%);
-    animation: fxContraExplosion 380ms ease-out forwards;
-  }
-  @keyframes fxContraExplosion {
-    0% { transform: scale(.25); opacity: 1; }
-    60% { opacity: 1; }
-    100% { transform: scale(1.6); opacity: 0; }
-  }
-  .fx-contra-debris {
-    position: absolute; width: 5px; height: 5px; left: -2.5px; top: -2.5px; border-radius: 1px;
-    background: #4a4a44;
-    animation: fxContraDebris 420ms ease-out forwards;
-  }
-  @keyframes fxContraDebris {
-    0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
-    100% { transform: translate(var(--mx), var(--my)) rotate(200deg); opacity: 0; }
-  }
-
   /* ============ Kids Playroom theme: bouncy/splashy motion effects ============
      A squash-stretch bounce pop for a normal move, and a colorful paint
      splash + confetti burst for a capture -- brighter and springier
@@ -1519,81 +1434,6 @@
     100% { transform: translate(var(--mx), var(--my)) rotate(260deg) scale(1); opacity: 0; }
   }
 
-  /* ============ Plants vs Zombies theme: pea-shot/splat motion effects ============
-     A small green pea that actually travels from the mover's square to its
-     destination for a normal move (translate by --mx/--my, unlike Contra's
-     static rotated-bar tracer), and a squelchy green splat + flying goo
-     bits for a capture -- a lawn-defense read instead of any other
-     theme's palette. */
-  .fx-pvz-pea {
-    position: absolute; width: 10px; height: 10px; left: -5px; top: -5px; border-radius: 50%;
-    background: radial-gradient(circle, #d4ff6b, #6b9e2a 70%, transparent 90%);
-    box-shadow: 0 0 5px #8bc34a;
-    animation: fxPvzPea 220ms ease-in forwards;
-  }
-  @keyframes fxPvzPea {
-    0% { transform: translate(0, 0) scale(.6); opacity: 1; }
-    100% { transform: translate(var(--mx), var(--my)) scale(1); opacity: 0; }
-  }
-  .fx-pvz-splat {
-    position: absolute; width: 42px; height: 42px; left: -21px; top: -21px; border-radius: 50%;
-    background: radial-gradient(circle, #c8f08a 0%, #6b9e2a 45%, transparent 72%);
-    animation: fxPvzSplat 380ms ease-out forwards;
-  }
-  @keyframes fxPvzSplat {
-    0% { transform: scale(.25); opacity: 1; }
-    55% { opacity: 1; }
-    100% { transform: scale(1.5); opacity: 0; }
-  }
-  .fx-pvz-bit {
-    position: absolute; width: 6px; height: 6px; left: -3px; top: -3px; border-radius: 40%;
-    background: #4a5c34;
-    animation: fxPvzBit 420ms ease-out forwards;
-  }
-  @keyframes fxPvzBit {
-    0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
-    100% { transform: translate(var(--mx), var(--my)) rotate(200deg); opacity: 0; }
-  }
-
-  /* ============ Avatar-vibe theme: bioluminescent trail/spore motion effects ============
-     A glowing cyan wisp that travels from the mover's square to its
-     destination for a normal move (like Plants vs Zombies' pea, but a
-     soft blurred glow instead of a solid dot -- bioluminescence, not a
-     projectile), and a soft impact glow with a handful of motes drifting
-     gently *upward* and fading for a capture -- "returning to Eywa"
-     rather than an explosive burst, matching the film's own visual
-     language for anything dying on Pandora. */
-  .fx-avatar-trail {
-    position: absolute; width: 12px; height: 12px; left: -6px; top: -6px; border-radius: 50%;
-    background: radial-gradient(circle, #d8fffb, #3be6e0 55%, transparent 85%);
-    box-shadow: 0 0 12px 4px #2ec9c4;
-    animation: fxAvatarTrail 260ms ease-in forwards;
-  }
-  @keyframes fxAvatarTrail {
-    0% { transform: translate(0, 0) scale(.5); opacity: 1; }
-    100% { transform: translate(var(--mx), var(--my)) scale(1.1); opacity: 0; }
-  }
-  .fx-avatar-burst {
-    position: absolute; width: 46px; height: 46px; left: -23px; top: -23px; border-radius: 50%;
-    background: radial-gradient(circle, #eafffd 0%, #3be6e0 40%, transparent 74%);
-    animation: fxAvatarBurst 400ms ease-out forwards;
-  }
-  @keyframes fxAvatarBurst {
-    0% { transform: scale(.2); opacity: 1; }
-    55% { opacity: .9; }
-    100% { transform: scale(1.6); opacity: 0; }
-  }
-  .fx-avatar-spore {
-    position: absolute; width: 6px; height: 6px; left: -3px; top: -3px; border-radius: 50%;
-    background: #9ff7f0;
-    box-shadow: 0 0 6px 2px #3be6e0;
-    animation: fxAvatarSpore 620ms ease-out forwards;
-  }
-  @keyframes fxAvatarSpore {
-    0% { transform: translate(0, 0) scale(.6); opacity: 1; }
-    100% { transform: translate(var(--mx), var(--my)) scale(1); opacity: 0; }
-  }
-
   /* ============ Sci-Fi Frontier theme: laser-beam/plasma-burst motion effects ============
      A thin, bright cyan laser streak that snaps from the mover's square to
      its destination for a normal move (a hard-edged bolt, unlike Avatar's
@@ -1633,56 +1473,26 @@
     100% { transform: translate(var(--mx), var(--my)) scale(.3); opacity: 0; }
   }
 
-  /* ============ ANNO Mutationem-vibe theme: neon-trail/glitch-burst motion effects ============
-     A dual-tone neon streak (magenta fading into cyan along its length)
-     that snaps from the mover's square to its destination for a normal
-     move, and a glitchy digital-shatter burst with alternating cyan and
-     magenta sparks flying outward for a capture -- the theme's signature
-     dual-neon cyberpunk-city look, distinct from Sci-Fi Frontier's
-     single-color cyan beam / violet burst. */
-  .fx-anno-trail {
-    position: absolute; width: 3px; height: 3px; left: -1.5px; top: -1.5px; border-radius: 2px;
-    background: linear-gradient(90deg, #fff2fc, #ff28c8 45%, #28e8ff 100%);
-    box-shadow: 0 0 9px 2px #ff28c8, 0 0 14px 4px #28e8ff;
-    transform-origin: 0 50%;
-    animation: fxAnnoTrail 190ms linear forwards;
-  }
-  @keyframes fxAnnoTrail {
-    0% { width: 3px; opacity: 1; }
-    75% { opacity: 1; }
-    100% { width: var(--beamlen); opacity: 0; }
-  }
-  .fx-anno-burst {
-    position: absolute; width: 44px; height: 44px; left: -22px; top: -22px; border-radius: 50%;
-    background: radial-gradient(circle, #fff2fc 0%, #ff28c8 35%, #28e8ff 70%, transparent 85%);
-    animation: fxAnnoBurst 360ms ease-out forwards;
-  }
-  @keyframes fxAnnoBurst {
-    0% { transform: scale(.2); opacity: 1; }
-    45% { opacity: .95; }
-    100% { transform: scale(1.75); opacity: 0; }
-  }
-  .fx-anno-spark-cyan, .fx-anno-spark-pink {
-    position: absolute; width: 5px; height: 5px; left: -2.5px; top: -2.5px; border-radius: 50%;
-    animation: fxAnnoSpark 320ms ease-out forwards;
-  }
-  .fx-anno-spark-cyan { background: #b0f6ff; box-shadow: 0 0 6px 2px #28e8ff; }
-  .fx-anno-spark-pink { background: #ffc0f2; box-shadow: 0 0 6px 2px #ff28c8; }
-  @keyframes fxAnnoSpark {
-    0% { transform: translate(0, 0) scale(1); opacity: 1; }
-    100% { transform: translate(var(--mx), var(--my)) scale(.3); opacity: 0; }
-  }
-
   /* ============ Modern Ops theme: warfare motion effects ============
-     A capture reuses Contra's tracer/muzzle-flash for the shot itself
-     (see triggerModernEffect), then layers a bigger fireball blast and
-     chunkier metal shrapnel chips than Contra's small debris dots, over
+     A capture shows a muzzle flash for the shot itself (see
+     triggerModernEffect), then layers a big fireball blast and
+     chunky metal shrapnel chips, over
      an actual 3D shoot/turn/explode cinematic (see the 3D capture
      cinematic JS below) -- the 2D burst here reinforces that 3D
      explosion rather than standing alone. Check/checkmate get a
      dedicated mushroom-cloud sequence instead of the generic
      fxCheck/fxCheck2 red vignette, per the theme's "nuclear strike"
      brief -- checkmate fires two staggered, bigger copies. */
+  .fx-modern-muzzle {
+    position: absolute; width: 20px; height: 20px; left: -10px; top: -10px;
+    background: radial-gradient(circle, #fff6c8, #ffcc33 40%, transparent 70%);
+    border-radius: 50%;
+    animation: fxModernMuzzle 160ms ease-out forwards;
+  }
+  @keyframes fxModernMuzzle {
+    0% { transform: scale(.3); opacity: 1; }
+    100% { transform: scale(1.4); opacity: 0; }
+  }
   /* A more restrained palette than a cartoon fireball: an ivory-white
      core through the theme's own HUD amber (#f2c14e) into a burnished
      copper and warm charcoal, rather than pure saturated orange/yellow --
@@ -1977,146 +1787,6 @@
   }
   @keyframes fxGalacticMateFlash { 0% { opacity: 0; } 15% { opacity: 1; } 100% { opacity: 0; } }
 
-  /* ============ Last Airbender theme: footstep-gust move / four-element capture effects ============
-     A plain footstep gust for a normal move (no element -- the four
-     bending elements are reserved for captures, see triggerAtlaEffect),
-     and four distinct capture bursts: a curling blue water whip + falling
-     droplets, jagged brown rock shards erupting from the ground, an
-     orange fire explosion with flickering sparks, and an expanding
-     grey-white air vortex ring with swirling streaks. */
-  .fx-atla-step {
-    position: absolute; width: 10px; height: 10px; left: -5px; top: -5px; border-radius: 50%;
-    background: radial-gradient(circle, #f3f7fa, #cfe0ea 60%, transparent 85%);
-    animation: fxAtlaStep 240ms ease-out forwards;
-  }
-  @keyframes fxAtlaStep {
-    0% { transform: translate(0, 0) scale(.5); opacity: .9; }
-    100% { transform: translate(var(--mx), var(--my)) scale(1.1); opacity: 0; }
-  }
-  .fx-atla-water {
-    position: absolute; width: 40px; height: 40px; left: -20px; top: -20px; border-radius: 50%;
-    background: radial-gradient(circle, #eaf9ff 0%, #4fb0e0 45%, transparent 76%);
-    animation: fxAtlaWater 380ms ease-out forwards;
-  }
-  @keyframes fxAtlaWater {
-    0% { transform: scale(.2); opacity: 1; }
-    100% { transform: scale(1.6); opacity: 0; }
-  }
-  .fx-atla-drop {
-    position: absolute; width: 6px; height: 8px; left: -3px; top: -4px; border-radius: 50% 50% 50% 0;
-    background: #6fc6ec; box-shadow: 0 0 5px 1px #4fb0e0;
-    animation: fxAtlaDrop 420ms ease-in forwards;
-  }
-  @keyframes fxAtlaDrop {
-    0% { transform: translate(0, 0); opacity: 1; }
-    100% { transform: translate(var(--mx), var(--my)); opacity: 0; }
-  }
-  .fx-atla-earth {
-    position: absolute; width: 38px; height: 38px; left: -19px; top: -19px; border-radius: 50%;
-    background: radial-gradient(circle, #d8c39a 0%, #8a6a3a 50%, transparent 78%);
-    animation: fxAtlaEarth 360ms ease-out forwards;
-  }
-  @keyframes fxAtlaEarth {
-    0% { transform: scale(.2); opacity: 1; }
-    100% { transform: scale(1.5); opacity: 0; }
-  }
-  .fx-atla-rock {
-    position: absolute; width: 7px; height: 9px; left: -3.5px; top: -4.5px;
-    background: #6b4a28; clip-path: polygon(50% 0%, 100% 40%, 75% 100%, 25% 100%, 0% 40%);
-    animation: fxAtlaRock 440ms ease-out forwards;
-  }
-  @keyframes fxAtlaRock {
-    0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
-    100% { transform: translate(var(--mx), var(--my)) rotate(160deg); opacity: 0; }
-  }
-  .fx-atla-fire {
-    position: absolute; width: 44px; height: 44px; left: -22px; top: -22px; border-radius: 50%;
-    background: radial-gradient(circle, #fff3d0 0%, #ff7a2e 45%, transparent 78%);
-    animation: fxAtlaFire 360ms ease-out forwards;
-  }
-  @keyframes fxAtlaFire {
-    0% { transform: scale(.2); opacity: 1; }
-    50% { opacity: .95; }
-    100% { transform: scale(1.7); opacity: 0; }
-  }
-  .fx-atla-ember {
-    position: absolute; width: 5px; height: 5px; left: -2.5px; top: -2.5px; border-radius: 50%;
-    background: #ffcf70; box-shadow: 0 0 6px 2px #ff7a2e;
-    animation: fxAtlaEmber 380ms ease-out forwards;
-  }
-  @keyframes fxAtlaEmber {
-    0% { transform: translate(0, 0) scale(1); opacity: 1; }
-    100% { transform: translate(var(--mx), var(--my)) scale(.2); opacity: 0; }
-  }
-  .fx-atla-air {
-    position: absolute; width: 20px; height: 20px; left: -10px; top: -10px; border-radius: 50%;
-    border: 3px solid #e8f0f5; box-shadow: 0 0 8px 2px #cfe0ea;
-    animation: fxAtlaAir 400ms ease-out forwards;
-  }
-  @keyframes fxAtlaAir {
-    0% { transform: scale(.3); opacity: .95; }
-    100% { transform: scale(3.2); opacity: 0; }
-  }
-  .fx-atla-streak {
-    position: absolute; width: 26px; height: 3px; left: -13px; top: -1.5px; border-radius: 2px;
-    background: linear-gradient(90deg, transparent, #e8f0f5, transparent);
-    animation: fxAtlaStreak 420ms ease-out forwards;
-  }
-  @keyframes fxAtlaStreak {
-    0% { transform: rotate(var(--ang)) translateX(0); opacity: 1; }
-    100% { transform: rotate(var(--ang)) translateX(26px); opacity: 0; }
-  }
-
-  /* ============ Star Wars theme: saber-swipe move / lightsaber-clash capture effects ============
-     A colored blade swipe (blue for Jedi, red for Sith) that snaps from
-     the mover's square to its destination for a normal move, and -- the
-     explicit ask for this theme -- a lightsaber CLASH for a capture: a
-     blue/green blade and a red blade crossing in an X at the target
-     square with a bright flash and sparks, reading as a duel clash
-     regardless of which side actually captured. */
-  .fx-sw-swipe {
-    position: absolute; width: 3px; height: 4px; left: -1.5px; top: -2px; border-radius: 2px;
-    background: linear-gradient(90deg, #ffffff, var(--sabercol) 55%, transparent 100%);
-    box-shadow: 0 0 10px 3px var(--sabercol);
-    transform-origin: 0 50%;
-    animation: fxSwSwipe 200ms linear forwards;
-  }
-  @keyframes fxSwSwipe {
-    0% { width: 3px; opacity: 1; }
-    75% { opacity: 1; }
-    100% { width: var(--swordlen); opacity: 0; }
-  }
-  .fx-sw-blade-a, .fx-sw-blade-b {
-    position: absolute; width: 64px; height: 5px; left: -32px; top: -2.5px; border-radius: 3px;
-    animation: fxSwClashBlade 260ms ease-out forwards;
-  }
-  .fx-sw-blade-a { background: linear-gradient(90deg, transparent, #eafcff, #4fc3ff, #eafcff, transparent); box-shadow: 0 0 10px 3px #4fc3ff; transform: rotate(-35deg); }
-  .fx-sw-blade-b { background: linear-gradient(90deg, transparent, #fff0f0, #ff3b3b, #fff0f0, transparent); box-shadow: 0 0 10px 3px #ff3b3b; transform: rotate(35deg); }
-  @keyframes fxSwClashBlade {
-    0% { opacity: 0; }
-    20% { opacity: 1; }
-    75% { opacity: 1; }
-    100% { opacity: 0; }
-  }
-  .fx-sw-flash {
-    position: absolute; width: 36px; height: 36px; left: -18px; top: -18px; border-radius: 50%;
-    background: radial-gradient(circle, #ffffff 0%, #cfe8ff 40%, transparent 75%);
-    animation: fxSwFlash 260ms ease-out forwards;
-  }
-  @keyframes fxSwFlash {
-    0% { transform: scale(.2); opacity: 1; }
-    100% { transform: scale(1.6); opacity: 0; }
-  }
-  .fx-sw-spark {
-    position: absolute; width: 5px; height: 5px; left: -2.5px; top: -2.5px; border-radius: 50%;
-    background: #fff4c2; box-shadow: 0 0 6px 2px #ffd24a;
-    animation: fxSwSpark 320ms ease-out forwards;
-  }
-  @keyframes fxSwSpark {
-    0% { transform: translate(0, 0) scale(1); opacity: 1; }
-    100% { transform: translate(var(--mx), var(--my)) scale(.3); opacity: 0; }
-  }
-
   /* ============ Mountain Valley theme: drifting-leaf move / stone-and-leaf-burst capture effects ============
      A single leaf that drifts and tumbles from the mover's square to its
      destination for a normal move (softer than a snapping projectile --
@@ -2197,7 +1867,7 @@
   }
 
   /* ============ Gem Blitz theme: match-3 arcade effects ============
-     The most effect-heavy theme in the game, Bejeweled-style: moves leave
+     The most effect-heavy theme in the game, match-3 arcade style: moves leave
      a trail of twinkling 4-point star glints; captures explode the square
      into flying faceted gem shards + a white flash + a floating "+points"
      score popup; chained captures escalate a center-screen COMBO banner
@@ -5381,59 +5051,6 @@ const THEMES = {
     // tile itself is nudged a touch darker for extra separation.
     pieceBFloor: 0.27
   },
-  // Mario-inspired arcade theme: bright primary-color blocky pieces (a
-  // Mario red vs. a Luigi green, echoing the classic two-player palette)
-  // on a warm castle-brick board, under a classic "World 1-1" blue sky
-  // with a pixel-cloud/hill/pipe backdrop (marioBackdrop, buildMarioBackdrop
-  // below). Reuses the Pixel Jungle theme's blocky voxel piece geometry
-  // and hard-edged retro rendering (style: 'mario' still routes to
-  // buildVoxelPiece in buildPiece; see there) and its brick tile texture,
-  // but gets its own SFX bank (SFX.mario, keyed off this theme's own
-  // `style`) and motion effects (marioFx, see triggerMarioEffect) instead
-  // of Pixel Jungle's plain SFX/no motion-fx, so it reads as a distinct
-  // arcade identity rather than just a recolor.
-  mario: {
-    name: 'Super Ouk World', style: 'mario',
-    bg: 0x5c94fc, fog: null,
-    frame: 0x7a4b28, tileLight: 0xfbd000, tileDark: 0xc84c0c,
-    pieceW: 0xe52521, pieceB: 0x00a651, rough: 0.9, metal: 0.0,
-    labelInk: '#ffffff', tray: 0x3a2c1a,
-    // Twice Pixel Jungle's default internal render resolution (see
-    // resize()'s pixelScale lookup) -- still retro/blocky, just less
-    // chunky than the jungle theme's default.
-    pixelated: true, pixelScale: 0.64, marioBackdrop: true, brickTiles: true,
-    marioFx: true
-  },
-  // Contra (1988)-inspired run-and-gun theme: Bill's steel blue vs. Lance's
-  // dark red (the two heroes' classic jersey colors) blocky soldiers, a
-  // khaki/jungle-green camo board, and a dark fogged jungle-night backdrop
-  // (contraBackdrop, buildContraBackdrop below). Reuses the same blocky
-  // voxel piece geometry as Pixel Jungle/Mario (style 'contra' routes to
-  // buildVoxelPiece in buildPiece; see there) at triple Pixel Jungle's
-  // internal render resolution (see pixelScale below) -- sharper than
-  // even Mario's doubled resolution, while staying pixelated/retro.
-  // Its own SFX bank (SFX.contra) and motion effects (contraFx, see
-  // triggerContraEffect) swap the plain blip/no-motion-fx for gunfire,
-  // explosions, and a bullet-tracer/muzzle-flash move effect.
-  contra: {
-    name: 'Contra 1988', style: 'contra',
-    // fog was originally [14, 30] for a jungle-night depth cue, but the
-    // camera's own max zoom-out distance (22, see configureControls) sits
-    // deep inside that range -- zooming out pushed the whole board/pieces
-    // noticeably dark/hazy toward the fog color, a real usability bug no
-    // other theme has (every other theme leaves fog null). The dark
-    // "night" mood already comes through via bg/contraBackdrop alone, so
-    // fog stays off, matching every other theme.
-    bg: 0x0c140c, fog: null,
-    frame: 0x3a3f2e, tileLight: 0x5a6b3c, tileDark: 0x2b3320,
-    pieceW: 0x35577a, pieceB: 0x8a2020, rough: 0.75, metal: 0.15,
-    labelInk: '#d8e0c8', tray: 0x22261c,
-    // Triple Pixel Jungle's default internal render resolution (see
-    // resize()'s pixelScale lookup) -- still retro/pixelated, just much
-    // less chunky than the jungle theme's (or even Mario's doubled) default.
-    pixelated: true, pixelScale: 0.96, contraBackdrop: true, brickTiles: true,
-    contraFx: true
-  },
   // Sofisticate: a modern high-end-gadget look -- brushed platinum vs.
   // matte space-black pieces (the two-tone finish of a premium titanium
   // watch/phone), a soft studio-gradient backdrop (sofisticateBackdrop,
@@ -5616,40 +5233,8 @@ const THEMES = {
     // already used for the on-board English piece labels above.
     vibrantUi: true, vibrantPrimaryHex: 0x2ec4b6
   },
-  // Plants vs Zombies: a sunny backyard-lawn board (alternating grass
-  // stripes, like the game's own lawn) with a genuinely different piece
-  // shape per side instead of one silhouette recolored -- see
-  // buildPvzPiece -- paired with its own pea-shooting / squelchy-splat
-  // motion effects (pvzFx, see triggerPvzEffect) and a chiptune-ish
-  // SFX bank (pea pop / plant-eaten squelch / "a zombie is coming"
-  // groan-tone alert).
-  pvz: {
-    name: 'Plants vs Zombies', style: 'pvz',
-    bg: 0x8bc9f0, fog: null,
-    frame: 0x6b4423, tileLight: 0x8bc34a, tileDark: 0x5a9c34,
-    pieceW: 0x4caf50, pieceB: 0x707a5c, rough: 0.55, metal: 0.0,
-    labelInk: '#ffffff', tray: 0x6b4423,
-    pvzFx: true
-  },
-  // Avatar vibe: a bioluminescent night-jungle board (deep indigo dark
-  // squares, glowing teal light squares, like Pandora's forest floor after
-  // dark) with, like Plants vs Zombies, a genuinely different piece shape
-  // per side -- Na'vi (nature, White) facing off against the RDA (human
-  // industry/military, Black) -- see buildAvatarPiece. Paired with its own
-  // glowing-trail move / upward-drifting-spore capture motion effects
-  // (avatarFx, see triggerAvatarEffect) and an ethereal chime / mechanical
-  // impact-groan / klaxon-alarm SFX bank.
-  avatar: {
-    name: 'Avatar Vibe', style: 'avatar',
-    bg: 0x0a1428, fog: null,
-    frame: 0x1c2f2c, tileLight: 0x1f9e9a, tileDark: 0x0d1f3a,
-    pieceW: 0x2a7fa8, pieceB: 0x5f6b78, rough: 0.4, metal: 0.05, pieceBFloor: 0.22,
-    labelInk: '#bdf5f0', tray: 0x0d1f22,
-    avatarFx: true
-  },
   // Sci-Fi Frontier: a deep-space bridge-console board (dark navy dark
-  // squares, lit cyan-blue panel light squares) with, like Plants vs
-  // Zombies/Avatar, a genuinely different piece shape per side -- a Human
+  // squares, lit cyan-blue panel light squares) with a genuinely different piece shape per side -- a Human
   // Star Fleet (White) facing off against an Alien Swarm (Black) -- see
   // buildScifiPiece. Paired with its own laser-beam move / plasma-burst
   // capture motion effects (scifiFx, see triggerScifiEffect) and a synth
@@ -5665,45 +5250,6 @@ const THEMES = {
     pieceW: 0xd7e4f2, pieceB: 0x8a4fd0, rough: 0.4, metal: 0.1,
     labelInk: '#bfe7ff', tray: 0x141b2c,
     scifiFx: true
-  },
-  // Avatar: The Last Airbender -- a four-nations board (water-blue light
-  // squares, earth-brown dark squares) with a genuinely different piece
-  // shape per side -- the Water Tribe (White) facing the Fire Nation
-  // (Black) -- see buildAtlaPiece. Unlike every other custom theme's
-  // fixed move/capture effect pair, captures here cycle through all FOUR
-  // bending elements (water/earth/fire/air, see triggerAtlaEffect) chosen
-  // deterministically per-move so a full game shows every element, not
-  // just whichever faction captured. pieceB leans a bright vermillion
-  // rather than a dark "fire black" for the same visibility reason as the
-  // Avatar-vibe and Sci-Fi themes above.
-  atla: {
-    name: 'Last Airbender', style: 'atla',
-    bg: 0x0d1b2a, fog: null,
-    frame: 0x3a2415, tileLight: 0x3a7ea8, tileDark: 0x6b3a1e,
-    pieceW: 0xbfe3f5, pieceB: 0xd1573a, rough: 0.45, metal: 0.05,
-    labelInk: '#ffe9c7', tray: 0x2b1810,
-    atlaFx: true
-  },
-  // Star Wars -- a durasteel starship-deck board (dark gunmetal squares)
-  // with the Jedi Order (White) facing the Sith Empire (Black). Every
-  // piece carries an ignited lightsaber (a self-lit blade, not merely a
-  // reflective prop). The explicit ask for this theme was a lightsaber
-  // *capture* effect -- see triggerStarwarsEffect/fxSwClash -- a pair of
-  // crossing blue/red blades meeting in a spark flash, reading as a duel
-  // clash regardless of which side captured. pieceB is a dark red rather
-  // than true black, with a visibility floor (pieceBFloor), matching the
-  // same "intentionally dark side needs a floor" precedent as Modern
-  // Night/Magic/Magic II/Avatar.
-  starwars: {
-    name: 'Star Wars', style: 'starwars',
-    bg: 0x05070d, fog: null,
-    frame: 0x23262b, tileLight: 0x3a3f47, tileDark: 0x20242c,
-    // pieceB raised from 0x6b3030: the old darker Sith red sat at ~1.05
-    // luminance contrast against the gray-blue tiles (color-balance
-    // audit), sinking the whole dark side into the board.
-    pieceW: 0xd8c9a3, pieceB: 0x8c3434, rough: 0.5, metal: 0.05, pieceBFloor: 0.16,
-    labelInk: '#dfe6ee', tray: 0x1a1c22,
-    starwarsFx: true
   },
   // Mountain Valley: a calmer nature theme (mountain, tree, river) rather
   // than a warring-factions one, but still gives each side its own
@@ -5768,70 +5314,6 @@ const THEMES = {
     reflectOpacity: 0.3,
     labelInk: '#e8dcff', tray: 0x1a1530,
     gemFx: true
-  },
-  // ANNO Mutationem vibe: a rain-slicked neon cyberpunk city board --
-  // near-black asphalt squares alternating with dual-tone neon-lit
-  // panels (magenta glow / cyan glow), a dark chrome-and-graffiti frame.
-  // Augmented Humans (White, chrome cyborgs with cyan implants) face off
-  // against Mutants (Black, bio-luminescent creatures with magenta
-  // veins) -- see buildAnnoPiece, a genuinely different shape per side
-  // like Plants vs Zombies/Avatar/Sci-Fi. Paired with its own glitchy
-  // neon-trail move / digital-shatter capture motion effects (annoFx,
-  // see triggerAnnoEffect) and a synth-glitch SFX bank. pieceB leans a
-  // bright, glowing magenta rather than a dark "mutant black" for the
-  // same visibility reason as every other dark-souled custom theme here.
-  anno: {
-    name: 'ANNO Mutationem', style: 'anno',
-    bg: 0x05030d, fog: null,
-    // tileLight lifted from 0x3a1a4a: the purple and teal squares sat at
-    // ~1.01 luminance contrast (identical brightness, hue-only
-    // separation -- color-balance audit), so the checker pattern all but
-    // vanished for anyone with reduced color vision.
-    frame: 0x160f22, tileLight: 0x4d2464, tileDark: 0x0e2a38,
-    pieceW: 0xe8f4ff, pieceB: 0xe848d8, rough: 0.35, metal: 0.3,
-    labelInk: '#ff7fe8', tray: 0x100a1c,
-    annoFx: true
-  },
-  // Transformers vibe: a Cybertron battlefield board -- dark gunmetal
-  // squares lit by a glowing energon-blue checkered panel, a dark chrome
-  // frame. Autobots (White, Optimus-Prime-esque red/blue chrome with a
-  // cyan energon glow) face off against Decepticons (Black, Megatron-
-  // esque gunmetal-silver with a violet energon glow) -- see
-  // buildTransformersPiece, a genuinely different blocky-robot shape per
-  // side like Plants vs Zombies/Avatar/Sci-Fi/ANNO. Paired with its own
-  // mechanical transform-charge move / explosive metal-shard capture
-  // motion effects (transformersFx, see triggerTransformersEffect,
-  // reusing Gem Blitz's parameterized star/shard/flash/ring FX recolored
-  // to gunmetal/energon/explosion tones rather than gem hues) and a
-  // servo-whirr/explosion SFX bank. labelInk is a light energon-cyan (not
-  // a dark ink) since it has to read against this theme's own dark
-  // frame, the same "dark frame needs light labelInk" pattern the Girly
-  // trio's dark-ink frame already established.
-  transformers: {
-    name: 'Transformers', style: 'transformers',
-    bg: 0x05070c, fog: null,
-    frame: 0x22262d, tileLight: 0x2a86b8, tileDark: 0x171c26,
-    pieceW: 0xd8e2f0, pieceB: 0x3a3f48, rough: 0.3, metal: 0.5,
-    labelInk: '#9fd4ff', tray: 0x1a1d22,
-    transformersFx: true
-  },
-  // iOS Studio: Apple Human Interface Guidelines palette -- the light
-  // systemGroupedBackground grays (F2F2F7 / E5E5EA / C7C7CC), pure-white
-  // tiles, ceramic-white vs space-gray pieces with a smooth clearcoat
-  // finish, and SF Blue (007AFF) pinned as the UI accent (accentSeedHex,
-  // see deriveUiPalette) since an all-gray board would otherwise derive a
-  // gray accent. Minimal turned piece geometry matches the flat, quiet,
-  // materials-first Apple aesthetic.
-  ios: {
-    name: 'iOS Studio', style: 'minimal',
-    bg: 0xf2f2f7, fog: null,
-    frame: 0xe5e5ea, tileLight: 0xffffff, tileDark: 0xc7c7cc,
-    pieceW: 0xf5f5f7, pieceB: 0x2c2c2e, rough: 0.22, metal: 0.05,
-    labelInk: '#3a3a3c', tray: 0xd1d1d6,
-    clearcoat: 0.6, clearcoatRoughness: 0.12, envMapIntensity: 0.25,
-    frameClearcoat: 0.15,
-    reflectOpacity: 0.2,
-    accentSeedHex: 0x007aff
   },
   // 2D Khmer Art: pieces are flat "standee" cards (see buildFlat2DPiece)
   // carrying hand-drawn-style 2D artwork instead of 3D sculpture -- the
@@ -6016,16 +5498,6 @@ THEMES.okKids = Object.assign({}, THEMES.night, {
   name: 'Kids — កុមារ', pieceStyle: 'khmerorig', okGem: true,
   bg: 0x16181d, frame: 0x23262e, tileLight: 0x9aa1ad, tileDark: 0x5b616d, labelInk: '#e4e8ef', tray: 0x1b1d23,
   pieceW: 0xdfe6f2, pieceB: 0x3a3f4d, reflectOpacity: 0.22
-});
-// Transformers: RETIRED (it is a licensed franchise: its names and character models are not ours to publish, and ad networks
-// refuse sites carrying copyrighted content). The theme is no longer in any menu; a saved choice falls back to the default
-// (see restoreSavePayload / applyProfileDefaultTheme), and data/baked-tf.js is no longer published (build-cloudflare.sh,
-// firebase.json). To bring it back: restore its menu entries, remove those two exclusions.
-// White fielded the Autobots, Black the Decepticons (the models' own painted colours), on a steel board
-THEMES.tfBattle = Object.assign({}, THEMES.night, {
-  name: 'Transformers: Autobots vs Decepticons', style: 'transformers', pieceStyle: 'tfbattle',
-  bg: 0x090c12, frame: 0x242a35, tileLight: 0x9aa4b4, tileDark: 0x464e5e, labelInk: '#dfe7f3', tray: 0x141922,
-  pieceW: 0xd9dde6, pieceB: 0x4a2a66, rough: 0.5, metal: 0.3, reflectOpacity: 0.2
 });
 // Realistic Wood: Classic Wood's Original Khmer set as a real wooden set on a real table (see applyRealism) --
 // a varnished wood-grain board with dark inlaid lines, a rounded rosewood frame, a walnut table, contact shadows
@@ -6544,7 +6016,7 @@ function contactShadowMaterial(strength) {
   return contactShadowMats[strength] || (contactShadowMats[strength] = new THREE.MeshBasicMaterial({ map: realContactTex, transparent: true, opacity: strength, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
 }
 const realContactGeo = new THREE.PlaneGeometry(0.86, 0.86).rotateX(-Math.PI / 2);
-const NO_CONTACT_SHADOW = { inkwash: 1, pixel: 1, mario: 1, contra: 1 };
+const NO_CONTACT_SHADOW = { inkwash: 1, pixel: 1 };
 function addContactShadow(g) {
   const st = pieceStyle(), t = theme();
   if (st.slice(0, 2) === '2d' || NO_CONTACT_SHADOW[st] || t.pixelated) return;
@@ -6692,28 +6164,6 @@ const MAT_GOLD = new THREE.MeshStandardMaterial({ color: 0xd4a548, roughness: 0.
 // that reads clearly against either the coral (White) or blue (Black)
 // body color.
 const MAT_KIDS_ACCENT = new THREE.MeshPhysicalMaterial({ color: 0xffe14d, roughness: 0.4, metalness: 0.0, clearcoat: 0.6, clearcoatRoughness: 0.18 });
-// Fixed accent colors for the Plants vs Zombies piece set (see
-// buildPvzPiece) -- unlike the single shared accent above, PvZ needs
-// several distinct, always-the-same prop colors regardless of theme
-// (sunflower petals, a zombie's tin bucket, a traffic cone, a Wall-nut's
-// shell, a Chomper's mouth), so each gets its own small fixed material
-// instead of being derived from the theme's piece colors.
-const MAT_PVZ_ACCENT = new THREE.MeshStandardMaterial({ color: 0xffd93b, roughness: 0.4, metalness: 0.0 }); // sunflower petals, sun, pea
-const MAT_PVZ_METAL = new THREE.MeshStandardMaterial({ color: 0xb8bcc0, roughness: 0.3, metalness: 0.6 }); // bucket, tombstone
-const MAT_PVZ_CONE = new THREE.MeshStandardMaterial({ color: 0xff8a1a, roughness: 0.5, metalness: 0.0 }); // traffic cone, flag
-const MAT_PVZ_NUT = new THREE.MeshStandardMaterial({ color: 0xc9975c, roughness: 0.6, metalness: 0.0 }); // Wall-nut/Tall-nut shell
-const MAT_PVZ_MOUTH = new THREE.MeshStandardMaterial({ color: 0x7a1414, roughness: 0.5, metalness: 0.0 }); // Chomper's mouth
-// Fixed accent colors for the Avatar-vibe piece set (see buildAvatarPiece):
-// a self-lit bioluminescent cyan for every Na'vi-side glowing accent (queue
-// tip, Woodsprite body, Direhorse feelers, moss-tuft), independent of the
-// scene's own lighting -- the whole point is that these bits glow in the
-// dark rather than merely reflecting light -- plus a matching pair of
-// fixed RDA (human faction) accents: gunmetal for mech/vehicle armor, and
-// a hazard-orange for cockpit visors/warning markings.
-const MAT_AVATAR_GLOW = new THREE.MeshStandardMaterial({ color: 0x3be6e0, emissive: 0x0fa8a0, emissiveIntensity: 0.9, roughness: 0.35, metalness: 0.0 });
-const MAT_AVATAR_METAL = new THREE.MeshStandardMaterial({ color: 0x8b96a3, roughness: 0.45, metalness: 0.3 });
-const MAT_AVATAR_VISOR = new THREE.MeshStandardMaterial({ color: 0xff8a1a, emissive: 0xaa4400, emissiveIntensity: 0.5, roughness: 0.4, metalness: 0.1 });
-const MAT_AVATAR_WOOD = new THREE.MeshStandardMaterial({ color: 0x5a3a24, roughness: 0.75, metalness: 0.0 });
 // Fixed accent colors for the Sci-Fi Frontier piece set (see
 // buildScifiPiece): a self-lit cyan for every Human Fleet glowing accent
 // (visor stripe, cockpit glass, headlight), a self-lit violet for every
@@ -6729,58 +6179,6 @@ const MAT_SCIFI_GLOW_CYAN = new THREE.MeshStandardMaterial({ color: 0x9fe8ff, em
 const MAT_SCIFI_GLOW_ALIEN = new THREE.MeshStandardMaterial({ color: 0xcaa3ff, emissive: 0x8a3ff0, emissiveIntensity: 0.95, roughness: 0.3, metalness: 0.0 });
 const MAT_SCIFI_METAL = new THREE.MeshStandardMaterial({ color: 0xc7d0da, roughness: 0.35, metalness: 0.45 });
 const MAT_SCIFI_ALIEN_SHELL = new THREE.MeshStandardMaterial({ color: 0x6a3fa0, roughness: 0.55, metalness: 0.05 });
-// Fixed accent colors for the ANNO Mutationem-vibe piece set (see
-// buildAnnoPiece): a dual-neon cyberpunk city palette -- self-lit cyan for
-// every Augmented Human accent (visor line, chrome trim, cybernetic
-// implant), self-lit hot magenta for every Mutant accent (bio-luminescent
-// veins, growths, eyes), plus a bright chrome body material for the
-// Humans and a deep organic "flesh" body material for the Mutants. Like
-// the Sci-Fi Frontier materials above, both body materials stay bright
-// even where a dark cyberpunk palette would suggest gunmetal/shadow-flesh,
-// for the same reason: a dim base color reads as near-invisible once
-// envMapIntensity is capped low on this scene's renderer.
-const MAT_ANNO_GLOW_CYAN = new THREE.MeshStandardMaterial({ color: 0xaef8ff, emissive: 0x28e8ff, emissiveIntensity: 1.1, roughness: 0.25, metalness: 0.0 });
-const MAT_ANNO_GLOW_PINK = new THREE.MeshStandardMaterial({ color: 0xffb0f0, emissive: 0xff28c8, emissiveIntensity: 1.1, roughness: 0.25, metalness: 0.0 });
-const MAT_ANNO_CHROME = new THREE.MeshStandardMaterial({ color: 0xd8e2f0, roughness: 0.3, metalness: 0.5 });
-const MAT_ANNO_FLESH = new THREE.MeshStandardMaterial({ color: 0xa03fa8, roughness: 0.5, metalness: 0.05 });
-// Fixed accent colors for the Transformers-vibe piece set (see
-// buildTransformersPiece): Autobots get an Optimus-Prime-esque red/blue
-// chrome body plus a self-lit cyan energon glow (visor, chest core,
-// smokestack tips); Decepticons get a Megatron-esque gunmetal-silver/
-// dark-gunmetal chrome body plus a self-lit violet energon glow (visor,
-// cannon-arm tip, spike crown). Bright, saturated chrome rather than a
-// literally dark gunmetal body for the same reason as every other dark-
-// souled custom theme here: a dim base color reads as near-invisible
-// once envMapIntensity is capped low on this scene's renderer.
-const MAT_TF_AUTO_RED = new THREE.MeshStandardMaterial({ color: 0xc41e24, roughness: 0.3, metalness: 0.65 });
-const MAT_TF_AUTO_BLUE = new THREE.MeshStandardMaterial({ color: 0x2a5fc4, roughness: 0.3, metalness: 0.65 });
-const MAT_TF_AUTO_GLOW = new THREE.MeshStandardMaterial({ color: 0xaee8ff, emissive: 0x39c6ff, emissiveIntensity: 1.15, roughness: 0.25, metalness: 0.0 });
-const MAT_TF_DECEPT_SILVER = new THREE.MeshStandardMaterial({ color: 0x9aa3ac, roughness: 0.3, metalness: 0.75 });
-const MAT_TF_DECEPT_DARK = new THREE.MeshStandardMaterial({ color: 0x3a3f47, roughness: 0.35, metalness: 0.6 });
-const MAT_TF_DECEPT_GLOW = new THREE.MeshStandardMaterial({ color: 0xe8b0ff, emissive: 0xb936ff, emissiveIntensity: 1.15, roughness: 0.25, metalness: 0.0 });
-// Fixed accent colors for the Last Airbender piece set (see
-// buildAtlaPiece): a pale icy blue for every Water Tribe accent (necklace,
-// healer's crescent, mount trim), a warm fur-brown for cold-weather trim,
-// a self-lit orange flame for every Fire Nation accent (crown, headpiece,
-// tower finial), and a bright gold for Fire Nation insignia/trim -- kept
-// genuinely bright (not a dark bronze) for the same reason the Sci-Fi
-// theme's chrome is bright: any material carrying real metalness needs a
-// light base color to read under this scene's low environment-map
-// intensity, learned from the Avatar theme's near-invisible first pass.
-const MAT_ATLA_ICE = new THREE.MeshStandardMaterial({ color: 0xdff3fb, roughness: 0.3, metalness: 0.05 });
-const MAT_ATLA_FUR = new THREE.MeshStandardMaterial({ color: 0x9a6a42, roughness: 0.8, metalness: 0.0 });
-const MAT_ATLA_FLAME = new THREE.MeshStandardMaterial({ color: 0xffb347, emissive: 0xff6a00, emissiveIntensity: 0.85, roughness: 0.4, metalness: 0.0 });
-const MAT_ATLA_GOLD = new THREE.MeshStandardMaterial({ color: 0xe0c04f, roughness: 0.35, metalness: 0.4 });
-// Fixed accent colors for the Star Wars piece set (see buildStarwarsPiece):
-// a brushed-metal hilt shared by every lightsaber, and three ignited-blade
-// colors (Jedi blue, Jedi green, Sith red) -- self-lit emissive materials
-// independent of the theme's own piece colors, since a saber blade glows
-// on its own rather than merely reflecting light.
-const MAT_SW_HILT = new THREE.MeshStandardMaterial({ color: 0xaab0b8, roughness: 0.35, metalness: 0.4 });
-const MAT_SW_BLADE_BLUE = new THREE.MeshStandardMaterial({ color: 0xcdeeff, emissive: 0x3fa8ff, emissiveIntensity: 1.1, roughness: 0.3, metalness: 0.0 });
-const MAT_SW_BLADE_GREEN = new THREE.MeshStandardMaterial({ color: 0xd6ffd6, emissive: 0x35d43a, emissiveIntensity: 1.1, roughness: 0.3, metalness: 0.0 });
-const MAT_SW_BLADE_RED = new THREE.MeshStandardMaterial({ color: 0xffcccc, emissive: 0xff2020, emissiveIntensity: 1.1, roughness: 0.3, metalness: 0.0 });
-const MAT_SW_DROID = new THREE.MeshStandardMaterial({ color: 0xd8d4c6, roughness: 0.45, metalness: 0.1 });
 // Modern Ops piece set (see buildModernPiece): shared hardware detail
 // materials independent of side color -- gunmetal for barrels/turrets/
 // treads/dishes, dark glass for canopies/cockpits, and a small blinking-
@@ -7247,20 +6645,16 @@ function buildPiece(type, color, promoted, seed, styleOverride) {
     g.add(mesh);
     return mesh;
   };
-  if (style === 'pixel' || style === 'mario' || style === 'contra') return buildVoxelPiece(g, add, type, promoted, color);
+  if (style === 'pixel') return buildVoxelPiece(g, add, type, promoted, color);
   if (style === 'khmer') return buildKhmerPiece(g, add, type, promoted, color);
   if (style === 'real1') return buildReal1Piece(g, add, type, promoted, color);
   if (style === 'real2') return buildReal2Piece(g, add, type, promoted, color);
   if (style === 'khmerorig') return buildOriginalKhmerPiece(g, add, type, promoted, color, seed);
-  if (style === 'tfbattle' || style === 'lowpoly') return buildBakedPiece(g, add, type, promoted, color, seed, style);
+  if (style === 'lowpoly') return buildBakedPiece(g, add, type, promoted, color, seed, style);
   if (style === 'crystal') return buildCrystalPiece(g, add, type, promoted, color);
   if (style === 'girly') return buildGemPiece(g, add, type, promoted, color);
   if (style === 'kids') return buildKidsPiece(g, add, type, promoted, color);
-  if (style === 'pvz') return buildPvzPiece(g, add, type, promoted, color);
-  if (style === 'avatar') return buildAvatarPiece(g, add, type, promoted, color);
   if (style === 'scifi') return buildScifiPiece(g, add, type, promoted, color);
-  if (style === 'atla') return buildAtlaPiece(g, add, type, promoted, color);
-  if (style === 'starwars') return buildStarwarsPiece(g, add, type, promoted, color);
   if (style === 'nature') return buildNaturePiece(g, add, type, promoted, color);
   if (style === 'cambodia') return buildCambodiaPiece(g, add, type, promoted, color);
   if (style === 'gems') return buildGemCrystalPiece(g, add, type, promoted, color);
@@ -7268,8 +6662,6 @@ function buildPiece(type, color, promoted, seed, styleOverride) {
   if (style === 'magicorb') return buildMagicOrbPiece(g, add, type, promoted, color, 0.9, true, rand);
   if (style === 'orbs') return buildMagicOrbPiece(g, add, type, promoted, color, 0.9, false, rand);
   if (style === 'galactic') return buildGalacticPiece(g, add, type, promoted, color, rand);
-  if (style === 'anno') return buildAnnoPiece(g, add, type, promoted, color);
-  if (style === 'transformers') return buildTransformersPiece(g, add, type, promoted, color);
   if (style === 'angkor') return buildAngkorPiece(g, add, type, promoted, color);
   if (style === 'naga') return buildNagaPiece(g, add, type, promoted, color);
   if (style === 'modern') return buildModernPiece(g, add, type, promoted, color);
@@ -9034,194 +8426,9 @@ function retrackGalacticOrbit() {
   }
 }
 
-// Plants vs Zombies piece set: unlike every other style here, White and
-// Black don't share one silhouette recolored -- each piece type gets a
-// genuinely different shape per side, a plant (White) facing off against
-// its closest zombie counterpart (Black), matching the game's own
-// lawn-defense identity instead of just reskinning a generic chess set.
-// King: Peashooter vs the classic arms-out Zombie (the franchise's two
-// mascots). Queen/Neang: Sunflower vs Flag Zombie (both "support" units).
-// Bishop/Koul: Wall-nut vs Conehead Zombie. Knight/Ses: Chomper vs
-// Buckethead Zombie. Rook/Touk: Tall-nut vs a tombstone (both read as a
-// blocky defensive tower). Pawn/Trey: a sprouting sun vs a zombie hand
-// breaking through the lawn.
-function buildPvzPiece(g, add, type, promoted, color) {
-  add(new THREE.CylinderGeometry(0.32, 0.36, 0.14, 20), 0.07); // grassy base
-  const plant = color === E.WHITE;
-  switch (type) {
-    case E.KING:
-      if (plant) {
-        add(new THREE.CylinderGeometry(0.14, 0.17, 0.55, 14), 0.36);
-        add(new THREE.SphereGeometry(0.22, 16, 12), 0.68);
-        const tube = add(new THREE.CylinderGeometry(0.08, 0.09, 0.28, 12), 0.72);
-        tube.rotation.z = Math.PI / 2.6; tube.position.x = 0.16;
-        add(new THREE.SphereGeometry(0.07, 10, 8), 0.78, MAT_PVZ_ACCENT).position.x = 0.34;
-      } else {
-        add(new THREE.BoxGeometry(0.3, 0.5, 0.22), 0.4);
-        add(new THREE.SphereGeometry(0.18, 16, 12), 0.76);
-        const armL = add(new THREE.BoxGeometry(0.4, 0.09, 0.09), 0.58); armL.rotation.z = 0.5; armL.position.x = -0.05;
-        const armR = add(new THREE.BoxGeometry(0.4, 0.09, 0.09), 0.5); armR.rotation.z = -0.5; armR.position.x = 0.05;
-      }
-      break;
-    case E.QUEEN:
-      if (plant) {
-        add(new THREE.CylinderGeometry(0.1, 0.13, 0.4, 12), 0.3);
-        add(new THREE.SphereGeometry(0.2, 16, 12), 0.58);
-        for (let i = 0; i < 6; i++) {
-          const ang = i * Math.PI / 3;
-          const petal = add(new THREE.SphereGeometry(0.08, 10, 8), 0.58, MAT_PVZ_ACCENT);
-          petal.position.set(Math.cos(ang) * 0.22, 0.58, Math.sin(ang) * 0.22);
-        }
-      } else {
-        add(new THREE.CylinderGeometry(0.16, 0.2, 0.42, 14), 0.32);
-        add(new THREE.SphereGeometry(0.16, 14, 10), 0.62);
-        const pole = add(new THREE.CylinderGeometry(0.015, 0.015, 0.4, 6), 0.78); pole.position.x = 0.14;
-        const flag = add(new THREE.BoxGeometry(0.16, 0.1, 0.02), 0.9, MAT_PVZ_CONE); flag.position.x = 0.2;
-      }
-      break;
-    case E.BISHOP:
-      if (plant) {
-        add(new THREE.SphereGeometry(0.25, 18, 14), 0.42, MAT_PVZ_NUT).scale.set(1, 1.15, 1);
-      } else {
-        add(new THREE.CylinderGeometry(0.16, 0.2, 0.4, 14), 0.32);
-        add(new THREE.SphereGeometry(0.16, 14, 10), 0.6);
-        add(new THREE.ConeGeometry(0.16, 0.28, 14), 0.86, MAT_PVZ_CONE);
-      }
-      break;
-    case E.KNIGHT:
-      if (plant) {
-        add(new THREE.SphereGeometry(0.24, 16, 12), 0.4);
-        add(new THREE.SphereGeometry(0.13, 12, 10), 0.4, MAT_PVZ_MOUTH).position.z = 0.18;
-      } else {
-        add(new THREE.CylinderGeometry(0.16, 0.2, 0.4, 14), 0.32);
-        add(new THREE.SphereGeometry(0.16, 14, 10), 0.6);
-        add(new THREE.CylinderGeometry(0.17, 0.15, 0.2, 14), 0.78, MAT_PVZ_METAL);
-      }
-      break;
-    case E.ROOK:
-      if (plant) {
-        add(new THREE.CylinderGeometry(0.26, 0.28, 0.55, 16), 0.35, MAT_PVZ_NUT);
-      } else {
-        add(new THREE.BoxGeometry(0.4, 0.5, 0.16), 0.34, MAT_PVZ_METAL);
-        add(new THREE.SphereGeometry(0.2, 16, 8), 0.66, MAT_PVZ_METAL).scale.set(1, 0.5, 0.4);
-      }
-      break;
-    case E.PAWN:
-      if (plant) {
-        add(new THREE.CylinderGeometry(0.06, 0.08, 0.24, 10), 0.2);
-        add(new THREE.SphereGeometry(0.14, 14, 10), 0.36, MAT_PVZ_ACCENT);
-      } else {
-        add(new THREE.CylinderGeometry(0.09, 0.1, 0.28, 10), 0.22);
-        add(new THREE.BoxGeometry(0.06, 0.14, 0.05), 0.4);
-        add(new THREE.BoxGeometry(0.05, 0.13, 0.045), 0.4).position.x = 0.05;
-      }
-      break;
-  }
-  if (promoted) add(new THREE.TorusGeometry(0.26, 0.04, 10, 22), 0.22, MAT_GOLD).rotation.x = Math.PI / 2;
-  if (color === E.BLACK) g.rotation.y = Math.PI;
-  return g;
-}
 
-// Avatar-vibe piece set: like Plants vs Zombies, a genuinely different
-// shape per side instead of one silhouette recolored -- Na'vi (White,
-// nature/bioluminescent) facing the RDA (Black, human industry/military).
-// King: a Na'vi warrior (with a glowing queue tip) vs an AMP Suit mech --
-// each faction's single strongest fighter. Queen/Neang: an Ikran (Banshee
-// mount) vs a Samson gunship -- both aerial support units. Bishop/Koul: a
-// Woodsprite/Atokirina (a glowing seed spirit) vs an RDA trooper.
-// Knight/Ses: a Direhorse (Pa'li, with glowing feelers) vs a recon buggy.
-// Rook/Touk: a Hometree trunk vs a drilling-rig tower -- both read as a
-// blocky defensive tower. Pawn/Trey: a glowing moss tuft vs a grunt marker.
-function buildAvatarPiece(g, add, type, promoted, color) {
-  add(new THREE.CylinderGeometry(0.3, 0.34, 0.14, 20), 0.07); // base
-  const navi = color === E.WHITE;
-  switch (type) {
-    case E.KING:
-      if (navi) {
-        add(new THREE.CylinderGeometry(0.15, 0.19, 0.5, 14), 0.39);
-        add(new THREE.SphereGeometry(0.19, 16, 12), 0.7);
-        const queue = add(new THREE.ConeGeometry(0.05, 0.22, 10), 0.62, MAT_AVATAR_GLOW);
-        queue.rotation.x = Math.PI / 2.2; queue.position.z = -0.16;
-      } else {
-        add(new THREE.BoxGeometry(0.34, 0.5, 0.26), 0.4, MAT_AVATAR_METAL);
-        add(new THREE.BoxGeometry(0.14, 0.14, 0.3), 0.66, MAT_AVATAR_METAL).position.x = -0.24;
-        add(new THREE.BoxGeometry(0.14, 0.14, 0.3), 0.66, MAT_AVATAR_METAL).position.x = 0.24;
-        add(new THREE.BoxGeometry(0.16, 0.08, 0.04), 0.56, MAT_AVATAR_VISOR).position.z = 0.14;
-      }
-      break;
-    case E.QUEEN:
-      if (navi) {
-        add(new THREE.SphereGeometry(0.18, 16, 12), 0.5).scale.set(1, 1.3, 1);
-        const wingL = add(new THREE.ConeGeometry(0.22, 0.05, 3), 0.52); wingL.rotation.z = Math.PI / 2; wingL.position.x = -0.24;
-        const wingR = add(new THREE.ConeGeometry(0.22, 0.05, 3), 0.52); wingR.rotation.z = -Math.PI / 2; wingR.position.x = 0.24;
-        add(new THREE.SphereGeometry(0.04, 8, 6), 0.52, MAT_AVATAR_GLOW).position.x = -0.42;
-        add(new THREE.SphereGeometry(0.04, 8, 6), 0.52, MAT_AVATAR_GLOW).position.x = 0.42;
-      } else {
-        add(new THREE.BoxGeometry(0.26, 0.22, 0.4), 0.42, MAT_AVATAR_METAL);
-        const boom = add(new THREE.CylinderGeometry(0.03, 0.03, 0.3, 8), 0.42, MAT_AVATAR_METAL);
-        boom.rotation.x = Math.PI / 2; boom.position.z = -0.32;
-        add(new THREE.CylinderGeometry(0.02, 0.02, 0.42, 8), 0.66, MAT_AVATAR_METAL);
-        add(new THREE.BoxGeometry(0.42, 0.02, 0.05), 0.68, MAT_AVATAR_METAL);
-      }
-      break;
-    case E.BISHOP:
-      if (navi) {
-        add(new THREE.SphereGeometry(0.14, 14, 10), 0.5, MAT_AVATAR_GLOW);
-        for (let i = 0; i < 4; i++) {
-          const ang = i * Math.PI / 2;
-          const tendril = add(new THREE.ConeGeometry(0.035, 0.22, 8), 0.36);
-          tendril.position.set(Math.cos(ang) * 0.1, 0.36, Math.sin(ang) * 0.1);
-          tendril.rotation.x = Math.PI;
-        }
-      } else {
-        add(new THREE.CylinderGeometry(0.16, 0.2, 0.4, 14), 0.32, MAT_AVATAR_METAL);
-        add(new THREE.SphereGeometry(0.15, 14, 10), 0.6, MAT_AVATAR_METAL);
-        add(new THREE.BoxGeometry(0.16, 0.06, 0.04), 0.6, MAT_AVATAR_VISOR).position.z = 0.13;
-      }
-      break;
-    case E.KNIGHT:
-      if (navi) {
-        const body = add(new THREE.CylinderGeometry(0.15, 0.18, 0.4, 12), 0.32);
-        body.rotation.z = Math.PI / 2.4;
-        const head = add(new THREE.BoxGeometry(0.16, 0.16, 0.22), 0.5);
-        head.position.z = 0.16;
-        add(new THREE.ConeGeometry(0.03, 0.14, 8), 0.62, MAT_AVATAR_GLOW).position.set(-0.05, 0, 0.2);
-        add(new THREE.ConeGeometry(0.03, 0.14, 8), 0.62, MAT_AVATAR_GLOW).position.set(0.05, 0, 0.2);
-      } else {
-        add(new THREE.BoxGeometry(0.3, 0.22, 0.4), 0.28, MAT_AVATAR_METAL);
-        add(new THREE.CylinderGeometry(0.08, 0.08, 0.06, 12), 0.1, MAT_AVATAR_METAL).position.set(-0.14, 0, 0.14);
-        add(new THREE.CylinderGeometry(0.08, 0.08, 0.06, 12), 0.1, MAT_AVATAR_METAL).position.set(0.14, 0, 0.14);
-        add(new THREE.CylinderGeometry(0.015, 0.015, 0.2, 6), 0.5, MAT_AVATAR_METAL);
-      }
-      break;
-    case E.ROOK:
-      if (navi) {
-        add(new THREE.CylinderGeometry(0.1, 0.32, 0.14, 16), 0.14, MAT_AVATAR_WOOD); // root flare
-        add(new THREE.CylinderGeometry(0.16, 0.2, 0.5, 16), 0.42, MAT_AVATAR_WOOD);
-      } else {
-        add(new THREE.BoxGeometry(0.22, 0.6, 0.22), 0.36, MAT_AVATAR_METAL);
-        add(new THREE.BoxGeometry(0.32, 0.06, 0.08), 0.56, MAT_AVATAR_METAL);
-        add(new THREE.SphereGeometry(0.04, 8, 6), 0.68, MAT_AVATAR_VISOR);
-      }
-      break;
-    case E.PAWN:
-      if (navi) {
-        add(new THREE.CylinderGeometry(0.05, 0.07, 0.24, 10), 0.2);
-        add(new THREE.SphereGeometry(0.11, 12, 10), 0.36, MAT_AVATAR_GLOW);
-      } else {
-        add(new THREE.CylinderGeometry(0.13, 0.15, 0.3, 12), 0.22, MAT_AVATAR_METAL);
-        add(new THREE.BoxGeometry(0.18, 0.1, 0.18), 0.4, MAT_AVATAR_METAL);
-        add(new THREE.SphereGeometry(0.025, 6, 6), 0.4, MAT_AVATAR_VISOR).position.z = 0.09;
-      }
-      break;
-  }
-  if (promoted) add(new THREE.TorusGeometry(0.26, 0.04, 10, 22), 0.22, MAT_GOLD).rotation.x = Math.PI / 2;
-  if (color === E.BLACK) g.rotation.y = Math.PI;
-  return g;
-}
 
-// Sci-Fi Frontier piece set: a genuinely different shape per side, like
-// Plants vs Zombies/Avatar -- a Human Star Fleet (White) facing an Alien
+// Sci-Fi Frontier piece set: a genuinely different shape per side -- a Human Star Fleet (White) facing an Alien
 // Swarm (Black). King: a Fleet Commander (armored, glowing visor stripe)
 // vs a Hive Overlord (bulbous glowing-eyed cranium). Queen/Neang: an Ace
 // Fighter (delta-wing silhouette, glowing cockpit) vs a Bio-ship (a sleek
@@ -9325,193 +8532,7 @@ function buildScifiPiece(g, add, type, promoted, color) {
   return g;
 }
 
-// Last Airbender piece set: a genuinely different shape per side, like
-// Plants vs Zombies/Avatar/Sci-Fi -- the Water Tribe (White) facing the
-// Fire Nation (Black). King: a Tribal Chief (fur hood, ice necklace) vs a
-// Fire Lord (flame crown, gold pauldrons). Queen/Neang: a Waterbender
-// (glowing water orb) vs a Firebender (glowing flame orb). Bishop/Koul: a
-// Spirit Healer (crescent charm) vs a Fire Sage (flame headpiece).
-// Knight/Ses: a sea-raven mount vs a komodo-rhino mount. Rook/Touk: an ice
-// tower vs a Fire Nation watchtower -- both read as a blocky defensive
-// tower. Pawn/Trey: a Water Tribe warrior vs a Fire Nation soldier. Note:
-// unlike every other custom theme, this one's MOVE effect is a plain
-// footstep gust (not elemental) -- the four bending elements are reserved
-// for captures only (see triggerAtlaEffect), per the theme's whole point.
-function buildAtlaPiece(g, add, type, promoted, color) {
-  add(new THREE.CylinderGeometry(0.3, 0.34, 0.14, 20), 0.07); // base
-  const water = color === E.WHITE;
-  switch (type) {
-    case E.KING:
-      if (water) {
-        add(new THREE.CylinderGeometry(0.18, 0.23, 0.48, 14), 0.38);
-        add(new THREE.ConeGeometry(0.2, 0.3, 14), 0.72, MAT_ATLA_FUR);
-        add(new THREE.TorusGeometry(0.16, 0.025, 8, 18), 0.58, MAT_ATLA_ICE).rotation.x = Math.PI / 2;
-      } else {
-        add(new THREE.CylinderGeometry(0.17, 0.22, 0.5, 14), 0.39);
-        for (let i = 0; i < 5; i++) {
-          const ang = (i - 2) * 0.22;
-          const spike = add(new THREE.ConeGeometry(0.03, 0.16, 8), 0.82, MAT_ATLA_FLAME);
-          spike.position.set(Math.sin(ang) * 0.1, 0, Math.cos(ang) * 0.1 - 0.02);
-        }
-        add(new THREE.BoxGeometry(0.14, 0.1, 0.1), 0.6, MAT_ATLA_GOLD).position.x = -0.22;
-        add(new THREE.BoxGeometry(0.14, 0.1, 0.1), 0.6, MAT_ATLA_GOLD).position.x = 0.22;
-      }
-      break;
-    case E.QUEEN:
-      if (water) {
-        add(new THREE.ConeGeometry(0.22, 0.46, 14), 0.35);
-        add(new THREE.SphereGeometry(0.12, 16, 12), 0.64, MAT_ATLA_ICE);
-      } else {
-        add(new THREE.ConeGeometry(0.22, 0.46, 14), 0.35);
-        add(new THREE.SphereGeometry(0.12, 16, 12), 0.64, MAT_ATLA_FLAME);
-      }
-      break;
-    case E.BISHOP:
-      if (water) {
-        add(new THREE.SphereGeometry(0.17, 16, 12), 0.54);
-        add(new THREE.TorusGeometry(0.1, 0.025, 8, 16, Math.PI), 0.78, MAT_ATLA_ICE).rotation.z = Math.PI;
-      } else {
-        add(new THREE.CylinderGeometry(0.15, 0.2, 0.4, 14), 0.32);
-        add(new THREE.ConeGeometry(0.14, 0.3, 14), 0.68, MAT_ATLA_FLAME);
-      }
-      break;
-    case E.KNIGHT:
-      if (water) {
-        const body = add(new THREE.CylinderGeometry(0.15, 0.19, 0.4, 12), 0.32);
-        body.rotation.z = Math.PI / 2.4;
-        const head = add(new THREE.BoxGeometry(0.16, 0.16, 0.24), 0.5);
-        head.position.z = 0.16;
-        add(new THREE.ConeGeometry(0.05, 0.16, 8), 0.64).position.set(0, 0.05, 0.22);
-      } else {
-        const body = add(new THREE.CylinderGeometry(0.17, 0.21, 0.4, 12), 0.3);
-        body.rotation.z = Math.PI / 2.4;
-        const head = add(new THREE.BoxGeometry(0.2, 0.18, 0.24), 0.48);
-        head.position.z = 0.17;
-        add(new THREE.ConeGeometry(0.035, 0.14, 8), 0.58, MAT_ATLA_GOLD).position.set(-0.06, 0.05, 0.24);
-        add(new THREE.ConeGeometry(0.035, 0.14, 8), 0.58, MAT_ATLA_GOLD).position.set(0.06, 0.05, 0.24);
-      }
-      break;
-    case E.ROOK:
-      if (water) {
-        add(new THREE.CylinderGeometry(0.22, 0.26, 0.5, 16));
-        add(new THREE.ConeGeometry(0.22, 0.22, 16), 0.66, MAT_ATLA_ICE);
-      } else {
-        add(new THREE.BoxGeometry(0.36, 0.5, 0.36), 0.34);
-        add(new THREE.ConeGeometry(0.05, 0.22, 10), 0.7, MAT_ATLA_FLAME);
-      }
-      break;
-    case E.PAWN:
-      if (water) {
-        add(new THREE.CylinderGeometry(0.09, 0.11, 0.28, 10), 0.22);
-        add(new THREE.SphereGeometry(0.13, 12, 10), 0.4);
-      } else {
-        add(new THREE.CylinderGeometry(0.09, 0.11, 0.28, 10), 0.22);
-        add(new THREE.BoxGeometry(0.16, 0.12, 0.16), 0.4);
-        add(new THREE.ConeGeometry(0.025, 0.1, 8), 0.5, MAT_ATLA_FLAME);
-      }
-      break;
-  }
-  if (promoted) add(new THREE.TorusGeometry(0.26, 0.04, 10, 22), 0.22, MAT_GOLD).rotation.x = Math.PI / 2;
-  if (color === E.BLACK) g.rotation.y = Math.PI;
-  return g;
-}
 
-// Star Wars piece set: the Jedi Order (White) facing the Sith Empire
-// (Black), every piece carrying its own ignited lightsaber (a genuinely
-// self-lit blade, see MAT_SW_BLADE_*). King: a Jedi Master (single blue
-// blade) vs a Sith Lord (double-bladed red saber, Darth Maul-style).
-// Queen/Neang: a Jedi Knight (green blade) vs a Sith Apprentice (red
-// blade + shoulder armor). Bishop/Koul: a Padawan (small blade, no armor)
-// vs an Inquisitor (dark robes, red blade). Knight/Ses: a speeder-bike
-// rider vs a STAP-mounted battle droid. Rook/Touk: an X-wing nose/tower vs
-// an AT-ST-style walker tower -- both read as a blocky defensive tower.
-// Pawn/Trey: a clone trooper vs a battle droid (a genuinely different
-// silhouette, not just a recolor).
-function buildStarwarsPiece(g, add, type, promoted, color) {
-  add(new THREE.CylinderGeometry(0.3, 0.34, 0.14, 20), 0.07); // base
-  const jedi = color === E.WHITE;
-  const addSaber = (y, mat, tilt) => {
-    add(new THREE.CylinderGeometry(0.025, 0.03, 0.16, 10), y, MAT_SW_HILT).position.x = 0.16;
-    const blade = add(new THREE.CylinderGeometry(0.018, 0.018, 0.4, 10), y + 0.24, mat);
-    blade.position.x = 0.16;
-    if (tilt) blade.rotation.z = tilt;
-  };
-  switch (type) {
-    case E.KING:
-      if (jedi) {
-        add(new THREE.CylinderGeometry(0.19, 0.24, 0.5, 14));
-        add(new THREE.ConeGeometry(0.16, 0.24, 14), 0.72);
-        addSaber(0.5, MAT_SW_BLADE_BLUE);
-      } else {
-        add(new THREE.CylinderGeometry(0.19, 0.24, 0.5, 14));
-        add(new THREE.ConeGeometry(0.17, 0.26, 14), 0.72);
-        add(new THREE.CylinderGeometry(0.02, 0.025, 0.5, 10), 0.62, MAT_SW_HILT).rotation.z = Math.PI / 2;
-        add(new THREE.CylinderGeometry(0.018, 0.018, 0.22, 10), 0.62, MAT_SW_BLADE_RED).position.x = -0.28;
-        add(new THREE.CylinderGeometry(0.018, 0.018, 0.22, 10), 0.62, MAT_SW_BLADE_RED).position.x = 0.28;
-      }
-      break;
-    case E.QUEEN:
-      if (jedi) {
-        add(new THREE.CylinderGeometry(0.15, 0.19, 0.46, 14), 0.35);
-        add(new THREE.SphereGeometry(0.13, 14, 10), 0.62);
-        addSaber(0.46, MAT_SW_BLADE_GREEN);
-      } else {
-        add(new THREE.CylinderGeometry(0.15, 0.19, 0.46, 14), 0.35);
-        add(new THREE.SphereGeometry(0.13, 14, 10), 0.62);
-        add(new THREE.BoxGeometry(0.1, 0.08, 0.08), 0.58, MAT_SW_HILT).position.x = -0.2;
-        addSaber(0.46, MAT_SW_BLADE_RED);
-      }
-      break;
-    case E.BISHOP:
-      if (jedi) {
-        add(new THREE.CylinderGeometry(0.14, 0.18, 0.4, 14), 0.32);
-        add(new THREE.SphereGeometry(0.13, 14, 10), 0.58);
-        addSaber(0.4, MAT_SW_BLADE_BLUE, 0.3);
-      } else {
-        add(new THREE.CylinderGeometry(0.14, 0.18, 0.4, 14), 0.32);
-        add(new THREE.ConeGeometry(0.16, 0.3, 14), 0.66);
-        addSaber(0.4, MAT_SW_BLADE_RED, 0.3);
-      }
-      break;
-    case E.KNIGHT:
-      if (jedi) {
-        add(new THREE.BoxGeometry(0.34, 0.16, 0.2), 0.24, MAT_SW_HILT);
-        add(new THREE.CylinderGeometry(0.16, 0.16, 0.14, 12), 0.36, MAT_SW_DROID);
-        addSaber(0.36, MAT_SW_BLADE_GREEN);
-      } else {
-        add(new THREE.SphereGeometry(0.15, 14, 10), 0.5, MAT_SW_DROID);
-        add(new THREE.CylinderGeometry(0.03, 0.03, 0.22, 8), 0.28, MAT_SW_HILT).position.x = -0.1;
-        add(new THREE.CylinderGeometry(0.03, 0.03, 0.22, 8), 0.28, MAT_SW_HILT).position.x = 0.1;
-        add(new THREE.BoxGeometry(0.05, 0.14, 0.05), 0.62, MAT_SW_HILT).position.set(-0.06, 0, 0.06);
-        add(new THREE.BoxGeometry(0.05, 0.14, 0.05), 0.62, MAT_SW_HILT).position.set(0.06, 0, 0.06);
-      }
-      break;
-    case E.ROOK:
-      if (jedi) {
-        add(new THREE.CylinderGeometry(0.16, 0.2, 0.5, 14));
-        add(new THREE.ConeGeometry(0.13, 0.28, 14), 0.7, MAT_SW_HILT);
-        add(new THREE.BoxGeometry(0.4, 0.05, 0.14), 0.5, MAT_SW_DROID);
-      } else {
-        add(new THREE.BoxGeometry(0.36, 0.5, 0.36), 0.34);
-        add(new THREE.SphereGeometry(0.14, 14, 10), 0.62, MAT_SW_DROID);
-      }
-      break;
-    case E.PAWN:
-      if (jedi) {
-        add(new THREE.CylinderGeometry(0.1, 0.12, 0.3, 12), 0.23, MAT_SW_DROID);
-        add(new THREE.BoxGeometry(0.16, 0.13, 0.16), 0.42, MAT_SW_DROID);
-        addSaber(0.3, MAT_SW_BLADE_BLUE);
-      } else {
-        add(new THREE.CylinderGeometry(0.1, 0.11, 0.32, 10), 0.24, MAT_SW_DROID);
-        add(new THREE.SphereGeometry(0.09, 12, 10), 0.46, MAT_SW_DROID);
-        add(new THREE.CylinderGeometry(0.015, 0.015, 0.12, 6), 0.5, MAT_SW_HILT).position.x = -0.04;
-      }
-      break;
-  }
-  if (promoted) add(new THREE.TorusGeometry(0.26, 0.04, 10, 22), 0.22, MAT_GOLD).rotation.x = Math.PI / 2;
-  if (color === E.BLACK) g.rotation.y = Math.PI;
-  return g;
-}
 
 // Mountain Valley piece set: a genuinely different shape per side, like
 // every other custom theme above, but a calmer pairing -- Forest & River
@@ -10355,238 +9376,7 @@ function buildGalacticPiece(g, add, type, promoted, color, rand) {
   return g;
 }
 
-// ANNO Mutationem-vibe piece set: like Plants vs Zombies/Avatar/Sci-Fi, a
-// genuinely different shape per side -- Augmented Humans (White, sleek
-// chrome cyborg bodies with a single cyan neon accent line) facing off
-// against Mutants (Black, twisted bio-organic masses with glowing
-// magenta cracks/veins). King: an armored cyber-operative with a
-// trench-coat-flare collar vs a hulking spike-crowned biomass tower --
-// each faction's single strongest unit. Queen/Neang: a sleek cyber-agent
-// with a floating cyan halo-ring vs a writhing tendril-topped creature.
-// Bishop/Koul: a hooded tech-monk with a holographic ring vs a
-// single-eyed bulbous mutant. Knight/Ses: an angular attack-drone vs a
-// lunging toothy beast. Rook/Touk: a fortified checkpoint turret vs a
-// mutation-hive chrysalis studded with glowing pods. Pawn/Trey: a small
-// scout drone vs a tiny spiked creeper.
-function buildAnnoPiece(g, add, type, promoted, color) {
-  add(new THREE.CylinderGeometry(0.3, 0.34, 0.14, 20), 0.07); // base
-  const human = color === E.WHITE;
-  switch (type) {
-    case E.KING:
-      if (human) {
-        add(new THREE.CylinderGeometry(0.17, 0.21, 0.5, 14), 0.39, MAT_ANNO_CHROME);
-        add(new THREE.ConeGeometry(0.26, 0.16, 14), 0.62, MAT_ANNO_CHROME); // trench-coat-flare collar
-        add(new THREE.SphereGeometry(0.16, 16, 12), 0.78, MAT_ANNO_CHROME);
-        add(new THREE.BoxGeometry(0.36, 0.05, 0.05), 0.78, MAT_ANNO_GLOW_CYAN);
-      } else {
-        add(new THREE.SphereGeometry(0.24, 16, 12), 0.6, MAT_ANNO_FLESH).scale.set(1, 1.2, 1);
-        add(new THREE.CylinderGeometry(0.1, 0.17, 0.28, 12), 0.3, MAT_ANNO_FLESH);
-        for (let i = 0; i < 5; i++) {
-          const a2 = (i / 5) * Math.PI * 2;
-          const spike = add(new THREE.ConeGeometry(0.03, 0.16, 6), 0.96, MAT_ANNO_FLESH);
-          spike.position.set(Math.cos(a2) * 0.11, 0, Math.sin(a2) * 0.11);
-        }
-        add(new THREE.SphereGeometry(0.04, 8, 6), 0.66, MAT_ANNO_GLOW_PINK).position.set(-0.1, 0, 0.17);
-        add(new THREE.SphereGeometry(0.04, 8, 6), 0.66, MAT_ANNO_GLOW_PINK).position.set(0.1, 0, 0.17);
-      }
-      break;
-    case E.QUEEN:
-      if (human) {
-        add(new THREE.CylinderGeometry(0.1, 0.14, 0.46, 12), 0.35, MAT_ANNO_CHROME);
-        add(new THREE.SphereGeometry(0.1, 14, 10), 0.64, MAT_ANNO_CHROME);
-        add(new THREE.TorusGeometry(0.15, 0.025, 8, 20), 0.72, MAT_ANNO_GLOW_CYAN).rotation.x = Math.PI / 2.2;
-      } else {
-        add(new THREE.SphereGeometry(0.15, 16, 12), 0.42, MAT_ANNO_FLESH);
-        for (let i = 0; i < 4; i++) {
-          const a2 = (i / 4) * Math.PI * 2;
-          const tendril = add(new THREE.ConeGeometry(0.025, 0.3, 6), 0.6, MAT_ANNO_FLESH);
-          tendril.rotation.z = Math.cos(a2) * 0.5;
-          tendril.rotation.x = Math.sin(a2) * 0.5;
-          tendril.position.set(Math.cos(a2) * 0.13, 0.1, Math.sin(a2) * 0.13);
-          add(new THREE.SphereGeometry(0.03, 8, 6), 0.75, MAT_ANNO_GLOW_PINK).position.set(Math.cos(a2) * 0.19, 0, Math.sin(a2) * 0.19);
-        }
-      }
-      break;
-    case E.BISHOP:
-      if (human) {
-        add(new THREE.ConeGeometry(0.18, 0.42, 14), 0.4, MAT_ANNO_CHROME); // hooded cloak
-        add(new THREE.SphereGeometry(0.09, 12, 10), 0.64, MAT_ANNO_CHROME);
-        add(new THREE.TorusGeometry(0.13, 0.02, 8, 18), 0.82, MAT_ANNO_GLOW_CYAN).rotation.x = Math.PI / 2;
-      } else {
-        add(new THREE.SphereGeometry(0.17, 14, 10), 0.5, MAT_ANNO_FLESH);
-        add(new THREE.SphereGeometry(0.09, 12, 10), 0.54, MAT_ANNO_GLOW_PINK).position.z = 0.14; // single glowing eye
-      }
-      break;
-    case E.KNIGHT:
-      if (human) {
-        add(new THREE.BoxGeometry(0.22, 0.34, 0.2), 0.34, MAT_ANNO_CHROME);
-        const head = add(new THREE.BoxGeometry(0.13, 0.13, 0.2), 0.54, MAT_ANNO_CHROME);
-        head.position.z = 0.1;
-        add(new THREE.SphereGeometry(0.03, 8, 6), 0.54, MAT_ANNO_GLOW_CYAN).position.set(0, 0, 0.2);
-        add(new THREE.CylinderGeometry(0.04, 0.05, 0.2, 8), 0.1, MAT_ANNO_CHROME).position.x = -0.11;
-        add(new THREE.CylinderGeometry(0.04, 0.05, 0.2, 8), 0.1, MAT_ANNO_CHROME).position.x = 0.11;
-      } else {
-        const body = add(new THREE.CylinderGeometry(0.13, 0.17, 0.4, 12), 0.3, MAT_ANNO_FLESH);
-        body.rotation.z = Math.PI / 2.5;
-        const head = add(new THREE.BoxGeometry(0.15, 0.16, 0.22), 0.5, MAT_ANNO_FLESH);
-        head.position.z = 0.16;
-        add(new THREE.SphereGeometry(0.03, 8, 6), 0.55, MAT_ANNO_GLOW_PINK).position.set(-0.05, 0, 0.24);
-        add(new THREE.SphereGeometry(0.03, 8, 6), 0.55, MAT_ANNO_GLOW_PINK).position.set(0.05, 0, 0.24);
-      }
-      break;
-    case E.ROOK:
-      if (human) {
-        add(new THREE.CylinderGeometry(0.2, 0.24, 0.42, 16), 0.28, MAT_ANNO_CHROME);
-        add(new THREE.BoxGeometry(0.32, 0.12, 0.32), 0.5, MAT_ANNO_CHROME);
-        add(new THREE.SphereGeometry(0.03, 8, 6), 0.6, MAT_ANNO_GLOW_CYAN).position.set(-0.12, 0, 0.12);
-        add(new THREE.SphereGeometry(0.03, 8, 6), 0.6, MAT_ANNO_GLOW_CYAN).position.set(0.12, 0, -0.12);
-      } else {
-        add(new THREE.ConeGeometry(0.22, 0.58, 12), 0.34, MAT_ANNO_FLESH); // chrysalis
-        for (let i = 0; i < 3; i++) {
-          const y = 0.24 + i * 0.15;
-          const r = 0.18 - i * 0.045;
-          add(new THREE.SphereGeometry(0.035, 8, 6), y, MAT_ANNO_GLOW_PINK).position.x = r;
-        }
-      }
-      break;
-    case E.PAWN:
-      if (human) {
-        add(new THREE.CylinderGeometry(0.08, 0.1, 0.26, 10), 0.2, MAT_ANNO_CHROME);
-        add(new THREE.BoxGeometry(0.14, 0.12, 0.14), 0.38, MAT_ANNO_CHROME);
-        add(new THREE.BoxGeometry(0.15, 0.025, 0.03), 0.38, MAT_ANNO_GLOW_CYAN).position.z = 0.07;
-      } else {
-        add(new THREE.SphereGeometry(0.13, 12, 10), 0.26, MAT_ANNO_FLESH);
-        add(new THREE.ConeGeometry(0.02, 0.1, 6), 0.4, MAT_ANNO_FLESH);
-        add(new THREE.SphereGeometry(0.025, 8, 6), 0.3, MAT_ANNO_GLOW_PINK).position.z = 0.1;
-      }
-      break;
-  }
-  if (promoted) add(new THREE.TorusGeometry(0.26, 0.04, 10, 22), 0.22, MAT_GOLD).rotation.x = Math.PI / 2;
-  if (color === E.BLACK) g.rotation.y = Math.PI;
-  return g;
-}
 
-// Transformers-vibe piece set: Autobots (White) -- an Optimus-Prime-esque
-// red/blue chrome body with a cyan energon glow and, on the King, the
-// character's own iconic twin exhaust smokestacks -- facing Decepticons
-// (Black) -- a Megatron-esque gunmetal-silver/dark-gunmetal chrome body
-// with a violet energon glow and a fused arm-cannon on the King, plus a
-// jagged spike crown. Every rank gets a genuinely different blocky-robot
-// silhouette per side (not just a recolor), like Plants vs Zombies/
-// Avatar/Sci-Fi/ANNO above: Knight leans into a vehicle-mode hint (wheel
-// hubs for the Autobot, a banked jet fuselage for the Decepticon) the
-// same way this game's other vehicle-adjacent themes cue their Knight.
-function buildTransformersPiece(g, add, type, promoted, color) {
-  add(new THREE.CylinderGeometry(0.3, 0.34, 0.14, 20), 0.07); // base
-  const autobot = color === E.WHITE;
-  switch (type) {
-    case E.KING:
-      if (autobot) {
-        add(new THREE.BoxGeometry(0.3, 0.4, 0.22), 0.34, MAT_TF_AUTO_RED);
-        add(new THREE.BoxGeometry(0.13, 0.12, 0.16), 0.5, MAT_TF_AUTO_BLUE).position.x = -0.2;
-        add(new THREE.BoxGeometry(0.13, 0.12, 0.16), 0.5, MAT_TF_AUTO_BLUE).position.x = 0.2;
-        add(new THREE.CylinderGeometry(0.035, 0.035, 0.22, 8), 0.62, MAT_TF_AUTO_BLUE).position.x = -0.13; // smokestack
-        add(new THREE.CylinderGeometry(0.035, 0.035, 0.22, 8), 0.62, MAT_TF_AUTO_BLUE).position.x = 0.13; // smokestack
-        add(new THREE.BoxGeometry(0.15, 0.15, 0.15), 0.68, MAT_TF_AUTO_RED);
-        add(new THREE.BoxGeometry(0.13, 0.03, 0.02), 0.685, MAT_TF_AUTO_GLOW).position.z = 0.08; // visor
-        add(new THREE.SphereGeometry(0.045, 10, 8), 0.42, MAT_TF_AUTO_GLOW).position.z = 0.12; // spark core
-      } else {
-        add(new THREE.CylinderGeometry(0.16, 0.22, 0.42, 8), 0.34, MAT_TF_DECEPT_SILVER);
-        const cannon = add(new THREE.CylinderGeometry(0.055, 0.075, 0.46, 8), 0.5, MAT_TF_DECEPT_DARK);
-        cannon.rotation.z = Math.PI / 2.6; cannon.position.x = 0.22;
-        add(new THREE.BoxGeometry(0.15, 0.13, 0.15), 0.66, MAT_TF_DECEPT_DARK);
-        add(new THREE.BoxGeometry(0.12, 0.025, 0.02), 0.665, MAT_TF_DECEPT_GLOW).position.z = 0.08; // visor
-        for (let i = 0; i < 5; i++) {
-          const a2 = (i / 5) * Math.PI * 2;
-          const spike = add(new THREE.ConeGeometry(0.025, 0.12, 6), 0.78, MAT_TF_DECEPT_SILVER);
-          spike.position.set(Math.cos(a2) * 0.08, 0, Math.sin(a2) * 0.08);
-        }
-      }
-      break;
-    case E.QUEEN:
-      if (autobot) {
-        add(new THREE.BoxGeometry(0.22, 0.34, 0.18), 0.3, MAT_TF_AUTO_BLUE);
-        add(new THREE.BoxGeometry(0.12, 0.12, 0.12), 0.56, MAT_TF_AUTO_RED);
-        const armL = add(new THREE.CylinderGeometry(0.03, 0.04, 0.22, 8), 0.4, MAT_TF_AUTO_RED);
-        armL.rotation.x = Math.PI / 2.2; armL.position.x = -0.14;
-        const armR = add(new THREE.CylinderGeometry(0.03, 0.04, 0.22, 8), 0.4, MAT_TF_AUTO_RED);
-        armR.rotation.x = Math.PI / 2.2; armR.position.x = 0.14;
-        add(new THREE.SphereGeometry(0.035, 8, 6), 0.34, MAT_TF_AUTO_GLOW).position.z = 0.1;
-      } else {
-        add(new THREE.CylinderGeometry(0.13, 0.19, 0.32, 8), 0.28, MAT_TF_DECEPT_DARK);
-        add(new THREE.BoxGeometry(0.12, 0.11, 0.12), 0.52, MAT_TF_DECEPT_SILVER);
-        const bladeL = add(new THREE.BoxGeometry(0.04, 0.22, 0.04), 0.38, MAT_TF_DECEPT_SILVER);
-        bladeL.rotation.z = 0.3; bladeL.position.x = -0.15;
-        const bladeR = add(new THREE.BoxGeometry(0.04, 0.22, 0.04), 0.38, MAT_TF_DECEPT_SILVER);
-        bladeR.rotation.z = -0.3; bladeR.position.x = 0.15;
-        add(new THREE.SphereGeometry(0.03, 8, 6), 0.53, MAT_TF_DECEPT_GLOW).position.z = 0.07;
-      }
-      break;
-    case E.BISHOP:
-      if (autobot) {
-        add(new THREE.ConeGeometry(0.13, 0.32, 10), 0.28, MAT_TF_AUTO_BLUE);
-        add(new THREE.SphereGeometry(0.09, 12, 10), 0.48, MAT_TF_AUTO_RED);
-        const antL = add(new THREE.CylinderGeometry(0.012, 0.012, 0.18, 6), 0.58, MAT_TF_AUTO_RED);
-        antL.rotation.z = 0.5; antL.position.x = -0.06;
-        const antR = add(new THREE.CylinderGeometry(0.012, 0.012, 0.18, 6), 0.58, MAT_TF_AUTO_RED);
-        antR.rotation.z = -0.5; antR.position.x = 0.06;
-        add(new THREE.TorusGeometry(0.07, 0.015, 6, 14), 0.48, MAT_TF_AUTO_GLOW).rotation.x = Math.PI / 2;
-      } else {
-        add(new THREE.ConeGeometry(0.15, 0.34, 8), 0.28, MAT_TF_DECEPT_DARK);
-        add(new THREE.SphereGeometry(0.08, 10, 8), 0.5, MAT_TF_DECEPT_SILVER);
-        add(new THREE.SphereGeometry(0.045, 10, 8), 0.5, MAT_TF_DECEPT_GLOW).position.z = 0.08;
-        const spikeL = add(new THREE.ConeGeometry(0.03, 0.14, 6), 0.36, MAT_TF_DECEPT_SILVER);
-        spikeL.rotation.z = 0.7; spikeL.position.x = -0.13;
-        const spikeR = add(new THREE.ConeGeometry(0.03, 0.14, 6), 0.36, MAT_TF_DECEPT_SILVER);
-        spikeR.rotation.z = -0.7; spikeR.position.x = 0.13;
-      }
-      break;
-    case E.KNIGHT:
-      if (autobot) {
-        add(new THREE.BoxGeometry(0.2, 0.32, 0.18), 0.32, MAT_TF_AUTO_BLUE);
-        add(new THREE.BoxGeometry(0.12, 0.12, 0.18), 0.5, MAT_TF_AUTO_RED).position.z = 0.08;
-        add(new THREE.BoxGeometry(0.1, 0.025, 0.02), 0.5, MAT_TF_AUTO_GLOW).position.z = 0.17;
-        const wheelL = add(new THREE.CylinderGeometry(0.04, 0.05, 0.06, 10), 0.14, MAT_TF_AUTO_BLUE);
-        wheelL.rotation.x = Math.PI / 2; wheelL.position.x = -0.13;
-        const wheelR = add(new THREE.CylinderGeometry(0.04, 0.05, 0.06, 10), 0.14, MAT_TF_AUTO_BLUE);
-        wheelR.rotation.x = Math.PI / 2; wheelR.position.x = 0.13;
-      } else {
-        const body = add(new THREE.CylinderGeometry(0.12, 0.16, 0.36, 10), 0.3, MAT_TF_DECEPT_SILVER);
-        body.rotation.z = Math.PI / 2.5;
-        add(new THREE.BoxGeometry(0.13, 0.12, 0.16), 0.52, MAT_TF_DECEPT_DARK);
-        const wing = add(new THREE.ConeGeometry(0.04, 0.22, 6), 0.32, MAT_TF_DECEPT_SILVER);
-        wing.rotation.z = Math.PI / 2; wing.position.set(-0.18, 0, -0.05);
-        add(new THREE.SphereGeometry(0.025, 8, 6), 0.32, MAT_TF_DECEPT_GLOW).position.set(-0.28, 0, -0.05);
-      }
-      break;
-    case E.ROOK:
-      if (autobot) {
-        add(new THREE.BoxGeometry(0.32, 0.38, 0.32), 0.26, MAT_TF_AUTO_RED);
-        add(new THREE.BoxGeometry(0.34, 0.1, 0.34), 0.48, MAT_TF_AUTO_BLUE);
-        add(new THREE.BoxGeometry(0.2, 0.03, 0.02), 0.38, MAT_TF_AUTO_GLOW).position.z = 0.16;
-      } else {
-        add(new THREE.CylinderGeometry(0.2, 0.24, 0.4, 8), 0.26, MAT_TF_DECEPT_DARK);
-        const barrel = add(new THREE.CylinderGeometry(0.06, 0.08, 0.32, 8), 0.55, MAT_TF_DECEPT_SILVER);
-        barrel.rotation.z = Math.PI / 2.2;
-        add(new THREE.TorusGeometry(0.16, 0.02, 8, 16), 0.44, MAT_TF_DECEPT_GLOW).rotation.x = Math.PI / 2;
-      }
-      break;
-    case E.PAWN:
-      if (autobot) {
-        add(new THREE.BoxGeometry(0.14, 0.2, 0.12), 0.16, MAT_TF_AUTO_BLUE);
-        add(new THREE.BoxGeometry(0.09, 0.09, 0.09), 0.28, MAT_TF_AUTO_RED);
-        add(new THREE.SphereGeometry(0.018, 6, 6), 0.28, MAT_TF_AUTO_GLOW).position.z = 0.05;
-      } else {
-        add(new THREE.CylinderGeometry(0.07, 0.09, 0.2, 8), 0.16, MAT_TF_DECEPT_DARK);
-        add(new THREE.BoxGeometry(0.09, 0.08, 0.09), 0.26, MAT_TF_DECEPT_SILVER);
-        add(new THREE.SphereGeometry(0.018, 6, 6), 0.26, MAT_TF_DECEPT_GLOW).position.z = 0.05;
-      }
-      break;
-  }
-  if (promoted) add(new THREE.TorusGeometry(0.26, 0.04, 10, 22), 0.22, MAT_GOLD).rotation.x = Math.PI / 2;
-  if (color === E.BLACK) g.rotation.y = Math.PI;
-  return g;
-}
 
 // Abstract faceted "crystal" piece set for the Glass and Marble themes:
 // simple modern primitives (box/cone/cylinder towers), generic geometric
@@ -11214,11 +10004,10 @@ function bkDecode(d, creaseDeg) {
   return geo;
 }
 // Model data lives in separate files so a visit only downloads what it uses: the Original Khmer set (the default) is
-// loaded up front by a <script> tag; the Transformers and Low Poly sets (~470 KB compressed) are fetched the first time
+// loaded up front by a <script> tag; the Low Poly set is fetched the first time
 // one of them is needed. Until the file arrives the pieces are drawn as plain turned pieces, then rebuilt.
 const MODEL_DATA_FILES = {
   khmerorig: ['data/ok-khmer.js?v=1', 'OK_DATA'],
-  tfbattle: ['data/baked-tf.js?v=1', 'TF_AUTOBOT'],
   lowpoly: ['data/baked-lowpoly.js?v=1', 'LOWPOLY_WOOD'],
   gems: ['data/baked-lowpoly.js?v=1', 'LOWPOLY_WOOD'], // (the crystal horse is the low-poly one)
   inkwash: ['data/baked-lowpoly.js?v=1', 'LOWPOLY_WOOD'],
@@ -11245,42 +10034,18 @@ function bkGeometry(set, name, creaseDeg) {
   return bkGeoCache[key];
 }
 // Per-piece size so the busts fill a square like the Original set (about 0.55-0.6 wide) without any
-// piece (the spiked Decepticon horse, the crowns) overhanging its neighbours: widths <= ~0.8 of a square.
-const TF_FIT = {
-  w: { KING: 1.1, QUEEN: 1.15, BISHOP: 1.25, KNIGHT: 1.05, ROOK: 1.2, PAWN: 1.35, PROMOTED: 1.35 },
-  b: { KING: 1.1, QUEEN: 1.15, BISHOP: 1.2, KNIGHT: 0.85, ROOK: 1.1, PAWN: 1.35, PROMOTED: 1.35 }
-};
-let bkRobotMat = null;
-// Transformers: White fields the Autobots and Black the Decepticons (models' own painted colours);
+// piece (the crowns) overhanging its neighbours: widths <= ~0.8 of a square.
 // Low Poly: the faceted wooden set in boxwood and ebony.
 function buildBakedPiece(g, add, type, promoted, color, seed, kind) {
   const name = (promoted && type === E.QUEEN) ? 'PROMOTED'
     : { [E.KING]: 'KING', [E.QUEEN]: 'QUEEN', [E.BISHOP]: 'BISHOP', [E.KNIGHT]: 'KNIGHT', [E.ROOK]: 'ROOK', [E.PAWN]: 'PAWN' }[type];
   let mesh;
-  if (kind === 'tfbattle') {
-    if (!bkRobotMat) {
-      bkRobotMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, metalness: 0.3 });
-      // bright, saturated paint (eyes, energy panels, the promoted disc's ring) glows a little, as in the colour maps
-      bkRobotMat.onBeforeCompile = (sh) => {
-        sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>',
-          `#include <emissivemap_fragment>
-          { float hi = max(max(diffuseColor.r, diffuseColor.g), diffuseColor.b), lo = min(min(diffuseColor.r, diffuseColor.g), diffuseColor.b);
-            float sat = (hi - lo) / (hi + 1e-4);
-            totalEmissiveRadiance += diffuseColor.rgb * smoothstep(0.6, 0.92, sat) * smoothstep(0.55, 0.9, hi) * 0.55; }`);
-      };
-    }
-    mesh = add(bkGeometry(color === E.WHITE ? 'TF_AUTOBOT' : 'TF_DECEPTICON', name, 35), 0, bkRobotMat);
-    mesh.scale.setScalar(3.4 * TF_FIT[color === E.WHITE ? 'w' : 'b'][name]);
-    // the models look toward +z; White must look toward -z. The robot horses are modelled about 23 degrees off
-    // straight (the mirror-symmetry plane of the head and neck of both the Autobot and the Decepticon horse
-    // sits 23 degrees from the z axis, nose toward -x), so the knight is turned back by that to face square-on.
-    mesh.rotation.y = Math.PI + (type === E.KNIGHT ? 0.40 : 0);
-  } else {
+  {
     mesh = add(bkGeometry('LOWPOLY_WOOD', name, 30), 0, okMaterial(color, seed));
     mesh.scale.setScalar(4.4);
     mesh.rotation.y = Math.PI; // the model looks toward +z; White must look toward -z
   }
-  if (name === 'PROMOTED') g.userData.labelTopY = kind === 'tfbattle' ? 0.25 : 0.22;
+  if (name === 'PROMOTED') g.userData.labelTopY = 0.22;
   if (color === E.BLACK) g.rotation.y = Math.PI;
   return g;
 }
@@ -11342,7 +10107,6 @@ const PIECE_TOP_Y = {
 const PIECE_TOP_Y_BY_STYLE = {
   real1: { [E.KING]: 1.37, [E.QUEEN]: 0.97, [E.BISHOP]: 0.87, [E.KNIGHT]: 1.15, [E.ROOK]: 0.64, [E.PAWN]: 0.33 },
   real2: { [E.KING]: 1.04, [E.QUEEN]: 0.72, [E.BISHOP]: 0.83, [E.KNIGHT]: 0.88, [E.ROOK]: 0.54, [E.PAWN]: 0.19 },
-  tfbattle: { [E.KING]: 1.36, [E.QUEEN]: 1.2, [E.BISHOP]: 1.1, [E.KNIGHT]: 0.95, [E.ROOK]: 0.96, [E.PAWN]: 0.21 },
   lowpoly: { [E.KING]: 1.23, [E.QUEEN]: 0.95, [E.BISHOP]: 0.87, [E.KNIGHT]: 1.0, [E.ROOK]: 0.55, [E.PAWN]: 0.19 },
   khmerorig: { [E.KING]: 1.23, [E.QUEEN]: 1.0, [E.BISHOP]: 0.9, [E.KNIGHT]: 1.0, [E.ROOK]: 0.59, [E.PAWN]: 0.25 }
 };
@@ -11939,71 +10703,6 @@ function buildSkylineTexture() {
   const tex = new THREE.CanvasTexture(cv);
   tex.magFilter = THREE.NearestFilter; tex.minFilter = THREE.NearestFilter; tex.generateMipmaps = false;
   skylineTexCache = tex;
-  return tex;
-}
-// A classic "World 1-1" backdrop for the Mario theme: flat blue sky, a
-// row of blocky pixel clouds, green hills, and a pipe silhouette --
-// same hard-edged/NearestFilter technique as buildSkylineTexture above,
-// just a different (brighter, daytime) palette and silhouette set.
-let marioBackdropCache = null;
-function buildMarioBackdrop() {
-  if (marioBackdropCache) return marioBackdropCache;
-  const cv = document.createElement('canvas'); cv.width = 256; cv.height = 144;
-  const ctx = cv.getContext('2d');
-  ctx.fillStyle = '#5c94fc'; ctx.fillRect(0, 0, 256, 144);
-  // blocky pixel clouds -- each cloud is three stacked/overlapping rectangles
-  ctx.fillStyle = '#ffffff';
-  const cloud = (x, y) => {
-    ctx.fillRect(x, y + 6, 32, 10);
-    ctx.fillRect(x + 6, y, 20, 6);
-    ctx.fillRect(x + 8, y + 16, 16, 4);
-  };
-  cloud(16, 18); cloud(110, 10); cloud(190, 26);
-  // rolling green hills
-  ctx.fillStyle = '#3aa03a';
-  ctx.beginPath(); ctx.moveTo(0, 144); ctx.lineTo(0, 118);
-  for (let x = 0; x <= 256; x += 8) ctx.lineTo(x, 118 - Math.round(Math.sin(x / 40) * 10 + 10));
-  ctx.lineTo(256, 144); ctx.closePath(); ctx.fill();
-  // a pipe silhouette, the theme's signature landmark
-  ctx.fillStyle = '#0a7d3a';
-  ctx.fillRect(196, 96, 40, 40);
-  ctx.fillRect(190, 88, 52, 12);
-  ctx.fillStyle = 'rgba(0,0,0,0.18)';
-  ctx.fillRect(196, 100, 6, 36); ctx.fillRect(190, 90, 6, 8);
-  const tex = new THREE.CanvasTexture(cv);
-  tex.magFilter = THREE.NearestFilter; tex.minFilter = THREE.NearestFilter; tex.generateMipmaps = false;
-  marioBackdropCache = tex;
-  return tex;
-}
-// A dark jungle-infiltration-at-night backdrop for the Contra theme: a
-// near-black sky, a distant enemy tower with a red alert light and a
-// sweeping searchlight beam, and a dense jungle canopy silhouette in the
-// foreground -- same hard-edged/NearestFilter technique as the other
-// pixel backdrops above, just a grittier night palette.
-let contraBackdropCache = null;
-function buildContraBackdrop() {
-  if (contraBackdropCache) return contraBackdropCache;
-  const cv = document.createElement('canvas'); cv.width = 256; cv.height = 144;
-  const ctx = cv.getContext('2d');
-  const sky = ctx.createLinearGradient(0, 0, 0, 144);
-  sky.addColorStop(0, '#050a06'); sky.addColorStop(1, '#0e1a10');
-  ctx.fillStyle = sky; ctx.fillRect(0, 0, 256, 144);
-  // a faint sweeping searchlight beam, fanning up from the distant tower
-  ctx.fillStyle = 'rgba(200,230,180,0.08)';
-  ctx.beginPath(); ctx.moveTo(196, 92); ctx.lineTo(150, 0); ctx.lineTo(220, 0); ctx.closePath(); ctx.fill();
-  // distant guard tower silhouette with a red alert light on top
-  ctx.fillStyle = '#141d13';
-  ctx.fillRect(190, 60, 10, 40); ctx.fillRect(182, 50, 26, 12);
-  ctx.fillStyle = '#ff2a2a';
-  ctx.fillRect(193, 44, 4, 4);
-  // dense low jungle canopy silhouette across the whole width
-  ctx.fillStyle = '#0a140b';
-  ctx.beginPath(); ctx.moveTo(0, 144); ctx.lineTo(0, 108);
-  for (let x = 0; x <= 256; x += 10) ctx.lineTo(x, 108 - (Math.round(Math.sin(x / 18) * 6) + (x % 40 < 20 ? 10 : 0)));
-  ctx.lineTo(256, 144); ctx.closePath(); ctx.fill();
-  const tex = new THREE.CanvasTexture(cv);
-  tex.magFilter = THREE.NearestFilter; tex.minFilter = THREE.NearestFilter; tex.generateMipmaps = false;
-  contraBackdropCache = tex;
   return tex;
 }
 // A soft, smoothly-filtered studio-gradient backdrop for the Sofisticate
@@ -12860,8 +11559,6 @@ function updateBackground() {
   } else if (t.skyline) tex = buildSkylineTexture();
   else if (t.paintedBackdrop) tex = buildPaintingBackdrop();
   else if (t.inkBackdrop) tex = buildInkBackdrop();
-  else if (t.marioBackdrop) tex = buildMarioBackdrop();
-  else if (t.contraBackdrop) tex = buildContraBackdrop();
   else if (t.sofisticateBackdrop) tex = buildSofisticateBackdrop();
   else tex = (t.fog || t.real || t.pixelated) ? null : vignetteBackdrop(t.bg);
   const fadeEl = document.getElementById('bgFade');
@@ -12973,6 +11670,7 @@ let themeWasTopDown = false;
 let last2dThemeKey = 'flatVec', last3dThemeKey = 'wood';
 function applyTheme(key) {
   sceneWake();
+  if (!THEMES[key]) key = 'wood'; // a theme that no longer exists (an old saved choice) opens as Classic Wood
   themeKey = key;
   const t = theme();
   if (t.topDown) last2dThemeKey = key; else last3dThemeKey = key;
@@ -13060,11 +11758,10 @@ function applyTheme(key) {
   // still override via its own reflectOpacity (gems/ios/flat2d do).
   const THEME_REFLECT = {
     wood: 0.14, stone: 0.12, night: 0.2, pixel: 0.08, painting: 0.1,
-    magic: 0.18, magic2: 0.18, glass: 0.26, marble: 0.24, mario: 0.12,
-    contra: 0.08, sofisticate: 0.22, girlyPink: 0.2, girlyPurple: 0.2,
-    girlyYellow: 0.2, kids: 0.18, pvz: 0.1, avatar: 0.14, scifi: 0.2,
-    atla: 0.12, starwars: 0.18, nature: 0.1, cambodia: 0.12,
-    anno: 0.22, transformers: 0.2
+    magic: 0.18, magic2: 0.18, glass: 0.26, marble: 0.24,
+    sofisticate: 0.22, girlyPink: 0.2, girlyPurple: 0.2,
+    girlyYellow: 0.2, kids: 0.18, scifi: 0.2,
+    nature: 0.1, cambodia: 0.12
   };
   reflectBaseOpacity =
     t.reflectOpacity != null ? t.reflectOpacity
@@ -13221,7 +11918,7 @@ function applyTheme(key) {
 // only on an actual theme-dropdown change (not every applyTheme() call,
 // e.g. toggling the Khmer-board checkbox re-applies the current theme and
 // must never yank the user's music choice back on its own).
-const THEME_MUSIC_TRACK = { mario: 'arcade1', contra: 'arcade2', pvz: 'arcade3', avatar: 'cine1', scifi: 'synth1', atla: 'world1', starwars: 'cine2', nature: 'relax6', cambodia: 'anthem1', gems: 'arcade4', okGems: 'arcade4', anno: 'synth2', transformers: 'cine3', modern: 'arcade5', yantra: 'khmer6', orbs: 'arcade6' };
+const THEME_MUSIC_TRACK = { scifi: 'synth1', nature: 'relax6', cambodia: 'anthem1', gems: 'arcade4', okGems: 'arcade4', modern: 'arcade5', yantra: 'khmer6', orbs: 'arcade6' };
 document.getElementById('themeSel').onchange = (e) => {
   // every theme loads with its own pieces: drop any manual piece-style choice
   pieceStyleOverride = 'auto';
@@ -13367,34 +12064,6 @@ const SFX = {
     else if (kind === 'capture') { envOsc({ freq: 440, type: 'square', dur: 0.06, gain: 0.22 }); envOsc({ freq: 660, type: 'square', dur: 0.08, gain: 0.22, delay: 0.06 }); }
     else { envOsc({ freq: 523, type: 'square', dur: 0.09, gain: 0.22 }); envOsc({ freq: 659, type: 'square', dur: 0.09, gain: 0.22, delay: 0.09 }); envOsc({ freq: 784, type: 'square', dur: 0.14, gain: 0.22, delay: 0.18 }); }
   },
-  // Mario theme: a rising jump-blip for a move, a two-note coin-collect
-  // ding for a capture, and a four-note ascending power-up fanfare for
-  // check -- distinct from Pixel Jungle's flat blips even though both
-  // share the same square-wave 8-bit timbre.
-  mario(kind) {
-    if (kind === 'move') envOsc({ freq: 300, type: 'square', dur: 0.1, gain: 0.22, freqTo: 520 });
-    else if (kind === 'capture') { envOsc({ freq: 988, type: 'square', dur: 0.05, gain: 0.26 }); envOsc({ freq: 1319, type: 'square', dur: 0.12, gain: 0.26, delay: 0.05 }); }
-    else {
-      envOsc({ freq: 392, type: 'square', dur: 0.08, gain: 0.24 });
-      envOsc({ freq: 494, type: 'square', dur: 0.08, gain: 0.24, delay: 0.08 });
-      envOsc({ freq: 587, type: 'square', dur: 0.08, gain: 0.24, delay: 0.16 });
-      envOsc({ freq: 784, type: 'square', dur: 0.16, gain: 0.24, delay: 0.24 });
-    }
-  },
-  // Contra theme: a sharp gunshot crack for a move, a low rumbling boom
-  // for a capture, and an alternating two-tone alarm-siren wail for
-  // check -- grittier and noise-based rather than the Mario/Pixel
-  // themes' clean square-wave blips.
-  contra(kind) {
-    if (kind === 'move') { noiseBurst({ dur: 0.05, filterFreq: 2200, q: 6, gain: 0.3 }); envOsc({ freq: 180, type: 'square', dur: 0.04, gain: 0.15, freqTo: 90 }); }
-    else if (kind === 'capture') { noiseBurst({ dur: 0.22, filterFreq: 300, q: 1.2, gain: 0.5, filterType: 'lowpass' }); envOsc({ freq: 140, type: 'sawtooth', dur: 0.28, gain: 0.35, freqTo: 40 }); }
-    else {
-      envOsc({ freq: 700, type: 'square', dur: 0.1, gain: 0.28 });
-      envOsc({ freq: 500, type: 'square', dur: 0.1, gain: 0.28, delay: 0.1 });
-      envOsc({ freq: 700, type: 'square', dur: 0.1, gain: 0.28, delay: 0.2 });
-      envOsc({ freq: 500, type: 'square', dur: 0.14, gain: 0.28, delay: 0.3 });
-    }
-  },
   // Girly (Pink/Purple/Yellow) themes: a twinkly high-pitched bell chime
   // for move/capture/check, matching the cute rounded-candy piece set --
   // all sine waves, all well above the other themes' typical register.
@@ -13421,34 +12090,6 @@ const SFX = {
       envOsc({ freq: 1046, type: 'triangle', dur: 0.18, gain: 0.26, delay: 0.27 });
     }
   },
-  // Plants vs Zombies theme: a quick chirpy "pea pop" for a move, a wet
-  // noise-burst squelch (something got chomped) plus a low descending
-  // groan for a capture, and an urgent alternating two-tone siren --
-  // the classic "a zombie is coming!" lawn alarm -- for check.
-  pvz(kind) {
-    if (kind === 'move') envOsc({ freq: 900, type: 'square', dur: 0.05, gain: 0.22, freqTo: 500 });
-    else if (kind === 'capture') { noiseBurst({ dur: 0.16, filterFreq: 700, q: 1.5, gain: 0.4, filterType: 'lowpass' }); envOsc({ freq: 200, type: 'sawtooth', dur: 0.18, gain: 0.3, freqTo: 90 }); }
-    else {
-      envOsc({ freq: 440, type: 'sawtooth', dur: 0.14, gain: 0.26 });
-      envOsc({ freq: 660, type: 'sawtooth', dur: 0.14, gain: 0.26, delay: 0.16 });
-      envOsc({ freq: 440, type: 'sawtooth', dur: 0.14, gain: 0.26, delay: 0.32 });
-      envOsc({ freq: 660, type: 'sawtooth', dur: 0.18, gain: 0.26, delay: 0.48 });
-    }
-  },
-  // Avatar-vibe theme: an ethereal two-note bioluminescent chime for a
-  // move, a mechanical impact-groan (grinding noise burst + a low
-  // descending growl) for a capture, and a harsh two-tone klaxon -- an
-  // RDA "intruder alert" siren -- for check.
-  avatar(kind) {
-    if (kind === 'move') { envOsc({ freq: 660, type: 'sine', dur: 0.22, gain: 0.2, freqTo: 880 }); envOsc({ freq: 990, type: 'sine', dur: 0.18, gain: 0.12, delay: 0.04 }); }
-    else if (kind === 'capture') { noiseBurst({ dur: 0.18, filterFreq: 550, q: 1.4, gain: 0.38, filterType: 'lowpass' }); envOsc({ freq: 160, type: 'sawtooth', dur: 0.24, gain: 0.32, freqTo: 60 }); }
-    else {
-      envOsc({ freq: 520, type: 'square', dur: 0.11, gain: 0.26 });
-      envOsc({ freq: 390, type: 'square', dur: 0.11, gain: 0.26, delay: 0.11 });
-      envOsc({ freq: 520, type: 'square', dur: 0.11, gain: 0.26, delay: 0.22 });
-      envOsc({ freq: 390, type: 'square', dur: 0.15, gain: 0.26, delay: 0.33 });
-    }
-  },
   // Sci-Fi Frontier: a two-note ascending "console confirm" blip for a
   // move, a descending laser-zap sweep layered with a high, brief
   // bandpass "screech" for a capture, and a fast alternating two-tone
@@ -13459,41 +12100,6 @@ const SFX = {
     else if (kind === 'capture') { envOsc({ freq: 1800, type: 'sawtooth', dur: 0.14, gain: 0.3, freqTo: 200 }); noiseBurst({ dur: 0.12, filterFreq: 3200, q: 3, gain: 0.3, filterType: 'highpass', delay: 0.05 }); }
     else {
       for (let i = 0; i < 5; i++) envOsc({ freq: i % 2 === 0 ? 660 : 494, type: 'square', dur: 0.09, gain: 0.26, delay: i * 0.09 });
-    }
-  },
-  // Last Airbender: a soft breeze-whoosh for a move, and a single layered
-  // "elemental impact" hit for a capture -- a crack (earth) plus a
-  // sawtooth downsweep (fire) plus a low sine thud (water) all at once,
-  // standing in for whichever of the four elements the capture VFX
-  // happens to show (see triggerAtlaEffect) rather than a separate sound
-  // per element -- and a deep double war-horn call for check/checkmate.
-  atla(kind) {
-    if (kind === 'move') { noiseBurst({ dur: 0.1, filterFreq: 1400, q: 1.2, gain: 0.2, filterType: 'bandpass' }); envOsc({ freq: 500, type: 'sine', dur: 0.1, gain: 0.12, freqTo: 650 }); }
-    else if (kind === 'capture') {
-      noiseBurst({ dur: 0.14, filterFreq: 900, q: 2, gain: 0.32 });
-      envOsc({ freq: 380, type: 'sawtooth', dur: 0.16, gain: 0.28, freqTo: 90 });
-      envOsc({ freq: 220, type: 'sine', dur: 0.22, gain: 0.2, freqTo: 140, delay: 0.03 });
-    } else {
-      envOsc({ freq: 130, type: 'sawtooth', dur: 0.5, gain: 0.3, freqTo: 100 });
-      envOsc({ freq: 195, type: 'sawtooth', dur: 0.5, gain: 0.22, freqTo: 150, delay: 0.1 });
-      noiseBurst({ dur: 0.3, filterFreq: 300, q: 1, gain: 0.15, delay: 0.05 });
-    }
-  },
-  // Star Wars: an electrical hum-swing for a move (a pitch-dropping
-  // sawtooth plus a whoosh), a bright twin-blade energy clash for a
-  // capture (two crackling tones plus a sharp spark burst), and an
-  // ominous descending four-note motif for check/checkmate -- an
-  // original minor-key phrase evoking danger, not a transcription of any
-  // existing film score.
-  starwars(kind) {
-    if (kind === 'move') { envOsc({ freq: 260, type: 'sawtooth', dur: 0.14, gain: 0.22, freqTo: 90 }); noiseBurst({ dur: 0.12, filterFreq: 1800, q: 1.5, gain: 0.18, filterType: 'bandpass' }); }
-    else if (kind === 'capture') {
-      envOsc({ freq: 1400, type: 'sawtooth', dur: 0.1, gain: 0.3, freqTo: 300 });
-      envOsc({ freq: 900, type: 'square', dur: 0.12, gain: 0.22, freqTo: 200, delay: 0.02 });
-      noiseBurst({ dur: 0.1, filterFreq: 4000, q: 4, gain: 0.28, filterType: 'highpass', delay: 0.04 });
-    } else {
-      const notes = [220, 196, 174.61, 164.81];
-      notes.forEach((f, i) => envOsc({ freq: f, type: 'sawtooth', dur: 0.18, gain: 0.28, delay: i * 0.17 }));
     }
   },
   // Mountain Valley: a soft rustling-breeze whoosh for a move, a snapping
@@ -13579,37 +12185,6 @@ const SFX = {
       [659.26, 783.99, 987.77, 1318.51].forEach((f, i) => envOsc({ freq: f, type: 'sine', dur: 0.16, gain: 0.24, delay: i * 0.09 }));
     }
   },
-  // ANNO Mutationem vibe: a clipped sawtooth "data-ping" rising blip for a
-  // move, a harsh high-pass noise burst (a digital glitch snap) layered
-  // with a falling square-wave zap for a capture, and a fast alternating
-  // two-tone synth warble for check/checkmate -- a harder-edged, more
-  // digital/glitchy timbre than Sci-Fi Frontier's cleaner console blips,
-  // reading as cyberpunk-terminal rather than starship-bridge.
-  anno(kind) {
-    if (kind === 'move') { envOsc({ freq: 600, type: 'sawtooth', dur: 0.05, gain: 0.2, freqTo: 950 }); envOsc({ freq: 1500, type: 'sine', dur: 0.04, gain: 0.14, delay: 0.04 }); }
-    else if (kind === 'capture') {
-      noiseBurst({ dur: 0.09, filterFreq: 4200, q: 6, gain: 0.32, filterType: 'highpass' });
-      envOsc({ freq: 2100, type: 'square', dur: 0.12, gain: 0.26, freqTo: 90, delay: 0.02 });
-    } else {
-      for (let i = 0; i < 5; i++) envOsc({ freq: i % 2 === 0 ? 1568 : 1046, type: 'sawtooth', dur: 0.08, gain: 0.26, delay: i * 0.08 });
-    }
-  },
-  // Transformers vibe: a rising square-wave "servo whirr" (a chunky
-  // mechanical transform) layered with a quick metallic tick for a move,
-  // a low sawtooth explosion boom plus a bright high-pass metal-clang
-  // burst for a capture, and a fast alternating two-tone Decepticon-siren
-  // klaxon for check/checkmate -- distinct from Sci-Fi Frontier/Avatar's
-  // own klaxons by pitch and a harsher square-wave timbre.
-  transformers(kind) {
-    if (kind === 'move') { envOsc({ freq: 160, type: 'square', dur: 0.14, gain: 0.26, freqTo: 340 }); noiseBurst({ dur: 0.03, filterFreq: 3000, q: 5, gain: 0.18, filterType: 'highpass', delay: 0.1 }); }
-    else if (kind === 'capture') {
-      noiseBurst({ dur: 0.2, filterFreq: 260, q: 1.1, gain: 0.46, filterType: 'lowpass' });
-      envOsc({ freq: 130, type: 'sawtooth', dur: 0.26, gain: 0.34, freqTo: 35 });
-      noiseBurst({ dur: 0.07, filterFreq: 3800, q: 5, gain: 0.28, filterType: 'highpass', delay: 0.04 });
-    } else {
-      for (let i = 0; i < 6; i++) envOsc({ freq: i % 2 === 0 ? 740 : 555, type: 'square', dur: 0.08, gain: 0.27, delay: i * 0.08 });
-    }
-  },
   // Modern Ops: a full vehicle/machine sound for a move -- a rough,
   // detuned twin-cylinder diesel rev (the slight detune between the two
   // oscillators is what makes it "beat" like a real multi-cylinder
@@ -13622,8 +12197,7 @@ const SFX = {
   // missile-launch whoosh and a low explosion boom for a capture (paired
   // with the shoot/explode 3D cinematic -- see triggerModernEffect), and
   // a slow air-raid-siren wail for check/checkmate -- deeper and more
-  // mechanical than Contra's punchier arcade gunfire, reading as a real
-  // warzone rather than a run-and-gun.
+  // mechanical than arcade gunfire, reading as a real warzone.
   modern(kind) {
     if (kind === 'move') {
       envOsc({ freq: 55, type: 'sawtooth', dur: 0.3, gain: 0.24, freqTo: 95, filterHz: 700 });
@@ -14221,105 +12795,13 @@ function triggerSkillEffect(m, moverPiece, capturedPiece, isCheck, isCheckmate) 
   }
 }
 
-// ============ Mario theme: 8-bit arcade motion effects ============
-// A block-bump for a normal move (echoing a classic question-block bump)
-// and a spinning coin + star burst for a capture, reusing the same
-// fxAt/fxSpawn/fxScreenPoint DOM-overlay primitives the Magic themes use
-// above. Fires only while marioFx is on -- guarded and try/catch-wrapped
-// the same fire-and-forget way, and called independently of
-// triggerSkillEffect (see the applyMove call site) so the two theme
-// families' effects never interact.
-function fxMarioBump(sq) {
-  fxSpawn(fxAt(fxScreenPoint(sq), 'fx-mario-bump'), 260);
-  window.__oukFxLog.push({ tier: 1, key: 'mario_bump' });
-}
-// Capturing side gets its own coin color: classic gold for White (Mario),
-// a Luigi-green coin for Black -- so a capture also reads as "whose turn
-// did that" at a glance, the same way FX_SIDE_COLOR does for Magic.
-const MARIO_COIN_STYLE = [
-  { col: '#fbd000', border: '#a8720c' }, // White: classic gold coin
-  { col: '#7ed957', border: '#2f7d32' }  // Black: Luigi-green coin
-];
-function fxMarioCoin(sq, side) {
-  const pt = fxScreenPoint(sq);
-  const c = MARIO_COIN_STYLE[side];
-  fxSpawn(fxAt(pt, 'fx-mario-coin', { '--coincol': c.col, '--coinborder': c.border }), 420);
-  for (let i = 0; i < 5; i++) {
-    const a2 = (i / 5) * Math.PI * 2;
-    fxSpawn(fxAt(pt, 'fx-mario-star', { '--mx': (Math.cos(a2) * 30) + 'px', '--my': (Math.sin(a2) * 30) + 'px' }), 380);
-  }
-  window.__oukFxLog.push({ tier: 2, key: 'mario_coin' });
-}
-function triggerMarioEffect(m, moverPiece, capturedPiece, isCheck, isCheckmate) {
-  const t = theme();
-  if (!t.marioFx) return;
-  try {
-    const side = E.colorOf(moverPiece);
-    const reduced = fxPrefersReducedMotion();
-    if (capturedPiece !== E.EMPTY) {
-      if (reduced) fxSimpleFlash(fxScreenPoint(m.to), MARIO_COIN_STYLE[side].col);
-      else fxMarioCoin(m.to, side);
-    } else {
-      if (reduced) fxSimpleFlash(fxScreenPoint(m.to), '#fbd000');
-      else fxMarioBump(m.to);
-    }
-    // reuses the same screen-level check vignette/shake the Magic theme
-    // uses (see fxCheck above) -- a generic "you're in check" beat, not
-    // Magic-branded, so it fits the Mario theme without any change.
-    if (isCheck || isCheckmate) fxCheck(E.kingSq(state, state.turn));
-  } catch (err) {
-    console.warn('mario-effect render failed (ignored):', err);
-  }
-}
 
-// ============ Contra 1988 theme: run-and-gun motion effects ============
-// A bullet tracer + muzzle flash for a normal move, a fireball + flying
-// debris explosion for a capture. Fires only while contraFx is on --
-// same fire-and-forget, try/catch-wrapped, independently-called pattern
-// as fxOpponentTrace/triggerMarioEffect above.
-function fxContraShot(fromSq, toSq) {
-  const a = fxScreenPoint(fromSq), b = fxScreenPoint(toSq);
-  const dx = a.x - b.x, dy = a.y - b.y, len = Math.hypot(dx, dy), ang = Math.atan2(dy, dx) * 180 / Math.PI;
-  fxSpawn(fxAt(b, 'fx-contra-tracer', { width: len + 'px', transform: `rotate(${ang}deg)` }), 180);
-  fxSpawn(fxAt(b, 'fx-contra-muzzle', {}), 160);
-  window.__oukFxLog.push({ tier: 1, key: 'contra_shot' });
-}
-function fxContraExplosion(sq) {
-  const pt = fxScreenPoint(sq);
-  fxSpawn(fxAt(pt, 'fx-contra-explosion', {}), 380);
-  for (let i = 0; i < 6; i++) {
-    const a2 = (i / 6) * Math.PI * 2;
-    fxSpawn(fxAt(pt, 'fx-contra-debris', { '--mx': (Math.cos(a2) * 34) + 'px', '--my': (Math.sin(a2) * 34) + 'px' }), 420);
-  }
-  window.__oukFxLog.push({ tier: 2, key: 'contra_explosion' });
-}
-function triggerContraEffect(m, moverPiece, capturedPiece, isCheck, isCheckmate) {
-  const t = theme();
-  if (!t.contraFx) return;
-  try {
-    const reduced = fxPrefersReducedMotion();
-    if (capturedPiece !== E.EMPTY) {
-      if (reduced) fxSimpleFlash(fxScreenPoint(m.to), '#ff8a2a');
-      else fxContraExplosion(m.to);
-    } else {
-      if (reduced) fxSimpleFlash(fxScreenPoint(m.to), '#ffcc33');
-      else fxContraShot(m.from, m.to);
-    }
-    // reuses the same screen-level check vignette/shake the Magic theme
-    // uses (see fxCheck above) -- a generic "you're in check" beat, not
-    // Magic-branded, so it fits Contra (an alarm/alert reads naturally
-    // the same way) without any change.
-    if (isCheck || isCheckmate) fxCheck(E.kingSq(state, state.turn));
-  } catch (err) {
-    console.warn('contra-effect render failed (ignored):', err);
-  }
-}
 
 // ============ Kids Playroom theme: bouncy/splashy motion effects ============
 // A springy squash-stretch bounce for a normal move, and a colorful
 // paint-splash + confetti burst for a capture. Fires only while kidsFx
 // is on -- same fire-and-forget, try/catch-wrapped, independently-
-// called pattern as triggerMarioEffect/triggerContraEffect above.
+// called pattern as the other themes' effects above.
 function fxKidsBounce(sq) {
   fxSpawn(fxAt(fxScreenPoint(sq), 'fx-kids-bounce'), 340);
   window.__oukFxLog.push({ tier: 1, key: 'kids_bounce' });
@@ -14363,92 +12845,7 @@ function triggerKidsEffect(m, moverPiece, capturedPiece, isCheck, isCheckmate) {
   }
 }
 
-// ============ Plants vs Zombies theme: pea-shot/splat motion effects ============
-// A pea that visibly travels from the mover's square to its destination
-// for a normal move (fxPvzPea -- an actually-translating dot, unlike
-// Contra's static rotated-bar tracer), and a squelchy splat + flying goo
-// bits for a capture (fxPvzSplat). Fires only while pvzFx is on -- same
-// fire-and-forget, try/catch-wrapped, independently-called pattern as
-// triggerMarioEffect/triggerContraEffect/triggerKidsEffect above.
-function fxPvzPea(fromSq, toSq) {
-  const a = fxScreenPoint(fromSq), b = fxScreenPoint(toSq);
-  fxSpawn(fxAt(a, 'fx-pvz-pea', { '--mx': (b.x - a.x) + 'px', '--my': (b.y - a.y) + 'px' }), 220);
-  window.__oukFxLog.push({ tier: 1, key: 'pvz_pea' });
-}
-function fxPvzSplat(sq) {
-  const pt = fxScreenPoint(sq);
-  fxSpawn(fxAt(pt, 'fx-pvz-splat', {}), 380);
-  for (let i = 0; i < 6; i++) {
-    const a2 = (i / 6) * Math.PI * 2 + Math.random() * 0.4;
-    const dist = 22 + Math.random() * 18;
-    fxSpawn(fxAt(pt, 'fx-pvz-bit', { '--mx': (Math.cos(a2) * dist) + 'px', '--my': (Math.sin(a2) * dist) + 'px' }), 420);
-  }
-  window.__oukFxLog.push({ tier: 2, key: 'pvz_splat' });
-}
-function triggerPvzEffect(m, moverPiece, capturedPiece, isCheck, isCheckmate) {
-  const t = theme();
-  if (!t.pvzFx) return;
-  try {
-    const reduced = fxPrefersReducedMotion();
-    if (capturedPiece !== E.EMPTY) {
-      if (reduced) fxSimpleFlash(fxScreenPoint(m.to), '#6b9e2a');
-      else fxPvzSplat(m.to);
-    } else {
-      if (reduced) fxSimpleFlash(fxScreenPoint(m.to), '#8bc34a');
-      else fxPvzPea(m.from, m.to);
-    }
-    // reuses the same screen-level check vignette/shake every other
-    // theme's check effect does (see fxCheck above) -- a generic
-    // "you're in check" beat that fits fine without any change (it reads
-    // naturally enough as "a zombie is on your lawn").
-    if (isCheck || isCheckmate) fxCheck(E.kingSq(state, state.turn));
-  } catch (err) {
-    console.warn('pvz-effect render failed (ignored):', err);
-  }
-}
 
-// ============ Avatar-vibe theme: bioluminescent trail/spore motion effects ============
-// A glowing wisp that travels from the mover's square to its destination
-// for a normal move (fxAvatarTrail), and a soft glow burst with motes
-// drifting upward for a capture (fxAvatarBurst -- "returning to Eywa").
-// Fires only while avatarFx is on -- same fire-and-forget, try/catch-
-// wrapped, independently-called pattern as the other custom themes above.
-function fxAvatarTrail(fromSq, toSq) {
-  const a = fxScreenPoint(fromSq), b = fxScreenPoint(toSq);
-  fxSpawn(fxAt(a, 'fx-avatar-trail', { '--mx': (b.x - a.x) + 'px', '--my': (b.y - a.y) + 'px' }), 260);
-  window.__oukFxLog.push({ tier: 1, key: 'avatar_trail' });
-}
-function fxAvatarBurst(sq) {
-  const pt = fxScreenPoint(sq);
-  fxSpawn(fxAt(pt, 'fx-avatar-burst', {}), 400);
-  for (let i = 0; i < 7; i++) {
-    const spread = (Math.random() - 0.5) * 50;
-    const rise = -(40 + Math.random() * 30);
-    fxSpawn(fxAt(pt, 'fx-avatar-spore', { '--mx': spread + 'px', '--my': rise + 'px' }), 620);
-  }
-  window.__oukFxLog.push({ tier: 2, key: 'avatar_burst' });
-}
-function triggerAvatarEffect(m, moverPiece, capturedPiece, isCheck, isCheckmate) {
-  const t = theme();
-  if (!t.avatarFx) return;
-  try {
-    const reduced = fxPrefersReducedMotion();
-    if (capturedPiece !== E.EMPTY) {
-      if (reduced) fxSimpleFlash(fxScreenPoint(m.to), '#3be6e0');
-      else fxAvatarBurst(m.to);
-    } else {
-      if (reduced) fxSimpleFlash(fxScreenPoint(m.to), '#3be6e0');
-      else fxAvatarTrail(m.from, m.to);
-    }
-    // reuses the same screen-level check vignette/shake every other
-    // theme's check effect does (see fxCheck above) -- a generic
-    // "you're in check" beat that fits fine without any change (it reads
-    // naturally enough as an RDA intruder-alert klaxon).
-    if (isCheck || isCheckmate) fxCheck(E.kingSq(state, state.turn));
-  } catch (err) {
-    console.warn('avatar-effect render failed (ignored):', err);
-  }
-}
 
 // ============ Sci-Fi Frontier theme: laser-beam/plasma-burst motion effects ============
 // A hard-edged laser bolt that snaps from the mover's square to its
@@ -14498,140 +12895,7 @@ function triggerScifiEffect(m, moverPiece, capturedPiece, isCheck, isCheckmate) 
   }
 }
 
-// ============ Last Airbender theme: footstep-gust/four-element motion effects ============
-// A plain footstep gust for a normal move (fxAtlaStep), and -- the whole
-// point of this theme -- FOUR distinct capture bursts, one per bending
-// element (fxAtlaWater/fxAtlaEarth/fxAtlaFire/fxAtlaAir), chosen
-// deterministically per-move (a hash of the from/to squares) so a full
-// game shows every element rather than always the same one. Fires only
-// while atlaFx is on -- same fire-and-forget, try/catch-wrapped pattern
-// as the other custom themes above.
-function fxAtlaStep(fromSq, toSq) {
-  const a = fxScreenPoint(fromSq), b = fxScreenPoint(toSq);
-  fxSpawn(fxAt(a, 'fx-atla-step', { '--mx': (b.x - a.x) + 'px', '--my': (b.y - a.y) + 'px' }), 240);
-  window.__oukFxLog.push({ tier: 1, key: 'atla_step' });
-}
-function fxAtlaWater(sq) {
-  const pt = fxScreenPoint(sq);
-  fxSpawn(fxAt(pt, 'fx-atla-water', {}), 380);
-  for (let i = 0; i < 6; i++) {
-    const spread = (Math.random() - 0.5) * 46;
-    const fall = 24 + Math.random() * 26;
-    fxSpawn(fxAt(pt, 'fx-atla-drop', { '--mx': spread + 'px', '--my': fall + 'px' }), 420);
-  }
-  window.__oukFxLog.push({ tier: 2, key: 'atla_water' });
-}
-function fxAtlaEarth(sq) {
-  const pt = fxScreenPoint(sq);
-  fxSpawn(fxAt(pt, 'fx-atla-earth', {}), 360);
-  for (let i = 0; i < 6; i++) {
-    const a2 = (i / 6) * Math.PI * 2 + Math.random() * 0.4;
-    const dist = 20 + Math.random() * 20;
-    fxSpawn(fxAt(pt, 'fx-atla-rock', { '--mx': (Math.cos(a2) * dist) + 'px', '--my': (Math.sin(a2) * dist - 10) + 'px' }), 440);
-  }
-  window.__oukFxLog.push({ tier: 2, key: 'atla_earth' });
-}
-function fxAtlaFire(sq) {
-  const pt = fxScreenPoint(sq);
-  fxSpawn(fxAt(pt, 'fx-atla-fire', {}), 360);
-  for (let i = 0; i < 7; i++) {
-    const a2 = (i / 7) * Math.PI * 2 + Math.random() * 0.4;
-    const dist = 22 + Math.random() * 18;
-    fxSpawn(fxAt(pt, 'fx-atla-ember', { '--mx': (Math.cos(a2) * dist) + 'px', '--my': (Math.sin(a2) * dist) + 'px' }), 380);
-  }
-  window.__oukFxLog.push({ tier: 2, key: 'atla_fire' });
-}
-function fxAtlaAir(sq) {
-  const pt = fxScreenPoint(sq);
-  fxSpawn(fxAt(pt, 'fx-atla-air', {}), 400);
-  for (let i = 0; i < 5; i++) {
-    fxSpawn(fxAt(pt, 'fx-atla-streak', { '--ang': (i * 72) + 'deg' }), 420);
-  }
-  window.__oukFxLog.push({ tier: 2, key: 'atla_air' });
-}
-function triggerAtlaEffect(m, moverPiece, capturedPiece, isCheck, isCheckmate) {
-  const t = theme();
-  if (!t.atlaFx) return;
-  try {
-    const reduced = fxPrefersReducedMotion();
-    if (capturedPiece !== E.EMPTY) {
-      const elements = [
-        { key: 'water', fn: fxAtlaWater, col: '#4fb0e0' },
-        { key: 'earth', fn: fxAtlaEarth, col: '#8a6a3a' },
-        { key: 'fire', fn: fxAtlaFire, col: '#ff7a2e' },
-        { key: 'air', fn: fxAtlaAir, col: '#cfe0ea' },
-      ];
-      // deterministic per-move pick (not tied to side/piece type) so a
-      // full game cycles through all four elements rather than settling
-      // on whichever one a given faction/piece always uses
-      const pick = elements[(m.from * 7 + m.to * 13) % 4];
-      if (reduced) fxSimpleFlash(fxScreenPoint(m.to), pick.col);
-      else pick.fn(m.to);
-    } else {
-      if (reduced) fxSimpleFlash(fxScreenPoint(m.to), '#cfe0ea');
-      else fxAtlaStep(m.from, m.to);
-    }
-    // reuses the same screen-level check vignette/shake every other
-    // theme's check effect does (see fxCheck above) -- a generic
-    // "you're in check" beat that fits fine without any change (it reads
-    // naturally enough as a war-horn alert).
-    if (isCheck || isCheckmate) fxCheck(E.kingSq(state, state.turn));
-  } catch (err) {
-    console.warn('atla-effect render failed (ignored):', err);
-  }
-}
 
-// ============ Star Wars theme: saber-swipe/lightsaber-clash motion effects ============
-// A colored blade swipe for a normal move (fxSwSwipe -- blue for a Jedi
-// mover, red for a Sith mover), and -- the explicit ask for this theme --
-// a lightsaber CLASH for a capture (fxSwClash): a blue/green blade and a
-// red blade crossing in an X with a flash and sparks, reading as a duel
-// regardless of which side captured. Fires only while starwarsFx is on --
-// same fire-and-forget, try/catch-wrapped pattern as the other custom
-// themes above.
-function fxSwSwipe(fromSq, toSq, side) {
-  const a = fxScreenPoint(fromSq), b = fxScreenPoint(toSq);
-  const dx = b.x - a.x, dy = b.y - a.y;
-  const len = Math.max(3, Math.hypot(dx, dy));
-  const ang = Math.atan2(dy, dx) * 180 / Math.PI;
-  const col = side === E.WHITE ? '#4fc3ff' : '#ff3b3b';
-  fxSpawn(fxAt(a, 'fx-sw-swipe', { '--swordlen': len + 'px', '--sabercol': col, transform: `rotate(${ang}deg)` }), 200);
-  window.__oukFxLog.push({ tier: 1, key: 'sw_swipe' });
-}
-function fxSwClash(sq) {
-  const pt = fxScreenPoint(sq);
-  fxSpawn(fxAt(pt, 'fx-sw-blade-a', {}), 260);
-  fxSpawn(fxAt(pt, 'fx-sw-blade-b', {}), 260);
-  fxSpawn(fxAt(pt, 'fx-sw-flash', {}), 260);
-  for (let i = 0; i < 8; i++) {
-    const a2 = (i / 8) * Math.PI * 2 + Math.random() * 0.3;
-    const dist = 18 + Math.random() * 22;
-    fxSpawn(fxAt(pt, 'fx-sw-spark', { '--mx': (Math.cos(a2) * dist) + 'px', '--my': (Math.sin(a2) * dist) + 'px' }), 320);
-  }
-  window.__oukFxLog.push({ tier: 2, key: 'sw_clash' });
-}
-function triggerStarwarsEffect(m, moverPiece, capturedPiece, isCheck, isCheckmate) {
-  const t = theme();
-  if (!t.starwarsFx) return;
-  try {
-    const reduced = fxPrefersReducedMotion();
-    const side = E.colorOf(moverPiece);
-    if (capturedPiece !== E.EMPTY) {
-      if (reduced) fxSimpleFlash(fxScreenPoint(m.to), '#ff3b3b');
-      else fxSwClash(m.to);
-    } else {
-      if (reduced) fxSimpleFlash(fxScreenPoint(m.to), side === E.WHITE ? '#4fc3ff' : '#ff3b3b');
-      else fxSwSwipe(m.from, m.to, side);
-    }
-    // reuses the same screen-level check vignette/shake every other
-    // theme's check effect does (see fxCheck above) -- a generic
-    // "you're in check" beat that fits fine without any change (it reads
-    // naturally enough as an Imperial threat klaxon).
-    if (isCheck || isCheckmate) fxCheck(E.kingSq(state, state.turn));
-  } catch (err) {
-    console.warn('starwars-effect render failed (ignored):', err);
-  }
-}
 
 // ============ Mountain Valley theme: drifting-leaf/stone-burst motion effects ============
 // A single tumbling leaf that drifts from the mover's square to its
@@ -15021,111 +13285,6 @@ function triggerGirlyEffect(m, moverPiece, capturedPiece, isCheck, isCheckmate) 
     console.warn('girly-effect render failed (ignored):', err);
   }
 }
-// ============ Transformers-vibe theme: transform-charge/explosive-shatter motion effects ============
-// Reuses the exact star/shard/flash/ring visuals Gem Blitz pioneered
-// above (fx-gem-star/fx-gem-shard/fx-gem-flash/fx-gem-ring -- no new CSS
-// needed) recolored to a gunmetal/energon-blue/explosion-orange palette
-// instead of gem hues: a move charges up a "transforming" spark trail
-// along the path (gunmetal + energon-blue glints), a capture detonates
-// the square into flying metal shrapnel with a white-hot flash and
-// shockwave ring -- an exploding robot, not a shattering jewel.
-const TF_TRAIL_COLORS = ['#9fd4ff', '#c7d0da', '#39c6ff'];
-const TF_SHATTER_COLORS = ['#c7d0da', '#ff8a3d', '#ffe9b0', '#7a828c'];
-function fxTransformersTrail(fromSq, toSq) {
-  const a = fxScreenPoint(fromSq), b = fxScreenPoint(toSq);
-  for (let i = 0; i < 5; i++) {
-    const tt = i / 4;
-    const pt = { x: a.x + (b.x - a.x) * tt, y: a.y + (b.y - a.y) * tt };
-    const el = fxAt(pt, 'fx-gem-star', { '--gemcol': TF_TRAIL_COLORS[i % TF_TRAIL_COLORS.length] });
-    el.style.animationDelay = (i * 40) + 'ms';
-    fxSpawn(el, 360 + i * 40 + 40);
-  }
-  window.__oukFxLog.push({ tier: 1, key: 'transformers_trail' });
-}
-function fxTransformersShatter(sq) {
-  const pt = fxScreenPoint(sq);
-  fxSpawn(fxAt(pt, 'fx-gem-flash', {}), 300);
-  fxSpawn(fxAt(pt, 'fx-gem-ring', {}), 420);
-  for (let i = 0; i < 12; i++) {
-    const ang = (i / 12) * Math.PI * 2 + Math.random() * 0.4;
-    const dist = 26 + Math.random() * 34;
-    fxSpawn(fxAt(pt, 'fx-gem-shard', {
-      '--gemcol': TF_SHATTER_COLORS[i % TF_SHATTER_COLORS.length],
-      '--mx': (Math.cos(ang) * dist) + 'px',
-      '--my': (Math.sin(ang) * dist - 14) + 'px',
-      '--rot': (Math.random() * 520 - 260) + 'deg',
-    }), 520);
-  }
-  window.__oukFxLog.push({ tier: 2, key: 'transformers_shatter' });
-}
-function triggerTransformersEffect(m, moverPiece, capturedPiece, isCheck, isCheckmate) {
-  const t = theme();
-  if (!t.transformersFx) return;
-  try {
-    const reduced = fxPrefersReducedMotion();
-    if (capturedPiece !== E.EMPTY) {
-      if (reduced) fxSimpleFlash(fxScreenPoint(m.to), '#ff8a3d');
-      else fxTransformersShatter(m.to);
-    } else {
-      if (reduced) fxSimpleFlash(fxScreenPoint(m.to), '#9fd4ff');
-      else fxTransformersTrail(m.from, m.to);
-    }
-    // reuses the same screen-level check vignette/shake every other
-    // theme's check effect does (see fxCheck above).
-    if (isCheck || isCheckmate) fxCheck(E.kingSq(state, state.turn));
-  } catch (err) {
-    console.warn('transformers-effect render failed (ignored):', err);
-  }
-}
-// ============ ANNO Mutationem-vibe theme: neon-trail/glitch-burst motion effects ============
-// A dual-tone neon streak that snaps from the mover's square to its
-// destination for a normal move (fxAnnoTrail -- a stretched gradient
-// streak like Sci-Fi Frontier's laser beam, but blending magenta into
-// cyan along its length for the theme's signature dual-neon look), and a
-// glitchy digital-shatter burst with alternating pink/cyan sparks flying
-// outward for a capture (fxAnnoGlitchBurst). Fires only while annoFx is
-// on -- same fire-and-forget, try/catch-wrapped, independently-called
-// pattern as the other custom themes above.
-function fxAnnoTrail(fromSq, toSq) {
-  const a = fxScreenPoint(fromSq), b = fxScreenPoint(toSq);
-  const dx = b.x - a.x, dy = b.y - a.y;
-  const len = Math.max(3, Math.hypot(dx, dy));
-  const ang = Math.atan2(dy, dx) * 180 / Math.PI;
-  fxSpawn(fxAt(a, 'fx-anno-trail', { '--beamlen': len + 'px', transform: `rotate(${ang}deg)` }), 190);
-  window.__oukFxLog.push({ tier: 1, key: 'anno_trail' });
-}
-function fxAnnoGlitchBurst(sq) {
-  const pt = fxScreenPoint(sq);
-  fxSpawn(fxAt(pt, 'fx-anno-burst', {}), 360);
-  for (let i = 0; i < 8; i++) {
-    const a2 = (i / 8) * Math.PI * 2 + Math.random() * 0.4;
-    const dist = 22 + Math.random() * 22;
-    const cls = i % 2 === 0 ? 'fx-anno-spark-cyan' : 'fx-anno-spark-pink';
-    fxSpawn(fxAt(pt, cls, { '--mx': (Math.cos(a2) * dist) + 'px', '--my': (Math.sin(a2) * dist) + 'px' }), 320);
-  }
-  window.__oukFxLog.push({ tier: 2, key: 'anno_burst' });
-}
-function triggerAnnoEffect(m, moverPiece, capturedPiece, isCheck, isCheckmate) {
-  const t = theme();
-  if (!t.annoFx) return;
-  try {
-    const reduced = fxPrefersReducedMotion();
-    if (capturedPiece !== E.EMPTY) {
-      if (reduced) fxSimpleFlash(fxScreenPoint(m.to), '#ff28c8');
-      else fxAnnoGlitchBurst(m.to);
-    } else {
-      if (reduced) fxSimpleFlash(fxScreenPoint(m.to), '#28e8ff');
-      else fxAnnoTrail(m.from, m.to);
-    }
-    // reuses the same screen-level check vignette/shake every other
-    // theme's check effect does (see fxCheck above) -- reads naturally
-    // enough as a "system alert" moment in a cyberpunk city.
-    if (isCheck || isCheckmate) fxCheck(E.kingSq(state, state.turn));
-  } catch (err) {
-    console.warn('anno-effect render failed (ignored):', err);
-  }
-}
-
 // ============ Modern Ops theme: warfare motion effects ============
 // Unlike every other theme's capture effect (a 2D-only overlay layered on
 // an already-instantly-updated board), a Modern Ops capture drives an
@@ -15335,7 +13494,7 @@ function modernCaptureCinematic(cue, moverType, isUpset) {
           if (!shot.mesh) {
             shot.mesh = modernMakeProjectile(style, style.radius, style.length);
             shot.mesh.position.set(fromPos.x, 0.3, fromPos.z);
-            fxSpawn(fxAt(fxScreenPoint(fromSq), 'fx-contra-muzzle', {}), 150);
+            fxSpawn(fxAt(fxScreenPoint(fromSq), 'fx-modern-muzzle', {}), 150);
           }
           const shotDur = style.shotDur / count;
           const tt = Math.min(1, (t - shot.t0) / shotDur);
@@ -15974,7 +14133,7 @@ const MUSIC_TRACKS = {
     comp: 'drone', compInstr: 'pad', lead: 'sralai', bass: null, perc: 'skorCalm', density: 0.45, rev: 0.45 },
   arcade1: { label: 'អាឃិត Arcade Hop (chiptune)', root: 60, scale: 'major', penta: [0, 2, 4, 7, 9], bpm: 76, prog: [0, 4, 5, 3],
     comp: 'arp', compInstr: 'chip', pad: true, lead: 'chip', bass: 'chipBass', perc: 'soft', density: 0.45, rev: 0.35 },
-  arcade2: { label: 'ចម្បាំង Contra Assault (chiptune)', vol: 1.3, root: 57, scale: 'dorian', bpm: 74, prog: [0, 5, 6, 4],
+  arcade2: { label: 'ចម្បាំង Jungle Assault (chiptune)', vol: 1.3, root: 57, scale: 'dorian', bpm: 74, prog: [0, 5, 6, 4],
     comp: 'arp', compInstr: 'chipBass', pad: true, lead: 'chip', bass: null, perc: 'soft', density: 0.42, rev: 0.35 },
   arcade3: { label: 'ចម្ការការពារ Lawn Defense (chiptune)', root: 53, scale: 'major', penta: [0, 2, 4, 7, 9], bpm: 72, prog: [0, 3, 4, 0],
     comp: 'arp', compInstr: 'chip', pad: true, lead: 'chip', bass: 'chipBass', perc: 'soft', density: 0.42, rev: 0.35 },
@@ -15988,7 +14147,7 @@ const MUSIC_TRACKS = {
     sevenths: true, comp: 'block', compInstr: 'pad', lead: 'bell', bass: null, density: 0.26, rev: 0.7 },
   synth1: { label: 'ជីពចរអវកាស Cosmic Pulse (synth)', root: 62, scale: 'dorian', bpm: 68, prog: [0, 5, 6, 4],
     comp: 'arp', compInstr: 'chip', pad: true, lead: 'saw', bass: 'chipBass', perc: null, density: 0.35, rev: 0.55 },
-  world1: { label: 'បួនធាតុ Four Nations (flute + plucked strings)', root: 62, scale: 'minor', penta: [0, 3, 5, 7, 10], bpm: 66, prog: [0, 3, 4, 0],
+  world1: { label: 'បួនធាតុ Four Elements (flute + plucked strings)', root: 62, scale: 'minor', penta: [0, 3, 5, 7, 10], bpm: 66, prog: [0, 3, 4, 0],
     comp: 'arp', compInstr: 'pluck', pad: true, lead: 'flute', bass: 'bass', perc: null, density: 0.36, rev: 0.55 },
   cine2: { label: 'កងទ័ពផ្កាយ Galactic Overture (strings + brass)', root: 53, scale: 'dorian', bpm: 58, prog: [0, 5, 2, 6],
     comp: 'block', compInstr: 'pad', lead: 'saw', bass: 'bass', perc: 'timpani', density: 0.28, rev: 0.65 },
@@ -16987,20 +15146,12 @@ function applyMove(m) {
   triggerGemEffect(m, mover, captured, isCheck, isCheckmate);
   playMoveSound(isCheck ? 'check' : (captured !== E.EMPTY ? 'capture' : 'move'), glideSecs);
   triggerSkillEffect(m, mover, captured, isCheck, isCheckmate);
-  triggerMarioEffect(m, mover, captured, isCheck, isCheckmate);
-  triggerContraEffect(m, mover, captured, isCheck, isCheckmate);
   triggerKidsEffect(m, mover, captured, isCheck, isCheckmate);
-  triggerPvzEffect(m, mover, captured, isCheck, isCheckmate);
-  triggerAvatarEffect(m, mover, captured, isCheck, isCheckmate);
   triggerScifiEffect(m, mover, captured, isCheck, isCheckmate);
-  triggerAtlaEffect(m, mover, captured, isCheck, isCheckmate);
-  triggerStarwarsEffect(m, mover, captured, isCheck, isCheckmate);
   triggerNatureEffect(m, mover, captured, isCheck, isCheckmate);
   triggerCambodiaEffect(m, mover, captured, isCheck, isCheckmate);
-  triggerAnnoEffect(m, mover, captured, isCheck, isCheckmate);
   triggerGirlyEffect(m, mover, captured, isCheck, isCheckmate);
   triggerInkEffect(m, mover, captured);
-  triggerTransformersEffect(m, mover, captured, isCheck, isCheckmate);
   triggerModernEffect(m, mover, captured, isCheck, isCheckmate, modernCaptureCue);
   triggerYantraEffect(m, mover, captured, isCheck, isCheckmate);
   triggerMagicOrbEffect(m, mover, captured, isCheck, isCheckmate);
@@ -18393,8 +16544,17 @@ applyRulesLang();
 // and en string; the modal below renders them bilingually and the small
 // dot on the "What's New" button auto-clears once a player has opened it
 // for the current APP_VERSION (tracked in localStorage).
-const APP_VERSION = '1.6.125';
+const APP_VERSION = '1.6.126';
 const WHATS_NEW = [
+  {
+    version: '1.6.126',
+    date: '2026-11-30',
+    title: { kh: 'សម្អាតកូដ និងប្ដូរឈ្មោះបទភ្លេង', en: 'A cleanup, and two music tracks renamed' },
+    items: [
+      { kh: 'ស្បែកចាស់ៗដែលលាក់ ហើយផ្អែកលើល្បែង ឬភាពយន្តរបស់ក្រុមហ៊ុនផ្សេង ត្រូវបានដកចេញទាំងស្រុង៖ ទំព័រស្រាលជាងមុន ប្រមាណ ១០០ KB', en: 'Old hidden themes based on other companies\' games and films are removed completely: the page is about 100 KB lighter' },
+      { kh: 'បទភ្លេង «Contra Assault» ឥឡូវឈ្មោះ «Jungle Assault» ហើយ «Four Nations» ឥឡូវឈ្មោះ «Four Elements»៖ ភ្លេងនៅដដែល', en: 'The music track "Contra Assault" is now "Jungle Assault", and "Four Nations" is now "Four Elements": the music is unchanged' }
+    ]
+  },
   {
     version: '1.6.125',
     date: '2026-11-30',
@@ -23022,7 +21182,6 @@ function resize() {
   if (pixelActive) {
     // Themes can opt into a sharper (or blockier) internal render
     // resolution than the Pixel Jungle default via their own pixelScale
-    // (e.g. Mario's is double Pixel Jungle's, for a less chunky look)
     // while still rendering at a reduced, nearest-neighbor-upscaled
     // resolution for the retro look.
     const scale = theme().pixelScale || 0.32;

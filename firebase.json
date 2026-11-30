@@ -15,7 +15,6 @@
         "build-cloudflare.sh",
         "dist/**",
         "tools/**",
-        "data/baked-tf.js",
         "firebase-default/**"
       ],
       "headers": [
