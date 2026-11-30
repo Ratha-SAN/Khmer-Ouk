@@ -189,6 +189,8 @@ const CSS = `
 :root{--bg:#1b110a;--card:#2a1b0e;--card2:#33220f;--line:#5a4424;--gold:#e2b65a;--gold2:#edc56c;--text:#f3e7cf;--muted:#b39f7c;--on-gold:#2a1806;--ok:#2f8f5b;--bad:#c0392b}
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%}
+/* Khmer is shipped with the site (Noto Sans Khmer, OFL: /fonts/), so it renders properly on every device */
+@font-face{font-family:"Noto Sans Khmer";font-style:normal;font-weight:400;font-display:swap;src:local("Noto Sans Khmer"),local("NotoSansKhmer-Regular"),url(/fonts/noto-sans-khmer-400.woff2) format("woff2");unicode-range:U+1780-17FF,U+19E0-19FF,U+200C-200D,U+25CC}@font-face{font-family:"Noto Sans Khmer";font-style:normal;font-weight:600;font-display:swap;src:local("Noto Sans Khmer"),local("NotoSansKhmer-SemiBold"),url(/fonts/noto-sans-khmer-600.woff2) format("woff2");unicode-range:U+1780-17FF,U+19E0-19FF,U+200C-200D,U+25CC}@font-face{font-family:"Noto Sans Khmer";font-style:normal;font-weight:700;font-display:swap;src:local("Noto Sans Khmer"),local("NotoSansKhmer-Bold"),url(/fonts/noto-sans-khmer-700.woff2) format("woff2");unicode-range:U+1780-17FF,U+19E0-19FF,U+200C-200D,U+25CC}
 body{background:var(--bg);color:var(--text);font:17px/1.75 "Noto Sans Khmer","Khmer OS","Khmer MN","Leelawadee UI","Segoe UI",system-ui,sans-serif}
 a{color:var(--gold);text-underline-offset:3px}a:hover{color:var(--gold2)}
 .wrap{max-width:780px;margin:0 auto;padding:0 18px}

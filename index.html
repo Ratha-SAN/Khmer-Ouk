@@ -108,6 +108,9 @@
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; overflow: hidden; }
+  /* Khmer is shipped with the site (Noto Sans Khmer, OFL: /fonts/): a phone or PC without a proper Khmer font used to
+     draw it from a font that cannot join the letters */
+  @font-face{font-family:"Noto Sans Khmer";font-style:normal;font-weight:400;font-display:swap;src:local("Noto Sans Khmer"),local("NotoSansKhmer-Regular"),url(/fonts/noto-sans-khmer-400.woff2) format("woff2");unicode-range:U+1780-17FF,U+19E0-19FF,U+200C-200D,U+25CC}@font-face{font-family:"Noto Sans Khmer";font-style:normal;font-weight:600;font-display:swap;src:local("Noto Sans Khmer"),local("NotoSansKhmer-SemiBold"),url(/fonts/noto-sans-khmer-600.woff2) format("woff2");unicode-range:U+1780-17FF,U+19E0-19FF,U+200C-200D,U+25CC}@font-face{font-family:"Noto Sans Khmer";font-style:normal;font-weight:700;font-display:swap;src:local("Noto Sans Khmer"),local("NotoSansKhmer-Bold"),url(/fonts/noto-sans-khmer-700.woff2) format("woff2");unicode-range:U+1780-17FF,U+19E0-19FF,U+200C-200D,U+25CC}
   body {
     font-family: "Noto Sans Khmer", "Khmer OS", "Khmer MN", "Leelawadee UI", "Segoe UI", system-ui, sans-serif;
     background: var(--surface-deep); color: var(--panel-fg); display: flex;
@@ -18390,8 +18393,16 @@ applyRulesLang();
 // and en string; the modal below renders them bilingually and the small
 // dot on the "What's New" button auto-clears once a player has opened it
 // for the current APP_VERSION (tracked in localStorage).
-const APP_VERSION = '1.6.124';
+const APP_VERSION = '1.6.125';
 const WHATS_NEW = [
+  {
+    version: '1.6.125',
+    date: '2026-11-30',
+    title: { kh: 'អក្សរខ្មែរច្បាស់ នៅលើគ្រប់ឧបករណ៍', en: 'Clear Khmer text on every device' },
+    items: [
+      { kh: 'ល្បែង និងទំព័រណែនាំទាំងអស់ ឥឡូវភ្ជាប់មកជាមួយពុម្ពអក្សរ Noto Sans Khmer៖ ទូរស័ព្ទ ឬកុំព្យូទ័រដែលគ្មានពុម្ពអក្សរខ្មែរត្រឹមត្រូវ លែងបង្ហាញអក្សរខូចទៀតហើយ', en: 'The game and every guide page now bring their own Khmer font (Noto Sans Khmer): phones and computers without a proper Khmer font no longer show broken letters' }
+    ]
+  },
   {
     version: '1.6.124',
     date: '2026-11-30',
