@@ -291,7 +291,7 @@ function layout({ file, title, desc, body, extraHead, legal }) {
     extraHead = (extraHead || '') + '<script type="application/ld+json">' + JSON.stringify({ '@context': 'https://schema.org', '@type': 'Article', headline: title.split(' — ')[0], description: desc, inLanguage: ['km', 'en'], mainEntityOfPage: url, dateModified: UPDATED, image: SITE + '/icon-512.png', publisher: { '@type': 'Organization', name: 'Ouk Chatrang', url: SITE + '/', logo: { '@type': 'ImageObject', url: SITE + '/icon-512.png' } } }) + '</script>\n';
   }
   return `<!doctype html>
-<!-- (c) 2026 Ouk Khmer -- https://oukkhmer.com -- All rights reserved. Terms of Use: https://oukkhmer.com/terms/ -->
+<!-- (c) 2026 Ouk Khmer -- https://ouk.bykhmer.com, https://oukkhmer.com -- All rights reserved. Terms of Use: https://ouk.bykhmer.com/terms/ -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -318,7 +318,7 @@ ${body}
 <footer class="foot"><div class="wrap">
 <p>${GUIDES.map((g) => `<a href="/${g.file}/"><kh>${g.kh}</kh><en>${g.en}</en></a>`).join(' · ')}</p>
 <p style="margin-top:6px"><a href="/"><kh>លេង</kh><en>Play</en></a> · <a href="/about/"><kh>អំពី</kh><en>About</en></a> · <a href="/privacy/"><kh>ឯកជនភាព</kh><en>Privacy</en></a> · <a href="/terms/"><kh>លក្ខខណ្ឌ</kh><en>Terms</en></a> · <a href="mailto:${CONTACT}"><kh>ទំនាក់ទំនង</kh><en>Contact</en></a></p>
-<p style="margin-top:8px">© 2026 Ouk Khmer · oukkhmer.com · <kh>រក្សាសិទ្ធិគ្រប់យ៉ាង</kh><en>All rights reserved</en></p>
+<p style="margin-top:8px">© 2026 Ouk Khmer · ouk.bykhmer.com · oukkhmer.com · <kh>រក្សាសិទ្ធិគ្រប់យ៉ាង</kh><en>All rights reserved</en></p>
 </div></footer>
 <script>${LANG_JS}</script>
 </body>
