@@ -2802,7 +2802,7 @@
     </div>
   </details>
 
-  <p class="siteLinks panelLinks"><a href="/how-to-play/" target="_blank" rel="noopener"><span class="t-kh">វិធីលេង</span><span class="t-sep"> — </span><span class="t-en">How to play</span></a> · <a href="/strategy/" target="_blank" rel="noopener"><span class="t-kh">យុទ្ធសាស្ត្រ</span><span class="t-sep"> — </span><span class="t-en">Strategy</span></a> · <a href="/checkmate-patterns/" target="_blank" rel="noopener"><span class="t-kh">លំនាំអុកងាប់</span><span class="t-sep"> — </span><span class="t-en">Checkmate patterns</span></a> · <a href="/counting-rules/" target="_blank" rel="noopener"><span class="t-kh">ច្បាប់ការរាប់</span><span class="t-sep"> — </span><span class="t-en">Counting rules</span></a> · <a href="/glossary/" target="_blank" rel="noopener"><span class="t-kh">វាក្យសព្ទ</span><span class="t-sep"> — </span><span class="t-en">Glossary</span></a> · <a href="/history/" target="_blank" rel="noopener"><span class="t-kh">ប្រវត្តិ</span><span class="t-sep"> — </span><span class="t-en">History</span></a> · <a href="/account/" target="_blank" rel="noopener"><span class="t-kh">បង្កើតគណនី</span><span class="t-sep"> — </span><span class="t-en">Create an account</span></a><br><a href="/about/" target="_blank" rel="noopener"><span class="t-kh">អំពី</span><span class="t-sep"> — </span><span class="t-en">About</span></a> · <a href="/privacy/" target="_blank" rel="noopener"><span class="t-kh">ឯកជនភាព</span><span class="t-sep"> — </span><span class="t-en">Privacy</span></a> · <a href="/terms/" target="_blank" rel="noopener"><span class="t-kh">លក្ខខណ្ឌ</span><span class="t-sep"> — </span><span class="t-en">Terms</span></a></p>
+  <p class="siteLinks panelLinks"><a href="/how-to-play/" target="_blank" rel="noopener"><span class="t-kh">វិធីលេង</span><span class="t-sep"> — </span><span class="t-en">How to play</span></a> · <a href="/strategy/" target="_blank" rel="noopener"><span class="t-kh">យុទ្ធសាស្ត្រ</span><span class="t-sep"> — </span><span class="t-en">Strategy</span></a> · <a href="/checkmate-patterns/" target="_blank" rel="noopener"><span class="t-kh">លំនាំអុកងាប់</span><span class="t-sep"> — </span><span class="t-en">Checkmate patterns</span></a> · <a href="/counting-rules/" target="_blank" rel="noopener"><span class="t-kh">ច្បាប់ការរាប់</span><span class="t-sep"> — </span><span class="t-en">Counting rules</span></a> · <a href="/glossary/" target="_blank" rel="noopener"><span class="t-kh">វាក្យសព្ទ</span><span class="t-sep"> — </span><span class="t-en">Glossary</span></a> · <a href="/history/" target="_blank" rel="noopener"><span class="t-kh">ប្រវត្តិ</span><span class="t-sep"> — </span><span class="t-en">History</span></a> · <a href="/account/" target="_blank" rel="noopener"><span class="t-kh">បង្កើតគណនី</span><span class="t-sep"> — </span><span class="t-en">Create an account</span></a> · <a href="/online/" target="_blank" rel="noopener"><span class="t-kh">លេងអនឡាញជាមួយមិត្ត</span><span class="t-sep"> — </span><span class="t-en">Play online with friends</span></a><br><a href="/about/" target="_blank" rel="noopener"><span class="t-kh">អំពី</span><span class="t-sep"> — </span><span class="t-en">About</span></a> · <a href="/privacy/" target="_blank" rel="noopener"><span class="t-kh">ឯកជនភាព</span><span class="t-sep"> — </span><span class="t-en">Privacy</span></a> · <a href="/terms/" target="_blank" rel="noopener"><span class="t-kh">លក្ខខណ្ឌ</span><span class="t-sep"> — </span><span class="t-en">Terms</span></a></p>
 </div>
 
 <!-- Change Mode: a pop-up (opened from the panel's 🎮 button, or by anything that asks to change the mode) -->
@@ -2947,6 +2947,7 @@
       <button id="onlineCancelBtn" type="button">បោះបង់ Cancel</button>
     </div>
     <p id="onlineError" style="display:none;color:var(--danger);font-size:12px;margin-top:12px"></p>
+    <p class="loginHint signupHelp"><a href="/online/" target="_blank" rel="noopener">❓ <span class="t-kh">របៀបលេងជាមួយមិត្ត (មានរូបភាព)</span><span class="t-sep"> — </span><span class="t-en">How it works (with pictures)</span></a></p>
     <div class="btnrow" style="margin-top:14px">
       <button id="onlineBackBtn" type="button">← ត្រឡប់ Back</button>
     </div>
@@ -18389,8 +18390,17 @@ applyRulesLang();
 // and en string; the modal below renders them bilingually and the small
 // dot on the "What's New" button auto-clears once a player has opened it
 // for the current APP_VERSION (tracked in localStorage).
-const APP_VERSION = '1.6.123';
+const APP_VERSION = '1.6.124';
 const WHATS_NEW = [
+  {
+    version: '1.6.124',
+    date: '2026-11-30',
+    title: { kh: 'សៀវភៅណែនាំ៖ លេងអនឡាញជាមួយមិត្តភក្ដិ', en: 'Guide: play online with friends' },
+    items: [
+      { kh: 'ទំព័រថ្មី «លេងអនឡាញជាមួយមិត្ត» បង្ហាញជាជំហានៗ ជាមួយរូបភាព៖ អញ្ជើញមិត្តភក្ដិដោយតំណ ឬកូដ ចូលរួម និងស្វែងរកគូប្រកួត', en: 'A new pictured, step-by-step page: invite a friend with a link or a code, join a game, or find an opponent' },
+      { kh: 'កែ៖ ការចុច «អញ្ជើញមិត្តភក្ដិ» ឬ «លេងអនឡាញ» មិនទុកផ្ទាំង «ប្ដូររបៀបលេង» បាំងពីលើកូដទៀតទេ', en: 'Fixed: Invite a friend and Play Online no longer leave the Change Mode pop-up covering the invite code' }
+    ]
+  },
   {
     version: '1.6.123',
     date: '2026-11-28',
@@ -20873,6 +20883,9 @@ document.getElementById('inviteShareBtn').onclick = () => {
 };
 function openOnlineScreen() {
   resetPlayModeStep();
+  // the Change Mode pop-up sits above this screen: Play Online / Invite a Friend used to leave it covering the
+  // invite code (← Back reopens it)
+  document.getElementById('modePopup').style.display = 'none';
   showOnlineIdleUI();
   document.getElementById('onlineMatchScreen').style.display = 'flex';
   overlayOpen = true; // the matchmaking screen is a full overlay: the clock and HUD wait behind it

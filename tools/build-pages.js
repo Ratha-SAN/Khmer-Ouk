@@ -20,7 +20,7 @@ const VAL = (/var VAL = \[([^\]]*)\]/.exec(engineSrc)[1]).split(',').map((x) => 
 const ART = JSON.parse(fs.readFileSync(path.join(__dirname, 'pages', 'art-meta.json'), 'utf8'));
 const CONTACT = process.env.CONTACT_EMAIL || 'support@oukkhmer.com'; // the public contact address shown on the pages
 const SITE = 'https://oukkhmer.com';
-const UPDATED = '2026-11-21';
+const UPDATED = '2026-11-30';
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 // ---------- board diagrams ----------
@@ -172,6 +172,7 @@ const GUIDES = [
   { file: 'checkmate-patterns', kh: 'លំនាំអុកងាប់', en: 'Checkmate patterns', d: 'Eight mating patterns with diagrams: the box, the ladder, the back rank, the smothered mate and more.' },
   { file: 'counting-rules', kh: 'ច្បាប់ការរាប់', en: 'Counting rules', d: "Board's Honor and Piece's Honor explained, with the limits table and worked examples." },
   { file: 'glossary', kh: 'វាក្យសព្ទ', en: 'Glossary', d: 'Khmer chess terms with their English meanings: pieces, board, check, checkmate, counting.' },
+  { file: 'online', kh: 'លេងអនឡាញជាមួយមិត្ត', en: 'Play online with friends', d: 'Step by step, with pictures: invite a friend with a link or a code, join a game, or find an opponent online.' },
   { file: 'account', kh: 'បង្កើតគណនី', en: 'Create an account', d: 'Step by step, with pictures: sign up with e-mail, confirm your address, sign in on another phone, and reset a forgotten password.' },
   { file: 'history', kh: 'ប្រវត្តិ', en: 'History and origins', d: 'Where Ouk Chatrang comes from, the names of its pieces and how it relates to Makruk and international chess.' }
 ];
@@ -321,7 +322,7 @@ ${body}
 </html>
 `;
 }
-// {{SHOT:file}}: a screenshot from account/img, shown at half its pixel size (they are taken at 2x), with its size set
+// {{SHOT:file}} / {{SHOT:guide/file}}: a screenshot from account/img (or <guide>/img), shown at half its pixel size (they are taken at 2x), with its size set
 // so the page does not jump while it loads
 function jpegSize(file) {
   const d = fs.readFileSync(file); let i = 2;
@@ -334,8 +335,10 @@ function jpegSize(file) {
   throw new Error('not a JPEG: ' + file);
 }
 function shotImg(f) {
-  const s = jpegSize(path.join(ROOT, 'account', 'img', f));
-  return `<img class="shotimg" src="/account/img/${f}" width="${Math.round(s.w / 2)}" height="${Math.round(s.h / 2)}" alt="" loading="lazy">`;
+  // {{SHOT:file}} is a picture of the account guide; {{SHOT:guide/file}} one from that guide's own img folder
+  const [dir, name] = f.includes('/') ? f.split('/') : ['account', f];
+  const s = jpegSize(path.join(ROOT, dir, 'img', name));
+  return `<img class="shotimg" src="/${dir}/img/${name}" width="${Math.round(s.w / 2)}" height="${Math.round(s.h / 2)}" alt="" loading="lazy">`;
 }
 function transform(s) {
   return s.replace(/<kh>/g, '<span class="kh">').replace(/<\/kh>/g, '</span>').replace(/<en>/g, '<span class="en">').replace(/<\/en>/g, '</span>')
@@ -343,7 +346,7 @@ function transform(s) {
     .replace(/\{\{BOARD:start\}\}/g, () => startBoard()).replace(/\{\{PIECES\}\}/g, () => pieceCards())
     .replace(/\{\{PUZ:([a-z0-9@]+)\}\}/g, (_, k) => puzzleFig(k)).replace(/\{\{VALUES\}\}/g, () => valuesTable()).replace(/\{\{COUNTTABLE\}\}/g, () => countTable())
     .replace(/\{\{GUIDES\}\}/g, () => guideCards())
-    .replace(/\{\{SHOT:([a-z0-9-]+\.jpg)\}\}/g, (_, f) => shotImg(f));
+    .replace(/\{\{SHOT:((?:[a-z0-9-]+\/)?[a-z0-9-]+\.jpg)\}\}/g, (_, f) => shotImg(f));
 }
 function read(f) { return fs.readFileSync(path.join(__dirname, 'pages', f), 'utf8'); }
 const PAGES = [
@@ -359,6 +362,8 @@ const PAGES = [
     desc: 'Khmer chess vocabulary for Ouk Chatrang: the six pieces, board terms, check, checkmate, stalemate, promotion and the counting rules, in Khmer and English.', prio: '0.6' },
   { file: 'history', src: 'history.html', title: 'History and origins of Ouk Chatrang, Cambodian chess — ប្រវត្តិអុកចត្រង្គ',
     desc: 'A short overview of where Ouk Chatrang comes from: the chaturanga family, the names of the pieces, and how it relates to Thai Makruk and international chess.', prio: '0.6' },
+  { file: 'online', src: 'online.html', title: 'How to play Ouk Chatrang online with friends — របៀបលេងអនឡាញជាមួយមិត្តភក្ដិ',
+    desc: 'Step-by-step pictures in Khmer and English: invite a friend to an online game of Ouk Chatrang with a link or a 6-letter code, join with the code, or find an opponent. Free, no download.', prio: '0.7' },
   { file: 'account', src: 'account.html', title: 'How to create an Ouk Chatrang account with e-mail — របៀបបង្កើតគណនី',
     desc: 'Step-by-step pictures in Khmer and English: create a free Ouk Chatrang account with your e-mail, confirm the address, sign in on another phone or in Telegram, and reset a forgotten password.', prio: '0.6' },
   { file: 'about', src: 'about.html', title: 'About Ouk Chatrang (oukkhmer.com) — អំពីអុកចត្រង្គ',
