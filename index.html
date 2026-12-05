@@ -2335,6 +2335,7 @@
       <option value="magic2">Magic II — វេទមន្តខ្លាំង</option>
       <option value="galactic">Galactic — ចក្រវាឡ</option>
       <option value="gems">Gem Blitz — ត្បូងភ្លឺចាំង</option>
+      <option value="pixelFx">Pixel Strike — ភីកសែលវាយប្រហារ</option>
       <option value="flat2d">2D Khmer Art — សិល្បៈខ្មែរ 2D</option>
       <option value="flatVec">Flat 2D — រាបស្មើ 2D</option>
       <option value="flatClassic">Flat Classic — រាបស្មើ បុរាណ</option>
@@ -4771,6 +4772,17 @@ const THEMES = {
     pieceW: 0xe8dcb8, pieceB: 0x7a2e1d, rough: 0.95, metal: 0.0,
     labelInk: '#ffffff', tray: 0x1c2410,
     pixelated: true, skyline: true, brickTiles: true
+  },
+  // Pixel Strike: blocky pixel pieces on sandstone under a night sky with a temple on the skyline, rendered at half
+  // resolution. Every piece type has its own pixel-art move and strike effect (pixelFx: see triggerPixelFx and
+  // pixelfx/ouk-pixelfx.js), drawn on the same pixel grid as the board.
+  pixelFx: {
+    name: 'Pixel Strike', style: 'pixel',
+    bg: 0x0b0a1e, fog: null,
+    frame: 0x3a2a22, tileLight: 0xd2ad72, tileDark: 0x7a5a3c,
+    pieceW: 0xf2e6c8, pieceB: 0x6a2236, rough: 0.95, metal: 0.0,
+    labelInk: '#ffe9b0', tray: 0x1a1426,
+    pixelated: true, pixelScale: 0.5, templeSky: true, brickTiles: true, pixelFx: true
   },
   // Same jungle color family as Pixel Jungle, but rendered smoothly with
   // soft blurred brush-stroke textures for a watercolor/painting look.
@@ -10711,6 +10723,58 @@ function buildSkylineTexture() {
   skylineTexCache = tex;
   return tex;
 }
+// Pixel Strike's backdrop: a banded night sky with stars and a moon, a five-towered temple on the horizon reflected in
+// a moat, and sugar palms -- hard colour steps and nearest-neighbour filtering, like the board it frames.
+let templeSkyTexCache = null;
+function buildTempleSkyTexture() {
+  if (templeSkyTexCache) return templeSkyTexCache;
+  const W = 256, H = 144, cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const c = cv.getContext('2d');
+  const bands = ['#0b0a1e', '#120f2c', '#1a163a', '#251d4a', '#33265a', '#463066'];
+  bands.forEach((col, i) => { c.fillStyle = col; c.fillRect(0, i * 14, W, 14); });
+  c.fillStyle = '#5a3a6e'; c.fillRect(0, 84, W, 8);
+  let s = 7; const r = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+  for (let i = 0; i < 70; i++) { const x = Math.floor(r() * W), y = Math.floor(r() * 80); c.fillStyle = r() < 0.2 ? '#fff6c4' : (r() < 0.5 ? '#c9c2ff' : '#7f78c8'); c.fillRect(x, y, 1, 1); }
+  [[30, 14], [196, 22], [120, 9]].forEach(([x, y]) => { c.fillStyle = '#fff6c4'; c.fillRect(x, y, 1, 1); c.fillStyle = 'rgba(255,246,196,.55)'; c.fillRect(x - 1, y, 1, 1); c.fillRect(x + 1, y, 1, 1); c.fillRect(x, y - 1, 1, 1); c.fillRect(x, y + 1, 1, 1); });
+  // the moon
+  c.fillStyle = '#3b2f6a'; c.beginPath(); c.arc(214, 30, 13, 0, Math.PI * 2); c.fill();
+  c.fillStyle = '#f3e6b4'; c.beginPath(); c.arc(214, 30, 10, 0, Math.PI * 2); c.fill();
+  c.fillStyle = '#d8c690'; c.fillRect(209, 26, 3, 2); c.fillRect(216, 33, 4, 2); c.fillRect(212, 35, 2, 1);
+  // a stepped tower: tiers narrowing to a point, from base centre (x, y)
+  const tower = (x, y, w, h, col) => {
+    c.fillStyle = col; const tiers = 6;
+    for (let i = 0; i < tiers; i++) { const tw = Math.max(2, Math.round(w * (1 - i / tiers))); c.fillRect(Math.round(x - tw / 2), Math.round(y - (i + 1) * h / tiers), tw, Math.ceil(h / tiers)); }
+    c.fillRect(x - 1, Math.round(y - h - 4), 2, 4); c.fillRect(x, Math.round(y - h - 7), 1, 3);
+  };
+  const temple = (col) => {
+    c.fillStyle = col;
+    c.fillRect(70, 84, 116, 8); c.fillRect(78, 78, 100, 6); c.fillRect(88, 72, 80, 6); // terraces
+    tower(128, 72, 22, 34, col); tower(104, 72, 15, 22, col); tower(152, 72, 15, 22, col);
+    tower(86, 78, 12, 16, col); tower(170, 78, 12, 16, col);
+  };
+  temple('#1a1230');
+  // the moat, with the temple and moon reflected in broken lines
+  c.fillStyle = '#16123a'; c.fillRect(0, 92, W, 20);
+  for (let y = 93; y < 112; y += 2) { c.fillStyle = y % 4 ? '#1f1a4a' : '#130f30'; c.fillRect(0, y, W, 1); }
+  c.fillStyle = '#2a2050'; for (let y = 94; y < 108; y += 2) { const w = 60 - (y - 94) * 3; c.fillRect(128 - w / 2 + (y % 6) - 2, y, w, 1); }
+  c.fillStyle = '#cdbb84'; for (let y = 95; y < 110; y += 3) c.fillRect(210 + ((y * 7) % 5) - 2, y, 8 - ((y - 95) >> 2), 1);
+  // the far bank and the sugar palms (a trunk and a round crown of fronds)
+  c.fillStyle = '#0d0a1c'; c.fillRect(0, 112, W, 32);
+  c.fillStyle = '#140f26'; for (let x = 0; x < W; x += 6) c.fillRect(x, 110 + ((x * 13) % 3), 6, 3);
+  const palm = (x, h) => {
+    c.fillStyle = '#0d0a1c'; c.fillRect(x, 112 - h, 2, h);
+    const cy = 112 - h;
+    [[-7, 1], [-5, -2], [-3, -4], [0, -5], [3, -4], [5, -2], [7, 1], [-6, 3], [6, 3]].forEach(([dx, dy]) => {
+      for (let k = 0; k <= 4; k++) c.fillRect(Math.round(x + 1 + dx * k / 4), Math.round(cy + dy * k / 4), 2, 1);
+    });
+  };
+  palm(18, 34); palm(34, 26); palm(226, 38); palm(244, 28); palm(200, 22);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.magFilter = THREE.NearestFilter; tex.minFilter = THREE.NearestFilter; tex.generateMipmaps = false;
+  templeSkyTexCache = tex;
+  return tex;
+}
 // A soft, smoothly-filtered studio-gradient backdrop for the Sofisticate
 // theme -- a plain vertical light-to-dark charcoal gradient with a
 // subtle soft highlight band, the classic product-photography softbox
@@ -11563,6 +11627,7 @@ function updateBackground() {
     const stroke = document.getElementById('bgStrokeChk').checked;
     tex = backgroundTexture(bgOverride, blur, stroke);
   } else if (t.skyline) tex = buildSkylineTexture();
+  else if (t.templeSky) tex = buildTempleSkyTexture();
   else if (t.paintedBackdrop) tex = buildPaintingBackdrop();
   else if (t.inkBackdrop) tex = buildInkBackdrop();
   else if (t.sofisticateBackdrop) tex = buildSofisticateBackdrop();
@@ -11912,6 +11977,7 @@ function applyTheme(key) {
   buildLabels();
   document.body.classList.toggle('theme-pixel', !!t.pixelated);
   setPixelation(!!t.pixelated);
+  syncPixelFxOverlay();
   if (state) { rebuildPieces(); rebuildCaptured(); updateSquareTints(); }
   // keep an active selection's legal-move indicators consistent with
   // whichever marker style (3D markers vs. Magic II portals) the new
@@ -11924,7 +11990,7 @@ function applyTheme(key) {
 // only on an actual theme-dropdown change (not every applyTheme() call,
 // e.g. toggling the Khmer-board checkbox re-applies the current theme and
 // must never yank the user's music choice back on its own).
-const THEME_MUSIC_TRACK = { scifi: 'synth1', nature: 'relax6', cambodia: 'anthem1', gems: 'arcade4', okGems: 'arcade4', modern: 'arcade5', yantra: 'khmer6', orbs: 'arcade6' };
+const THEME_MUSIC_TRACK = { pixelFx: 'arcade1', scifi: 'synth1', nature: 'relax6', cambodia: 'anthem1', gems: 'arcade4', okGems: 'arcade4', modern: 'arcade5', yantra: 'khmer6', orbs: 'arcade6' };
 document.getElementById('themeSel').onchange = (e) => {
   // every theme loads with its own pieces: drop any manual piece-style choice
   pieceStyleOverride = 'auto';
@@ -13892,6 +13958,46 @@ function triggerYantraEffect(m, moverPiece, capturedPiece, isCheck, isCheckmate)
   }
 }
 
+// ============ Pixel Strike theme: pixel-art move and strike effects ============
+// Each piece type has its own move effect (where it lands) and strike effect (on the piece it takes), from the
+// pixelfx library (MIT, see pixelfx/LICENSE), recoloured per piece: Trey jade, Ses dust and fire, Koul violet, Tuuk
+// water, Neang pink, King gold. They live in pixelfx/ouk-pixelfx.js, loaded only when this theme is in use, and are
+// drawn on a canvas over the board at the board's own pixel resolution. Each one is lined up so that its blow lands
+// when the piece does.
+let pixelFxMod = null, pixelFxLoading = null;
+function loadPixelFx() {
+  if (pixelFxMod) return Promise.resolve(pixelFxMod);
+  if (!pixelFxLoading) pixelFxLoading = import('./pixelfx/ouk-pixelfx.js')
+    .then((m) => (pixelFxMod = m))
+    .catch((err) => { pixelFxLoading = null; console.warn('pixel effects failed to load (ignored):', err); return null; });
+  return pixelFxLoading;
+}
+function syncPixelFxOverlay() {
+  if (theme().pixelFx) loadPixelFx().then((m) => { if (m && theme().pixelFx) m.attach(sceneDiv, theme().pixelScale || 0.32); });
+  else if (pixelFxMod) pixelFxMod.detach();
+}
+const PIXELFX_PIECE = { [E.PAWN]: 'trey', [E.KNIGHT]: 'ses', [E.BISHOP]: 'koul', [E.ROOK]: 'tuuk', [E.QUEEN]: 'neang', [E.KING]: 'king' };
+function fxFloorPoint(sq) { const p = sqPos(sq); return fxWorldScreenPoint(p.x, 0, p.z); }
+function triggerPixelFx(m, moverPiece, capturedPiece, glideSecs) {
+  if (!theme().pixelFx) return;
+  try {
+    const strike = capturedPiece !== E.EMPTY;
+    if (fxPrefersReducedMotion()) { if (strike) fxSimpleFlash(fxScreenPoint(m.to), '#ffd84a'); return; }
+    const key = PIXELFX_PIECE[E.isProm(moverPiece) ? E.QUEEN : E.typeOf(moverPiece)];
+    if (!key) return;
+    const t0 = performance.now();
+    loadPixelFx().then((mod) => {
+      if (!mod || !theme().pixelFx) return;
+      mod.attach(sceneDiv, theme().pixelScale || 0.32);
+      const land = Math.max(0, (glideSecs || 0) - (performance.now() - t0) / 1000);
+      mod.play(strike ? 'strike' : 'move', key, () => fxFloorPoint(m.from), () => fxFloorPoint(m.to), land);
+      window.__oukFxLog.push({ type: 'pixelfx-' + (strike ? 'strike' : 'move') + '-' + key, sq: m.to });
+    }).catch((err) => console.warn('pixel effect failed (ignored):', err));
+  } catch (err) {
+    console.warn('pixel effect failed (ignored):', err);
+  }
+}
+
 // ============ Magic Orb theme: "super magic attack" capture effects ============
 // Every capture channels the SAME multi-stage sequence (a ring collapsing
 // inward, a bright core flash, then an outward supernova burst with
@@ -15160,6 +15266,7 @@ function applyMove(m) {
   triggerInkEffect(m, mover, captured);
   triggerModernEffect(m, mover, captured, isCheck, isCheckmate, modernCaptureCue);
   triggerYantraEffect(m, mover, captured, isCheck, isCheckmate);
+  triggerPixelFx(m, mover, captured, glideSecs);
   triggerMagicOrbEffect(m, mover, captured, isCheck, isCheckmate);
   triggerGalacticEffect(m, mover, captured, isCheck, isCheckmate);
   if (promoted) fxPromote(m.to, E.colorOf(mover));
@@ -16550,8 +16657,17 @@ applyRulesLang();
 // and en string; the modal below renders them bilingually and the small
 // dot on the "What's New" button auto-clears once a player has opened it
 // for the current APP_VERSION (tracked in localStorage).
-const APP_VERSION = '1.6.127';
+const APP_VERSION = '1.6.128';
 const WHATS_NEW = [
+  {
+    version: '1.6.128',
+    date: '2026-12-05',
+    title: { kh: 'ស្បែកថ្មី៖ ភីកសែលវាយប្រហារ', en: 'New theme: Pixel Strike' },
+    items: [
+      { kh: 'កូនអុកបែបភីកសែល លើក្ដាថ្មភក់ ក្រោមមេឃពេលយប់ មានប្រាសាទ និងព្រះចន្ទ (រូបរាង › ច្នៃប្រឌិត)', en: 'Pixel pieces on a sandstone board under a night sky with a temple and the moon (Looks › Custom)' },
+      { kh: 'កូនអុកនីមួយៗមានចលនាភីកសែលផ្ទាល់ខ្លួន ពេលដើរ និងពេលស៊ី៖ ត្រីបៃតង សេះធូលី និងភ្លើង គោលស្វាយ ទូកទឹក នាងផ្កាឈូក ស្ដេចមាស', en: 'Every piece has its own pixel effect when it moves and when it strikes: Trey jade, Ses dust and fire, Koul violet, Tuuk water, Neang pink, King gold' }
+    ]
+  },
   {
     version: '1.6.127',
     date: '2026-11-30',
@@ -20599,7 +20715,7 @@ function applyAccessTier() {
 const THEME_CATEGORIES = [
   { key: 'original', label: 'ដើម Original', themes: ['wood', 'woodReal', 'okCartoon', 'okWood', 'okGems', 'okNaga', 'okNight', 'okStone'] },
   { key: 'flat', label: 'រាបស្មើ Flat 2D', themes: ['flatVec', 'flatClassic', 'flatKhmer', 'flatPaper', 'flatNight', 'inkFlat'] },
-  { key: 'custom', label: 'ច្នៃប្រឌិត Custom', themes: ['flat2d', 'yantra', 'magic2', 'gems', 'modern', 'galactic', 'okKids', 'lowPoly', 'inkwash'] }
+  { key: 'custom', label: 'ច្នៃប្រឌិត Custom', themes: ['flat2d', 'yantra', 'magic2', 'gems', 'pixelFx', 'modern', 'galactic', 'okKids', 'lowPoly', 'inkwash'] }
 ];
 function themeCategoryOf(key) { return THEME_CATEGORIES.find(c => c.themes.includes(key)); }
 let openThemeCatKey = null;
@@ -21204,6 +21320,7 @@ function resize() {
     renderer.setSize(iw, ih, false);
     renderer.domElement.style.width = w + 'px';
     renderer.domElement.style.height = h + 'px';
+    if (pixelFxMod && theme().pixelFx) pixelFxMod.resize(sceneDiv, scale);
   } else {
     renderer.setPixelRatio(Math.min(devicePixelRatio, pixelCap));
     renderer.setSize(w, h, true);
