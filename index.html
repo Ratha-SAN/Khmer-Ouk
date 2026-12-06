@@ -11677,7 +11677,7 @@ function recreateRenderer(smooth) {
 }
 function setPixelation(active) {
   // the pixelated default set's scale is measured from the board as it is now, before the renderer is rebuilt
-  if (active && !theme().pixelated && !pixelBoardScale) pixelBoardScale = squarePixelScale(18);
+  if (active && !theme().pixelated && !pixelBoardScale) pixelBoardScale = squarePixelScale(30, 1);
   pixelActive = active;
   rimLight.intensity = active ? 1.1 : 0;
   if (pixPost) { pixPost.rt.dispose(); pixPost.mat.dispose(); pixPost = null; }
@@ -13991,10 +13991,12 @@ function loadPixelFx() {
 }
 // The effects' pixel size: in a pixelated theme, the board's own pixel grid; on a smooth board (the default set),
 // whatever makes a board square about 20 effect pixels across, so they are the same size on any screen and zoom.
-// px: how many effect pixels make one board square (smooth effects: 20; the pixel board: 18, a little chunkier)
-function squarePixelScale(px) {
+// px: how many effect pixels make one board square. Smooth effects: 20. The pixel board: 30, pixelfx's own scale --
+// a piece about as wide as its 24 x 38 stock character, so the board's pixels and the effects' pixels match the
+// library's art. cap: the finest scale allowed (render px per CSS px).
+function squarePixelScale(px, cap) {
   const a = fxFloorPoint(27), b = fxFloorPoint(28), d = Math.hypot(b.x - a.x, b.y - a.y);
-  return d > 12 ? Math.max(0.15, Math.min(0.6, (px || 20) / d)) : 0.35; // (no real board on screen yet: a middling scale)
+  return d > 12 ? Math.max(0.15, Math.min(cap || 0.6, (px || 20) / d)) : 0.35; // (no real board on screen yet: a middling scale)
 }
 function pixelFxScale() { return pixelActive ? pixelRenderScale() : squarePixelScale(20); }
 // Smooth or Pixel (the Effects setting, for the themes with these effects): Smooth draws the effects softly, with a
@@ -14008,7 +14010,7 @@ function pixelModeOn() { const t = theme(); return !!t.pixelated || (!!t.pixelFx
 function pixelRenderScale() {
   const t = theme();
   if (t.pixelated) return t.pixelScale || 0.32;
-  if (!pixelBoardScale) pixelBoardScale = squarePixelScale(18);
+  if (!pixelBoardScale) pixelBoardScale = squarePixelScale(30, 1);
   return pixelBoardScale;
 }
 document.getElementById('fxStyleSel').value = fxStyle;
@@ -14026,7 +14028,7 @@ function syncPixelFxOverlay() {
     // the pixel board's scale is measured again once the board is really on screen (at start-up the camera has not
     // settled when the theme is first applied)
     if (pixelActive && !theme().pixelated) {
-      const k = squarePixelScale(18);
+      const k = squarePixelScale(30, 1);
       if (Math.abs(k - pixelBoardScale) > 0.02) { pixelBoardScale = k; resize(); }
     }
     loadPixelFx().then((m) => { if (m && theme().pixelFx) m.attach(sceneDiv, pixelFxScale(), !pixelActive); });
@@ -16714,8 +16716,17 @@ applyRulesLang();
 // and en string; the modal below renders them bilingually and the small
 // dot on the "What's New" button auto-clears once a player has opened it
 // for the current APP_VERSION (tracked in localStorage).
-const APP_VERSION = '1.6.130';
+const APP_VERSION = '1.6.131';
 const WHATS_NEW = [
+  {
+    version: '1.6.131',
+    date: '2026-12-06',
+    title: { kh: 'ភីកសែលតូចជាង និងពណ៌ច្បាស់ជាង', en: 'Smaller, clearer pixels' },
+    items: [
+      { kh: 'របៀប «ភីកសែល» ប្រើភីកសែលតូចជាងមុន ទំហំស្មើនឹងចលនាភីកសែល ឃើញកូនអុកច្បាស់', en: 'Pixel mode uses smaller pixels, the same size as the pixel effects, so the pieces are clear' },
+      { kh: 'ពណ៌ជាជំហានច្បាស់ៗ ស្រមោលពណ៌ស្វាយខៀវ ពន្លឺកក់ក្ដៅ និងគែមខ្មៅស្វាយ ដូចសិល្បៈភីកសែល', en: 'Colours in clean pixel-art steps: slate-violet shade, warm light and dark violet outlines' }
+    ]
+  },
   {
     version: '1.6.130',
     date: '2026-12-06',
@@ -21978,9 +21989,10 @@ const PIX_POST_FS = `
     float dL = depthAt(uv - vec2(dst.x, 0.0)), dR = depthAt(uv + vec2(dst.x, 0.0));
     bool top = dU - d > th;
     bool edge = top || dD - d > th || dL - d > th || dR - d > th;
+    bool edgeInk = false;
     if (d < cFar * 0.9) {
       if (top) c = c * 1.45 + vec3(0.05, 0.04, 0.025);   // the lit top edge
-      else if (edge) c *= 0.42;                           // the outline
+      else if (edge) edgeInk = true;                      // the outline (inked below)
       // contact shadow: nearby pixels a little in front of this one (a piece standing on this square)
       float occ = 0.0;
       for (int i = 0; i < 8; i++) {
@@ -22006,10 +22018,21 @@ const PIX_POST_FS = `
     c = mix(c * vec3(0.93, 0.97, 1.08), c * vec3(1.1, 1.02, 0.9), smoothstep(0.06, 0.5, l));
     // vignette
     vec2 v = vUv - 0.5;
-    c *= 1.0 - 0.28 * smoothstep(0.25, 0.75, dot(v, v) * 1.6);
+    c *= 1.0 - 0.22 * smoothstep(0.25, 0.75, dot(v, v) * 1.6);
     gl_FragColor = vec4(c, 1.0);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
+    // pixelfx's colour: hard ramp steps (no smooth gradients), shade hue-shifted toward slate violet and light toward
+    // warm cream, a little more saturation, and outlines in its dark violet-black ink (#17121f)
+    vec3 o = gl_FragColor.rgb;
+    float lum = max(dot(o, vec3(0.299, 0.587, 0.114)), 0.0001);
+    float q = (floor(lum * 7.0) + 0.5) / 7.0;
+    vec3 r = o * (q / lum);
+    r *= mix(vec3(0.82, 0.8, 1.06), vec3(1.07, 1.01, 0.88), smoothstep(0.1, 0.85, q));
+    float g = dot(r, vec3(0.299, 0.587, 0.114));
+    r = mix(vec3(g), r, 1.15);
+    if (edgeInk) r = mix(r * 0.4, vec3(0.09, 0.07, 0.122), 0.7);
+    gl_FragColor.rgb = clamp(r, 0.0, 1.0);
   }`;
 function pixelPostOn() { return pixelActive; }
 function renderPixelPost() {
