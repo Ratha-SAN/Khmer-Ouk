@@ -75,7 +75,9 @@
   // open of this single-file game keeps working exactly as before)
   if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js').catch(function () {});
+      // registered with the game's version: each version gets a fresh cache and the old one, with any files
+      // the game no longer uses, is dropped (see sw.js)
+      navigator.serviceWorker.register('sw.js?v=' + encodeURIComponent(window.__oukVersion || '0')).catch(function () {});
     });
   }
 </script>
@@ -16546,18 +16548,82 @@ applyRulesLang();
 
 // ---------- App version / What's New ----------
 // Bump APP_VERSION and prepend a new entry (newest first) to WHATS_NEW
-// whenever a user-visible change is deployed. Each item needs both a kh
+// whenever a user-visible change is deployed. Entries of released versions stay in the list even when what they
+// announced is later removed: the new entry says what was taken out and which versions had it. Each item needs both a kh
 // and en string; the modal below renders them bilingually and the small
 // dot on the "What's New" button auto-clears once a player has opened it
 // for the current APP_VERSION (tracked in localStorage).
-const APP_VERSION = '1.6.134';
+const APP_VERSION = '1.6.135';
+window.__oukVersion = APP_VERSION; // (the service worker is registered with it: a new cache for every version, see sw.js)
+// Settings that removed features kept in localStorage: cleared at start-up so nothing stale stays on players'
+// devices. When a feature that stores a localStorage key is removed, add its key here.
+const RETIRED_STORAGE_KEYS = [
+  'oukFxStyle' // the pixel effects' Smooth / Pixel setting (1.6.129 - 1.6.132)
+];
+try { RETIRED_STORAGE_KEYS.forEach((k) => localStorage.removeItem(k)); } catch (e) {}
 const WHATS_NEW = [
+  {
+    version: '1.6.135',
+    date: '2026-12-06',
+    title: { kh: 'កែលម្អតូចៗ', en: 'Small fixes' },
+    items: [
+      { kh: 'ការរក្សាទុក ឬស្បែកលំនាំដើមដែលប្រើស្បែកមិនមានទៀតហើយ ឥឡូវបើកជា ឈើបុរាណ ដោយត្រឹមត្រូវ', en: 'A saved game or default theme that used a theme which no longer exists now opens properly in Classic Wood' },
+      { kh: 'ឯកសារចាស់ៗដែលលែងប្រើ ត្រូវបានសម្អាតចេញពីឧបករណ៍ ពេលមានកំណែថ្មី', en: 'Files the game no longer uses are cleared from your device when a new version arrives' }
+    ]
+  },
   {
     version: '1.6.134',
     date: '2026-12-06',
-    title: { kh: 'ដកចលនាភីកសែលចេញ', en: 'Pixel effects removed' },
+    title: { kh: 'បញ្ចប់ការសាកល្បងចលនាភីកសែល', en: 'Pixel effects trial ended' },
     items: [
-      { kh: 'ចលនាភីកសែល ស្បែក «ភីកសែលវាយប្រហារ» និងរបៀបភីកសែល ត្រូវបានដកចេញ។ ឈើបុរាណ ត្រឡប់មករូបរាងដើមវិញ', en: 'The pixel effects, the Pixel Strike theme and the pixel modes have been removed; Classic Wood is back to its original look' }
+      { kh: 'ចលនាភីកសែល ស្បែក «ភីកសែលវាយប្រហារ» និងរបៀបភីកសែល ដែលបានសាកល្បងក្នុងកំណែ 1.6.128 ដល់ 1.6.132 ត្រូវបានដកចេញ។ ឈើបុរាណ មានរូបរាងដូចមុន', en: 'The pixel effects, the Pixel Strike theme and the pixel modes tried in versions 1.6.128 to 1.6.132 have been taken out; Classic Wood looks as it always has' },
+      { kh: 'ការរក្សាទុក ឬស្បែកលំនាំដើមដែលប្រើ «ភីកសែលវាយប្រហារ» នឹងបើកជា ឈើបុរាណ', en: 'A saved game or default theme that used Pixel Strike opens in Classic Wood' }
+    ]
+  },
+  {
+    version: '1.6.132',
+    date: '2026-12-06',
+    title: { kh: 'ភីកសែលតូចពាក់កណ្ដាល', en: 'Pixels half the size' },
+    items: [
+      { kh: 'របៀប «ភីកសែល»៖ ភីកសែលនៃក្ដា កូនអុក និងចលនា តូចជាងមុនពាក់កណ្ដាល ឃើញច្បាស់ជាងមុន', en: 'Pixel mode: the board, pieces and effects now use pixels half the size, for a sharper picture' }
+    ]
+  },
+  {
+    version: '1.6.131',
+    date: '2026-12-06',
+    title: { kh: 'ភីកសែលតូចជាង និងពណ៌ច្បាស់ជាង', en: 'Smaller, clearer pixels' },
+    items: [
+      { kh: 'របៀប «ភីកសែល» ប្រើភីកសែលតូចជាងមុន ទំហំស្មើនឹងចលនាភីកសែល ឃើញកូនអុកច្បាស់', en: 'Pixel mode uses smaller pixels, the same size as the pixel effects, so the pieces are clear' },
+      { kh: 'ពណ៌ជាជំហានច្បាស់ៗ ស្រមោលពណ៌ស្វាយខៀវ ពន្លឺកក់ក្ដៅ និងគែមខ្មៅស្វាយ ដូចសិល្បៈភីកសែល', en: 'Colours in clean pixel-art steps: slate-violet shade, warm light and dark violet outlines' }
+    ]
+  },
+  {
+    version: '1.6.130',
+    date: '2026-12-06',
+    title: { kh: 'ភីកសែលកាន់តែស្អាត៖ ជម្រៅ និងពន្លឺ', en: 'Nicer pixels: depth and light' },
+    items: [
+      { kh: 'របៀប «ភីកសែល» ឥឡូវរលោងជាងមុន៖ គែមភីកសែលស្ងប់ មិនញ័រពេលបង្វិលកាមេរ៉ា', en: 'Pixel mode is smoother: pixel edges stay clean and steady as the camera turns' },
+      { kh: 'ជម្រៅ៖ គែមងងឹតជុំវិញកូនអុក គែមខាងលើភ្លឺ និងស្រមោលប៉ះក្ដា', en: 'Depth: a dark outline round each piece, a lit top edge, and a soft shadow where it stands on the board' },
+      { kh: 'ពន្លឺ៖ ពន្លឺខាងក្រោយពណ៌ខៀវលើគែមកូនអុក ពន្លឺកក់ក្ដៅ ស្រមោលត្រជាក់ និងពន្លឺភ្លឺស្រាលជុំវិញចំណុចភ្លឺ', en: 'Light: a cool rim light on the pieces, warm highlights and cool shadows, and a soft glow round bright spots' }
+    ]
+  },
+  {
+    version: '1.6.129',
+    date: '2026-12-06',
+    title: { kh: 'ចលនា៖ រលោង ឬ ភីកសែល', en: 'Effects: Smooth or Pixel' },
+    items: [
+      { kh: 'ការកំណត់ថ្មីក្នុង រូបរាង (ឈើបុរាណ)៖ «រលោង» បង្ហាញចលនាដើរ និងស៊ីយ៉ាងទន់រលោង មានពន្លឺភ្លឺស្រាល', en: 'A new setting in Looks (Classic Wood): "Smooth" shows the move and strike effects soft, with a gentle glow' },
+      { kh: '«ភីកសែល» បង្ហាញក្ដា និងកូនអុក 3D ជាភីកសែល ជាមួយចលនាភីកសែលច្បាស់ៗ', en: '"Pixel" shows the 3D board and pieces in pixels, with crisp pixel effects' }
+    ]
+  },
+  {
+    version: '1.6.128',
+    date: '2026-12-06',
+    title: { kh: 'ចលនាភីកសែល ពេលដើរ និងពេលស៊ី', en: 'Pixel effects for every move and strike' },
+    items: [
+      { kh: 'ក្នុងស្បែកលំនាំដើម (ឈើបុរាណ) កូនអុកនីមួយៗមានចលនាភីកសែលផ្ទាល់ខ្លួន ពេលដើរ និងពេលស៊ី', en: 'In the default set (Classic Wood), every piece now has its own pixel effect when it moves and when it strikes' },
+      { kh: 'ស្បែកថ្មី «ភីកសែលវាយប្រហារ»៖ កូនអុកបែបភីកសែល លើក្ដាថ្មភក់ ក្រោមមេឃពេលយប់ មានប្រាសាទ និងព្រះចន្ទ (រូបរាង › ច្នៃប្រឌិត)', en: 'A new theme, Pixel Strike: pixel pieces on a sandstone board under a night sky with a temple and the moon (Looks › Custom)' },
+      { kh: 'ត្រីពណ៌បៃតង សេះធូលី និងភ្លើង គោលពណ៌ស្វាយ ទូកទឹក នាងពណ៌ផ្កាឈូក ស្ដេចពណ៌មាស', en: 'Trey jade, Ses dust and fire, Koul violet, Tuuk water, Neang pink, King gold' }
     ]
   },
   {
@@ -19397,10 +19463,10 @@ function restoreSavePayload(payload) {
     pieceStyleOverride = hasPs ? payload.pieceStyleOverride : 'auto';
     document.getElementById('pieceStyleSel').value = pieceStyleOverride;
   }
-  if (payload.themeKey && THEMES[payload.themeKey]) {
-    // a theme that is no longer in the picker (removed from the list) falls back to the default one
-    const hasOpt = Array.from(document.getElementById('themeSel').options).some(o => o.value === payload.themeKey);
-    if (!hasOpt) payload.themeKey = 'wood';
+  if (payload.themeKey) {
+    // a theme that has since been removed opens as Classic Wood; either way the theme is applied, which also
+    // re-applies the board style (khmerBoardStyle) set just above
+    payload.themeKey = knownThemeKey(payload.themeKey);
     document.getElementById('themeSel').value = payload.themeKey;
     applyTheme(payload.themeKey); // also reapplies khmerBoardStyle tiling
   }
@@ -19968,13 +20034,19 @@ function showLoginScreen() {
   overlayOpen = true;
   tickHud();
 }
+// A theme read from saved data (a save slot, the profile's default theme, ...): the key itself while the theme is
+// still offered in the theme picker, otherwise Classic Wood. Everything that restores a theme goes through this, so
+// removing a theme can never leave a saved choice pointing at nothing.
+function knownThemeKey(key) {
+  return key && THEMES[key] && Array.from(document.getElementById('themeSel').options).some((o) => o.value === key) ? key : 'wood';
+}
 // Per-player default theme: a choice saved on the player's profile (profile.defaultTheme, picked in the
 // profile screen) and applied each time they sign in. New accounts have none and start on the app default
 // (Classic Wood). A theme that no longer exists in the picker, or that is locked for a guest, is skipped.
 function applyProfileDefaultTheme() {
   const t = currentProfile && currentProfile.defaultTheme;
   const sel = document.getElementById('themeSel');
-  if (!t || !THEMES[t] || !Array.from(sel.options).some((o) => o.value === t)) return false;
+  if (!t || knownThemeKey(t) !== t) return false; // (a removed theme: the app default, Classic Wood, stays)
   if (isSelectValueLocked('themeSel', t)) return false;
   if (sel.value === t && pieceStyleOverride === 'auto') return true;
   sel.value = t;
@@ -20362,7 +20434,8 @@ function fillProfileThemeSelect() {
     op.value = o.value; op.textContent = o.textContent;
     sel.appendChild(op);
   });
-  sel.value = (currentProfile && currentProfile.defaultTheme) || '';
+  const d = currentProfile && currentProfile.defaultTheme;
+  sel.value = d && knownThemeKey(d) === d ? d : ''; // (a removed theme shows as Automatic, not as an empty box)
 }
 function openProfileScreen() {
   if (!currentProfile) return;
@@ -20883,6 +20956,14 @@ window.__ouk = {
   // having to play out a whole game through UI clicks.
   debugLoadState: (json) => { state = E.fromJSON(json); lastMove = null; selected = -1; legalForSelected = []; gameOver = false; clearMarkers(); refreshAll(); },
   debugCurrentProfile: () => currentProfile,
+  // Test-only (tools/checks/saved-data.js): what a removed feature leaves behind must still load cleanly
+  debugSavePayload: () => buildSavePayload(),
+  debugRestorePayload: (payload) => restoreSavePayload(payload),
+  debugBoardStyle: () => ({ khmer: khmerBoardStyle, grid: gridOverlayMesh.visible, checkbox: document.getElementById('khmerBoardChk').checked }),
+  debugProfileThemeSelect: () => { fillProfileThemeSelect(); const sel = document.getElementById('profileDefaultTheme'); return { value: sel.value, index: sel.selectedIndex }; },
+  debugKnownThemeKey: (key) => knownThemeKey(key),
+  debugThemeLists: () => ({ themes: Object.keys(THEMES), options: Array.from(document.getElementById('themeSel').options).map((o) => o.value),
+    categories: THEME_CATEGORIES.flatMap((c) => c.themes), music: Object.keys(THEME_MUSIC_TRACK) }),
   thinkMs: () => thinkMs.slice(),
   trackLog: () => oukTrackLog.slice(),
   currentMode: () => mode,

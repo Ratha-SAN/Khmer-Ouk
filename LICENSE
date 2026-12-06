@@ -15,5 +15,7 @@ Third-party components keep their own licences:
 - React and ReactDOM (MIT licence), loaded from a CDN
 - Firebase JavaScript SDK (Apache License 2.0), loaded from Google
 - Noto Sans Khmer font (SIL Open Font License 1.1): fonts/, licence in fonts/OFL.txt
+- pixelfx skill by Patch (MIT licence): .claude/skills/pixelfx/, licence in .claude/skills/pixelfx/LICENSE -- a
+  development tool kept in this repository, not part of the game
 
 Contact: support@oukkhmer.com

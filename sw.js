@@ -5,7 +5,11 @@
 // after one online visit the whole game works with no connectivity.
 // Everything else (Firebase auth/Firestore API traffic) passes straight
 // through to the network untouched.
-const CACHE = 'ouk-chatrang-v2'; // v2: the King icon (a new name drops the old cache, old icon included)
+// One cache per game version: the page registers this worker as sw.js?v=<APP_VERSION>, so each new version installs
+// with a fresh cache and 'activate' below drops the old one -- files the game no longer uses (a removed feature's
+// scripts, an old icon) never linger on players' devices.
+const VERSION = new URL(self.location.href).searchParams.get('v') || '0';
+const CACHE = 'ouk-chatrang-' + VERSION;
 const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg?v=2', './apple-touch-icon.png?v=2', './data/ok-khmer.js?v=1'];
 // hosts that only ever serve immutable static assets for this app --
 // safe to cache-first without risking stale API responses
