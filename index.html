@@ -2374,6 +2374,10 @@
       <label title="ឈ្មោះកូនអុក — Piece names above the pieces"><input type="checkbox" id="pieceNameChk"> ឈ្មោះ Names</label>
       <label title="ផ្ដួលកូនអុកដែលត្រូវស៊ី — Captured pieces tumble and roll away"><input type="checkbox" id="ragdollChk"> ផ្ដួល Ragdoll</label>
     </div>
+    <select id="fxStyleSel" style="margin-top:6px;display:none" title="ចលនាពេលដើរ និងពេលស៊ី — Move and strike effects">
+      <option value="smooth" data-kh="ចលនា៖ រលោង" data-en="Effects: Smooth">ចលនា៖ រលោង — Effects: Smooth</option>
+      <option value="pixel" data-kh="ចលនា៖ ភីកសែល (ក្ដា និងកូនអុកភីកសែល)" data-en="Effects: Pixel (pixel board and pieces)">ចលនា៖ ភីកសែល — Effects: Pixel (pixel board and pieces)</option>
+    </select>
     <div id="pieceNameOpts" style="margin-top:6px;display:none">
       <select id="pieceNamePosSel" style="margin-bottom:6px">
         <option value="tip" selected>Name position: at tip</option>
@@ -11666,6 +11670,8 @@ function recreateRenderer(smooth) {
   rendererSmooth = smooth;
 }
 function setPixelation(active) {
+  // the pixelated default set's scale is measured from the board as it is now, before the renderer is rebuilt
+  if (active && !theme().pixelated && !pixelBoardScale) pixelBoardScale = squarePixelScale(16);
   pixelActive = active;
   const wantSmooth = !active;
   if (wantSmooth !== rendererSmooth) recreateRenderer(wantSmooth); // MSAA/soft-shadow context option: only settable at renderer creation
@@ -11978,8 +11984,9 @@ function applyTheme(key) {
   gridOverlayMat.needsUpdate = true;
   buildLabels();
   document.body.classList.toggle('theme-pixel', !!t.pixelated);
-  setPixelation(!!t.pixelated);
+  setPixelation(pixelModeOn());
   syncPixelFxOverlay();
+  document.getElementById('fxStyleSel').style.display = t.pixelFx && !t.pixelated ? '' : 'none'; // (Pixel Strike is always pixels)
   if (state) { rebuildPieces(); rebuildCaptured(); updateSquareTints(); }
   // keep an active selection's legal-move indicators consistent with
   // whichever marker style (3D markers vs. Magic II portals) the new
@@ -13976,15 +13983,46 @@ function loadPixelFx() {
 }
 // The effects' pixel size: in a pixelated theme, the board's own pixel grid; on a smooth board (the default set),
 // whatever makes a board square about 20 effect pixels across, so they are the same size on any screen and zoom.
-function pixelFxScale() {
+// px: how many effect pixels make one board square (smooth effects: 20; the pixel board: 16, for a chunkier look)
+function squarePixelScale(px) {
+  const a = fxFloorPoint(27), b = fxFloorPoint(28), d = Math.hypot(b.x - a.x, b.y - a.y);
+  return d > 12 ? Math.max(0.15, Math.min(0.6, (px || 20) / d)) : 0.35; // (no real board on screen yet: a middling scale)
+}
+function pixelFxScale() { return pixelActive ? pixelRenderScale() : squarePixelScale(20); }
+// Smooth or Pixel (the Effects setting, for the themes with these effects): Smooth draws the effects softly, with a
+// glow, over the theme's own smooth board; Pixel renders the whole 3D view -- board and pieces -- in pixels, on the
+// effects' own pixel grid, with the effects as crisp pixel art.
+const FX_STYLE_KEY = 'oukFxStyle';
+let fxStyle = 'smooth';
+try { if (localStorage.getItem(FX_STYLE_KEY) === 'pixel') fxStyle = 'pixel'; } catch (e) {}
+let pixelBoardScale = 0; // the pixelated default set's render scale, fixed when Pixel is switched on (or the window changes)
+function pixelModeOn() { const t = theme(); return !!t.pixelated || (!!t.pixelFx && fxStyle === 'pixel'); }
+function pixelRenderScale() {
   const t = theme();
   if (t.pixelated) return t.pixelScale || 0.32;
-  const a = fxFloorPoint(27), b = fxFloorPoint(28), d = Math.hypot(b.x - a.x, b.y - a.y);
-  return d > 4 ? Math.max(0.15, Math.min(0.6, 20 / d)) : 0.35;
+  if (!pixelBoardScale) pixelBoardScale = squarePixelScale(16);
+  return pixelBoardScale;
 }
+document.getElementById('fxStyleSel').value = fxStyle;
+document.getElementById('fxStyleSel').onchange = (e) => {
+  fxStyle = e.target.value === 'pixel' ? 'pixel' : 'smooth';
+  try { localStorage.setItem(FX_STYLE_KEY, fxStyle); } catch (err) {}
+  pixelBoardScale = 0;
+  setPixelation(pixelModeOn());
+  syncPixelFxOverlay();
+  trackEvent('fx_style', { style: fxStyle });
+};
 function syncPixelFxOverlay() {
   // (loaded a moment after the board is up, so it never holds up the first picture)
-  if (theme().pixelFx) setTimeout(() => loadPixelFx().then((m) => { if (m && theme().pixelFx) m.attach(sceneDiv, pixelFxScale()); }), pixelFxMod ? 0 : 1500);
+  if (theme().pixelFx) setTimeout(() => {
+    // the pixel board's scale is measured again once the board is really on screen (at start-up the camera has not
+    // settled when the theme is first applied)
+    if (pixelActive && !theme().pixelated) {
+      const k = squarePixelScale(16);
+      if (Math.abs(k - pixelBoardScale) > 0.02) { pixelBoardScale = k; resize(); }
+    }
+    loadPixelFx().then((m) => { if (m && theme().pixelFx) m.attach(sceneDiv, pixelFxScale(), !pixelActive); });
+  }, pixelFxMod ? 0 : 1500);
   else if (pixelFxMod) pixelFxMod.detach();
 }
 const PIXELFX_PIECE = { [E.PAWN]: 'trey', [E.KNIGHT]: 'ses', [E.BISHOP]: 'koul', [E.ROOK]: 'tuuk', [E.QUEEN]: 'neang', [E.KING]: 'king' };
@@ -13999,7 +14037,7 @@ function triggerPixelFx(m, moverPiece, capturedPiece, glideSecs) {
     const t0 = performance.now();
     loadPixelFx().then((mod) => {
       if (!mod || !theme().pixelFx) return;
-      mod.attach(sceneDiv, pixelFxScale());
+      mod.attach(sceneDiv, pixelFxScale(), !pixelActive);
       const land = Math.max(0, (glideSecs || 0) - (performance.now() - t0) / 1000);
       mod.play(strike ? 'strike' : 'move', key, () => fxFloorPoint(m.from), () => fxFloorPoint(m.to), land);
       window.__oukFxLog.push({ type: 'pixelfx-' + (strike ? 'strike' : 'move') + '-' + key, sq: m.to });
@@ -16668,8 +16706,17 @@ applyRulesLang();
 // and en string; the modal below renders them bilingually and the small
 // dot on the "What's New" button auto-clears once a player has opened it
 // for the current APP_VERSION (tracked in localStorage).
-const APP_VERSION = '1.6.128';
+const APP_VERSION = '1.6.129';
 const WHATS_NEW = [
+  {
+    version: '1.6.129',
+    date: '2026-12-06',
+    title: { kh: 'ចលនា៖ រលោង ឬ ភីកសែល', en: 'Effects: Smooth or Pixel' },
+    items: [
+      { kh: 'ការកំណត់ថ្មីក្នុង រូបរាង (ឈើបុរាណ)៖ «រលោង» បង្ហាញចលនាដើរ និងស៊ីយ៉ាងទន់រលោង មានពន្លឺភ្លឺស្រាល', en: 'A new setting in Looks (Classic Wood): "Smooth" shows the move and strike effects soft, with a gentle glow' },
+      { kh: '«ភីកសែល» បង្ហាញក្ដា និងកូនអុក 3D ជាភីកសែល ជាមួយចលនាភីកសែលច្បាស់ៗ', en: '"Pixel" shows the 3D board and pieces in pixels, with crisp pixel effects' }
+    ]
+  },
   {
     version: '1.6.128',
     date: '2026-12-06',
@@ -21107,6 +21154,8 @@ window.__ouk = {
   capturedMeshCount: () => capturedGroup.children.length,
   lessonText: () => document.getElementById('lessonText').textContent,
   pixelated: () => pixelActive,
+  // Test-only: the pixel effects' scales (the square's on-screen size, the pixel board's render scale, the effects')
+  debugPixelFx: () => { const a = fxFloorPoint(27), b = fxFloorPoint(28); return { square: Math.hypot(b.x - a.x, b.y - a.y), board: pixelBoardScale, fx: pixelFxScale(), style: fxStyle, loaded: !!pixelFxMod }; },
   hudText: () => document.getElementById('hud').textContent,
   hudVisible: () => document.getElementById('hud').style.display === 'block',
   overlayOpen: () => overlayOpen,
@@ -21326,7 +21375,7 @@ function resize() {
     // resolution than the Pixel Jungle default via their own pixelScale
     // while still rendering at a reduced, nearest-neighbor-upscaled
     // resolution for the retro look.
-    const scale = theme().pixelScale || 0.32;
+    const scale = pixelRenderScale();
     const iw = Math.max(120, Math.round(w * scale)), ih = Math.max(90, Math.round(h * scale));
     renderer.setPixelRatio(1);
     renderer.setSize(iw, ih, false);
@@ -21359,9 +21408,9 @@ function resize() {
   const fullH = h * (1 + liftFrac);
   setBaseViewOffset(w, fullH, 0, fullH - h, w, h);
   updateTrayLayout();
-  if (pixelFxMod && theme().pixelFx) pixelFxMod.resize(sceneDiv, pixelFxScale());
+  if (pixelFxMod && theme().pixelFx) pixelFxMod.attach(sceneDiv, pixelFxScale(), !pixelActive);
 }
-window.addEventListener('resize', resize);
+window.addEventListener('resize', () => { pixelBoardScale = 0; resize(); });
 // ---------- two-finger drag: slide the board up or down on screen ----------
 // Dragging with two fingers moves the whole picture straight up or down (never sideways), as a lens shift of the
 // camera's view window: the viewing angle, zoom and orbit stay exactly as they are. Pinching still zooms (that is

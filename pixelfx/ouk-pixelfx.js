@@ -1,7 +1,8 @@
 // Ouk Chatrang x pixelfx: the Pixel Strike theme's move and strike effects.
 // Each piece type has one move effect (where it lands) and one strike effect (on the piece it takes), from the pixelfx
 // library (https://github.com/patch-gg/pixelfx, MIT; see LICENSE and NOTICE.md in this folder), recoloured per piece.
-// They are drawn on a low-resolution canvas laid over the board, on the same pixel grid as the pixelated board.
+// They are drawn on a low-resolution buffer and shown either as crisp pixels (on the pixelated board's own grid) or
+// scaled up smoothly with a soft glow.
 import { createFrame, clearFrame, createFx, composite } from "./core/index.js";
 import * as hitSpark from "./fx/impacts/hit-spark.js";
 import * as thrust from "./fx/melee/thrust.js";
@@ -51,18 +52,27 @@ export const SET = {
   },
 };
 
-let canvas = null, ctx = null, frame = null, img = null, scale = 0.5, raf = 0, last = 0, seed = 1;
-const live = []; // { fx, delay, anchor: () => {x, y} in CSS px, place(fx, a) }
+let canvas = null, ctx = null, src = null, sctx = null, frame = null, img = null, scale = 0.5, raf = 0, last = 0, seed = 1;
+let smooth = false, dpr = 1;
+const live = []; // { fx, delay, place() }
 
-/** Lay the pixel canvas over the scene: host is the scene element, s the render scale (render px per CSS px). */
-export function attach(host, s) {
+/**
+ * Lay the effects canvas over the scene. host: the scene element; s: the effects' pixel scale (effect px per CSS px);
+ * soft: false for crisp pixels (each effect pixel a hard block, on the pixelated board's own grid), true for smooth
+ * (the same effects scaled up softly, with a gentle glow, over a smooth board).
+ */
+export function attach(host, s, soft) {
   if (!canvas) {
     canvas = document.createElement("canvas");
     canvas.id = "pixelFxCanvas";
-    canvas.style.cssText = "position:absolute;left:0;top:0;pointer-events:none;z-index:4;image-rendering:pixelated;image-rendering:crisp-edges";
+    canvas.style.cssText = "position:absolute;left:0;top:0;pointer-events:none;z-index:4";
     ctx = canvas.getContext("2d");
+    src = document.createElement("canvas");
+    sctx = src.getContext("2d");
   }
   if (canvas.parentNode !== host) host.appendChild(canvas);
+  if (soft !== undefined) smooth = !!soft;
+  canvas.style.imageRendering = smooth ? "auto" : "pixelated";
   resize(host, s);
 }
 export function resize(host, s) {
@@ -71,10 +81,14 @@ export function resize(host, s) {
   const w = host.clientWidth, h = host.clientHeight;
   const iw = Math.max(1, Math.round(w * scale)), ih = Math.max(1, Math.round(h * scale));
   canvas.style.width = w + "px"; canvas.style.height = h + "px";
-  if (canvas.width !== iw || canvas.height !== ih) {
-    canvas.width = iw; canvas.height = ih;
-    frame = createFrame(iw, ih); img = ctx.createImageData(iw, ih);
+  if (src.width !== iw || src.height !== ih) {
+    src.width = iw; src.height = ih;
+    frame = createFrame(iw, ih); img = sctx.createImageData(iw, ih);
   }
+  // crisp: the canvas is the effect pixels themselves, blown up by the browser; smooth: a full-resolution canvas
+  dpr = smooth ? Math.min(1.5, window.devicePixelRatio || 1) : 0;
+  const cw = smooth ? Math.round(w * dpr) : iw, ch = smooth ? Math.round(h * dpr) : ih;
+  if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
 }
 export function detach() {
   live.length = 0;
@@ -138,6 +152,21 @@ function tick(now) {
   for (const e of live) if (e.delay <= 0) { e.place(); e.fx.draw(frame, "back"); }
   for (const e of live) if (e.delay <= 0) e.fx.draw(frame, "front");
   composite(frame, img.data, null);
-  ctx.putImageData(img, 0, 0);
+  sctx.putImageData(img, 0, 0);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (smooth) {
+    // scaled up with filtering and a slight blur, then a wider blurred copy added on top for a soft glow
+    const k = canvas.width / src.width;
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+    ctx.filter = "blur(" + (0.45 * k).toFixed(2) + "px)";
+    ctx.drawImage(src, 0, 0, canvas.width, canvas.height);
+    ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 0.55;
+    ctx.filter = "blur(" + (2.2 * k).toFixed(2) + "px)";
+    ctx.drawImage(src, 0, 0, canvas.width, canvas.height);
+    ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1; ctx.filter = "none";
+  } else {
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(src, 0, 0);
+  }
   if (live.length) raf = requestAnimationFrame(tick);
 }
