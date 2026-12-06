@@ -2377,6 +2377,7 @@
     <select id="fxStyleSel" style="margin-top:6px;display:none" title="ចលនាពេលដើរ និងពេលស៊ី — Move and strike effects">
       <option value="smooth" data-kh="ចលនា៖ រលោង" data-en="Effects: Smooth">ចលនា៖ រលោង — Effects: Smooth</option>
       <option value="pixel" data-kh="ចលនា៖ ភីកសែល (ក្ដា និងកូនអុកភីកសែល)" data-en="Effects: Pixel (pixel board and pieces)">ចលនា៖ ភីកសែល — Effects: Pixel (pixel board and pieces)</option>
+      <option value="neon" data-kh="ចលនា៖ ភីកសែលនីអុង (ពណ៌ភ្លឺចែងចាំង)" data-en="Effects: Pixel Neon (glowing colours)">ចលនា៖ ភីកសែលនីអុង — Effects: Pixel Neon (glowing colours)</option>
     </select>
     <div id="pieceNameOpts" style="margin-top:6px;display:none">
       <select id="pieceNamePosSel" style="margin-bottom:6px">
@@ -5544,7 +5545,27 @@ THEMES.inkwash = Object.assign({}, THEMES.wood, {
   labelInk: '#3a322b', tray: 0xe9e2d3, reflectOpacity: 0, inkTiles: true, inkBackdrop: true, inkFx: true
 });
 let themeKey = 'wood';
-const theme = () => THEMES[themeKey];
+// The Effects setting (Smooth / Pixel / Pixel Neon) for the themes with the pixel effects -- read here, before
+// anything asks for the theme, since Pixel Neon recolours the theme itself (see NEON_SET).
+const FX_STYLE_KEY = 'oukFxStyle';
+let fxStyle = 'smooth';
+try { const v = localStorage.getItem(FX_STYLE_KEY); if (v === 'pixel' || v === 'neon') fxStyle = v; } catch (e) {}
+// Pixel Neon: the default set at night in neon -- a dark indigo board with glowing cyan grid lines, cyan pieces
+// against hot magenta ones (pixelfx's cyber and neon ramps), lit from within, with neon outlines and a strong
+// pixel glow in the pixel pass (neonPost).
+const NEON_SET = {
+  bg: 0x05020f, frame: 0x1a0b36, tileLight: 0x1a0c3a, tileDark: 0x12082c,
+  pieceW: 0x4ce8ff, pieceB: 0xf53cd1, rough: 0.3, metal: 0.15,
+  labelInk: '#7ff6ff', gridInk: '#3ef0ff', tray: 0x0e0624, pieceGlow: 0.32, neonPost: true,
+  okThemeColors: true // (the Original Khmer pieces take these colours instead of their own wood)
+};
+const neonThemes = new Map();
+const theme = () => {
+  const t = THEMES[themeKey];
+  if (fxStyle !== 'neon' || !t.pixelFx || t.pixelated) return t;
+  if (!neonThemes.has(t)) neonThemes.set(t, Object.assign({}, t, NEON_SET));
+  return neonThemes.get(t);
+};
 // piece style is independent of the board theme; 'auto' follows the theme's own pieces
 // (theme.pieceStyle if it has one -- the Original theme uses the Original Khmer set -- else
 // theme.style). Picking a theme resets this to 'auto', so every theme loads with its own
@@ -6614,13 +6635,14 @@ function applyUiPalette(t) {
   window.__oukUiPalette = pal; // debug hook, see window.__ouk.uiPalette()
 }
 function applyPieceLuminescence() {
+  const k = Math.max(pieceLuminescence, (THEMES[themeKey] && theme().pieceGlow) || 0); // (Pixel Neon's pieces glow from within)
   MAT_W.emissive.copy(glowTint(MAT_W.color));
   MAT_B.emissive.copy(glowTint(MAT_B.color));
-  MAT_W.emissiveIntensity = pieceLuminescence;
-  MAT_B.emissiveIntensity = pieceLuminescence;
+  MAT_W.emissiveIntensity = k;
+  MAT_B.emissiveIntensity = k;
   for (const [mat, base] of [[MAT_BASE_W, MAT_W], [MAT_BASE_B, MAT_B], [MAT_ACCENT_W, MAT_W], [MAT_ACCENT_B, MAT_B], [MAT_PLAIN_BASE_W, MAT_W], [MAT_PLAIN_BASE_B, MAT_B]]) {
     mat.emissive.copy(base.emissive);
-    mat.emissiveIntensity = pieceLuminescence;
+    mat.emissiveIntensity = k;
   }
 }
 applyPieceLuminescence();
@@ -11679,7 +11701,8 @@ function setPixelation(active) {
   // the pixelated default set's scale is measured from the board as it is now, before the renderer is rebuilt
   if (active && !theme().pixelated && !pixelBoardScale) pixelBoardScale = squarePixelScale(60, PIXEL_MAX_SCALE());
   pixelActive = active;
-  rimLight.intensity = active ? 1.1 : 0;
+  rimLight.intensity = active ? (theme().neonPost ? 2.2 : 1.1) : 0;
+  rimLight.color.setHex(theme().neonPost ? 0xff4fd8 : 0xa9c8ff); // (Pixel Neon: a magenta back light)
   if (pixPost) { pixPost.rt.dispose(); pixPost.mat.dispose(); pixPost = null; }
   const wantSmooth = !active;
   if (wantSmooth !== rendererSmooth) recreateRenderer(wantSmooth); // MSAA/soft-shadow context option: only settable at renderer creation
@@ -14003,11 +14026,8 @@ function pixelFxScale() { return pixelActive ? pixelRenderScale() : squarePixelS
 // Smooth or Pixel (the Effects setting, for the themes with these effects): Smooth draws the effects softly, with a
 // glow, over the theme's own smooth board; Pixel renders the whole 3D view -- board and pieces -- in pixels, on the
 // effects' own pixel grid, with the effects as crisp pixel art.
-const FX_STYLE_KEY = 'oukFxStyle';
-let fxStyle = 'smooth';
-try { if (localStorage.getItem(FX_STYLE_KEY) === 'pixel') fxStyle = 'pixel'; } catch (e) {}
 let pixelBoardScale = 0; // the pixelated default set's render scale, fixed when Pixel is switched on (or the window changes)
-function pixelModeOn() { const t = theme(); return !!t.pixelated || (!!t.pixelFx && fxStyle === 'pixel'); }
+function pixelModeOn() { const t = theme(); return !!t.pixelated || (!!t.pixelFx && fxStyle !== 'smooth'); }
 function pixelRenderScale() {
   const t = theme();
   if (t.pixelated) return t.pixelScale || 0.32;
@@ -14016,11 +14036,10 @@ function pixelRenderScale() {
 }
 document.getElementById('fxStyleSel').value = fxStyle;
 document.getElementById('fxStyleSel').onchange = (e) => {
-  fxStyle = e.target.value === 'pixel' ? 'pixel' : 'smooth';
+  fxStyle = e.target.value === 'pixel' || e.target.value === 'neon' ? e.target.value : 'smooth';
   try { localStorage.setItem(FX_STYLE_KEY, fxStyle); } catch (err) {}
   pixelBoardScale = 0;
-  setPixelation(pixelModeOn());
-  syncPixelFxOverlay();
+  applyTheme(themeKey); // (Pixel Neon recolours the board and pieces; all three set the pixel rendering)
   trackEvent('fx_style', { style: fxStyle });
 };
 function syncPixelFxOverlay() {
@@ -16717,8 +16736,17 @@ applyRulesLang();
 // and en string; the modal below renders them bilingually and the small
 // dot on the "What's New" button auto-clears once a player has opened it
 // for the current APP_VERSION (tracked in localStorage).
-const APP_VERSION = '1.6.132';
+const APP_VERSION = '1.6.133';
 const WHATS_NEW = [
+  {
+    version: '1.6.133',
+    date: '2026-12-06',
+    title: { kh: 'ថ្មី៖ ភីកសែលនីអុង', en: 'New: Pixel Neon' },
+    items: [
+      { kh: 'ជម្រើសថ្មីក្នុង ចលនា (ឈើបុរាណ)៖ ក្ដាពេលយប់ បន្ទាត់ពណ៌ខៀវភ្លឺ កូនអុកពណ៌ខៀវភ្លឺ និងផ្កាឈូកភ្លឺ មេឃពណ៌ស្វាយ', en: 'A new Effects choice in Classic Wood: a night board with glowing cyan lines, glowing cyan and magenta pieces, and a violet dusk sky' },
+      { kh: 'គែមកូនអុកភ្លឺតាមពណ៌របស់វា និងពន្លឺភ្លឺចែងចាំងជុំវិញចលនា', en: 'Piece outlines glow in their own colour, and the effects bloom with light' }
+    ]
+  },
   {
     version: '1.6.132',
     date: '2026-12-06',
@@ -21977,7 +22005,7 @@ function frameGovernor(now, active) {
 // into their neighbours; highlights are warmed and shadows cooled; and a gentle vignette frames the board.
 const PIX_POST_VS = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
 const PIX_POST_FS = `
-  uniform sampler2D tColor; uniform sampler2D tDepth; uniform vec2 src; uniform vec2 dst; uniform float ss; uniform float cNear; uniform float cFar;
+  uniform sampler2D tColor; uniform sampler2D tDepth; uniform vec2 src; uniform vec2 dst; uniform float ss; uniform float neon; uniform float cNear; uniform float cFar;
   varying vec2 vUv;
   float lin(vec2 uv) { float d = texture2D(tDepth, uv).x; return cNear * cFar / (cFar - d * (cFar - cNear)); }
   float depthAt(vec2 uv) { // the nearest of the pixel's four samples
@@ -22018,10 +22046,10 @@ const PIX_POST_FS = `
       float a = float(i) * 0.785398 + 0.39;
       for (int r = 1; r <= 2; r++) {
         vec3 g = colAt(uv + vec2(cos(a), sin(a)) * dst * float(r) * 1.6);
-        glow += max(g - vec3(0.85), vec3(0.0)) / float(r);
+        glow += max(g - vec3(mix(0.85, 0.35, neon)), vec3(0.0)) / float(r);
       }
     }
-    c += glow * 0.07;
+    c += glow * mix(0.07, 0.2, neon);
     // warm light, cool shade
     float l = dot(c, vec3(0.299, 0.587, 0.114));
     c = mix(c * vec3(0.93, 0.97, 1.08), c * vec3(1.1, 1.02, 0.9), smoothstep(0.06, 0.5, l));
@@ -22040,7 +22068,20 @@ const PIX_POST_FS = `
     r *= mix(vec3(0.82, 0.8, 1.06), vec3(1.07, 1.01, 0.88), smoothstep(0.1, 0.85, q));
     float g = dot(r, vec3(0.299, 0.587, 0.114));
     r = mix(vec3(g), r, 1.15);
-    if (edgeInk) r = mix(r * 0.4, vec3(0.09, 0.07, 0.122), 0.7);
+    if (neon > 0.5) {
+      // neon: deep violet shade, colours pushed to full saturation, and outlines that glow in the piece's own hue
+      r *= mix(vec3(0.7, 0.55, 1.15), vec3(1.0), smoothstep(0.15, 0.7, q));
+      float g2 = dot(r, vec3(0.299, 0.587, 0.114));
+      r = mix(vec3(g2), r, 1.45);
+      r = max(r, vec3(0.035, 0.016, 0.075));
+      if (edgeInk) { float m = max(max(o.r, o.g), max(o.b, 0.001)); r = clamp(o / m, 0.0, 1.0) * 0.95 + 0.08; }
+      if (d >= cFar * 0.9) {
+        // the sky: a synthwave dusk in hard bands, deep violet over the horizon fading to near black, a magenta line low down
+        float y = floor(vUv.y * 9.0) / 9.0;
+        r = mix(vec3(0.16, 0.04, 0.3), vec3(0.02, 0.01, 0.05), smoothstep(0.0, 0.85, y));
+        if (y < 0.12) r = vec3(0.35, 0.05, 0.42);
+      }
+    } else if (edgeInk) r = mix(r * 0.4, vec3(0.09, 0.07, 0.122), 0.7);
     gl_FragColor.rgb = clamp(r, 0.0, 1.0);
   }`;
 function pixelPostOn() { return pixelActive; }
@@ -22054,7 +22095,7 @@ function renderPixelPost() {
     rt.depthTexture = new THREE.DepthTexture(W, H);
     const mat = new THREE.ShaderMaterial({
       vertexShader: PIX_POST_VS, fragmentShader: PIX_POST_FS, depthTest: false, depthWrite: false,
-      uniforms: { tColor: { value: rt.texture }, tDepth: { value: rt.depthTexture }, src: { value: new THREE.Vector2() }, dst: { value: new THREE.Vector2() }, ss: { value: 0.5 }, cNear: { value: 0.1 }, cFar: { value: 100 } }
+      uniforms: { tColor: { value: rt.texture }, tDepth: { value: rt.depthTexture }, src: { value: new THREE.Vector2() }, dst: { value: new THREE.Vector2() }, ss: { value: 0.5 }, neon: { value: 0 }, cNear: { value: 0.1 }, cFar: { value: 100 } }
     });
     mat.toneMapped = true;
     const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat);
@@ -22067,6 +22108,7 @@ function renderPixelPost() {
   P.mat.uniforms.src.value.set(1 / W, 1 / H);
   P.mat.uniforms.dst.value.set(1 / size.x, 1 / size.y);
   P.mat.uniforms.ss.value = k === 2 ? 0.5 : 0.0;
+  P.mat.uniforms.neon.value = theme().neonPost ? 1 : 0;
   P.mat.uniforms.cNear.value = camera.near; P.mat.uniforms.cFar.value = camera.far;
   renderer.setRenderTarget(P.rt);
   renderer.render(scene, camera);
