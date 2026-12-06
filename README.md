@@ -15,6 +15,6 @@ removal has to leave nothing behind that breaks:
    games and profiles that name it open in Classic Wood by themselves (`knownThemeKey` in `index.html`).
 2. A removed setting stored in `localStorage`: add its key to `RETIRED_STORAGE_KEYS` in `index.html`.
 3. Removed files: nothing to do; each new version gets a fresh service-worker cache (`sw.js`), so old files are dropped.
-4. Bump `APP_VERSION`, keep the What's New entries of released versions, and say in the new entry what was taken out
-   and which versions had it.
+4. Bump `APP_VERSION` and say in the new What's New entry what was taken out and which versions had it (the removed
+   feature's own entries can then go).
 5. Run the check: `node tools/checks/saved-data.js` (how to run it is at the top of the file).
