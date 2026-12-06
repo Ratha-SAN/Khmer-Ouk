@@ -128,9 +128,6 @@
   #scene.tx-fade.sceneOut canvas { transform: scale(.965); }
   #scene.tx-flip.sceneOut canvas { transform: perspective(1200px) rotateX(16deg) scale(.93); }
   #scene.sceneIn canvas { transition: opacity .38s ease-out, transform .38s cubic-bezier(.2,.8,.25,1); }
-  #scene canvas.pixelated {
-    image-rendering: -moz-crisp-edges; image-rendering: crisp-edges; image-rendering: pixelated;
-  }
   #thinking {
     position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
     background: color-mix(in srgb, var(--panel-bg) 90%, transparent); border: 1px solid var(--line); border-radius: 20px;
@@ -4764,18 +4761,8 @@ const THEMES = {
     pieceW: 0xf2f4f6, pieceB: 0x181d26, rough: 0.25, metal: 0.35,
     labelInk: '#dfe6ee', tray: 0x0d1118, pieceBFloor: 0.22
   },
-  // 8-bit jungle-warfare palette (black sky, blue mountains, green canopy,
-  // tan/brick ground) with low-res pixelated rendering and blocky pieces.
-  pixel: {
-    name: 'Pixel Jungle', style: 'pixel',
-    bg: 0x070a10, fog: null,
-    frame: 0x2e3a1c, tileLight: 0xd7a463, tileDark: 0x8a5a2b,
-    pieceW: 0xe8dcb8, pieceB: 0x7a2e1d, rough: 0.95, metal: 0.0,
-    labelInk: '#ffffff', tray: 0x1c2410,
-    pixelated: true, skyline: true, brickTiles: true
-  },
-  // Same jungle color family as Pixel Jungle, but rendered smoothly with
-  // soft blurred brush-stroke textures for a watercolor/painting look.
+  // A jungle colour family rendered smoothly with soft blurred brush-stroke
+  // textures for a watercolor/painting look.
   painting: {
     name: 'Painted Jungle', style: 'painting',
     bg: 0x142234, fog: null,
@@ -5613,12 +5600,6 @@ function currentVariant() { return document.querySelector('input[name=variant]:c
 variantRadios.forEach(r => r.addEventListener('change', () => { if (state) { state.variant = currentVariant(); refreshAll(); } }));
 
 // ---------- three.js scene ----------
-// The renderer is recreated (not just resized) when the pixel theme turns
-// on/off: MSAA and soft PCF shadows are WebGL-context-time choices that
-// smear color across the low internal resolution, which the crisp
-// nearest-neighbor upscale then enlarges into visible blur rather than
-// clean 8-bit blocks. A plain, non-antialiased context with hard shadows
-// is what actually looks sharp once magnified.
 const sceneDiv = document.getElementById('scene');
 // overall scene brightness, applied as a renderer exposure multiplier so it
 // stays independent of the azimuth/elevation/mood lighting controls
@@ -5647,12 +5628,12 @@ document.addEventListener('visibilitychange', () => sceneWake(800));
 // this visit). A slightly softer picture that moves smoothly beats a sharp one that stutters.
 let pixelCap = 2;
 try { const pc = +sessionStorage.getItem('oukPixelCap'); if (pc >= 1 && pc <= 2) pixelCap = pc; } catch (e) {}
-function createRenderer(smooth) {
-  const r = new THREE.WebGLRenderer({ antialias: smooth, powerPreference: 'high-performance' });
+function createRenderer() {
+  const r = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   r.shadowMap.enabled = true;
   r.shadowMap.autoUpdate = false; // (the loop asks for a new shadow map when the scene has changed)
   r.domElement.addEventListener('webglcontextrestored', () => sceneWake(1000));
-  r.shadowMap.type = smooth ? THREE.PCFSoftShadowMap : THREE.BasicShadowMap;
+  r.shadowMap.type = THREE.PCFSoftShadowMap;
   r.toneMapping = realToneMapping ? THREE.ACESFilmicToneMapping : THREE.LinearToneMapping;
   r.toneMappingExposure = sceneBrightness * themeExposure;
   return r;
@@ -5676,8 +5657,7 @@ function attachPickingHandlers(el) {
   });
 }
 let downXY = null;
-let rendererSmooth = true;
-let renderer = createRenderer(rendererSmooth);
+let renderer = createRenderer();
 sceneDiv.appendChild(renderer.domElement);
 attachPickingHandlers(renderer.domElement);
 const scene = new THREE.Scene();
@@ -6010,7 +5990,7 @@ function buildRoomEnvironment() {
 let studioEnv = null;
 // a soft dark disc under a piece where it touches the board (the shading a lamp's shadow alone misses): every 3D
 // set gets a light one, so pieces sit on the board instead of floating over it; the realistic scene a deeper one.
-// Not for the flat 2D sets, the pen sketch (its own splash) or the blocky pixel sets.
+// Not for the flat 2D sets or the pen sketch (its own splash).
 let realContactTex = null;
 const contactShadowMats = {};
 function contactShadowMaterial(strength) {
@@ -6024,10 +6004,10 @@ function contactShadowMaterial(strength) {
   return contactShadowMats[strength] || (contactShadowMats[strength] = new THREE.MeshBasicMaterial({ map: realContactTex, transparent: true, opacity: strength, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
 }
 const realContactGeo = new THREE.PlaneGeometry(0.86, 0.86).rotateX(-Math.PI / 2);
-const NO_CONTACT_SHADOW = { inkwash: 1, pixel: 1 };
+const NO_CONTACT_SHADOW = { inkwash: 1 };
 function addContactShadow(g) {
   const st = pieceStyle(), t = theme();
-  if (st.slice(0, 2) === '2d' || NO_CONTACT_SHADOW[st] || t.pixelated) return;
+  if (st.slice(0, 2) === '2d' || NO_CONTACT_SHADOW[st]) return;
   const m = new THREE.Mesh(realContactGeo, contactShadowMaterial(t.real ? 1 : 0.55));
   m.position.y = 0.003; m.raycast = () => {}; m.userData.contactShadow = true; m.renderOrder = 1;
   g.add(m);
@@ -6074,7 +6054,6 @@ scene.add(labelGroup);
 
 function makeLabelMesh(kh, latin) {
   const t = theme();
-  const sharp = !!t.pixelated;
   const cv = document.createElement('canvas');
   cv.width = cv.height = 128;
   const ctx = cv.getContext('2d');
@@ -6082,7 +6061,6 @@ function makeLabelMesh(kh, latin) {
   ctx.clearRect(0, 0, 128, 128);
   ctx.textAlign = 'center';
   ctx.font = '600 60px "Noto Sans Khmer","Khmer OS","Khmer MN",sans-serif';
-  if (sharp) { ctx.strokeStyle = '#000'; ctx.lineWidth = 7; ctx.lineJoin = 'round'; ctx.strokeText(kh, 64, 66); }
   ctx.fillStyle = t.labelInk;
   ctx.fillText(kh, 64, 66);
   // Kids Playroom's board-edge a-h/1-8 letters read as an afterthought at
@@ -6092,16 +6070,9 @@ function makeLabelMesh(kh, latin) {
   const latinPx = Math.round(30 * (t.coordLatinScale || 1));
   const latinY = 108 - (latinPx - 30) * 0.35; // nudge up so bigger text stays clear of the canvas edge
   ctx.font = latinPx + 'px "Segoe UI",sans-serif';
-  if (sharp) { ctx.strokeStyle = '#000'; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeText(latin, 64, latinY); }
-  ctx.globalAlpha = sharp ? 1 : 0.75;
+  ctx.globalAlpha = 0.75;
   ctx.fillText(latin, 64, latinY);
   const tex = new THREE.CanvasTexture(cv);
-  if (sharp) {
-    // avoid mip/linear blur at the pixel theme's low internal render resolution
-    tex.magFilter = THREE.NearestFilter;
-    tex.minFilter = THREE.NearestFilter;
-    tex.generateMipmaps = false;
-  }
   const mesh = new THREE.Mesh(
     new THREE.PlaneGeometry(0.6, 0.6),
     new THREE.MeshBasicMaterial({ map: tex, transparent: true }));
@@ -6653,7 +6624,6 @@ function buildPiece(type, color, promoted, seed, styleOverride) {
     g.add(mesh);
     return mesh;
   };
-  if (style === 'pixel') return buildVoxelPiece(g, add, type, promoted, color);
   if (style === 'khmer') return buildKhmerPiece(g, add, type, promoted, color);
   if (style === 'real1') return buildReal1Piece(g, add, type, promoted, color);
   if (style === 'real2') return buildReal2Piece(g, add, type, promoted, color);
@@ -6768,59 +6738,6 @@ function buildPiece(type, color, promoted, seed, styleOverride) {
   return g;
 }
 
-// 8-bit / voxel piece set for the Pixel Jungle theme: flat, blocky forms
-// built entirely from boxes so each piece reads as a chunky sprite.
-function buildVoxelPiece(g, add, type, promoted, color) {
-  const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
-  add(box(0.52, 0.16, 0.52), 0.08); // base
-  switch (type) {
-    case E.KING:
-      add(box(0.34, 0.52, 0.34), 0.42);
-      add(box(0.4, 0.12, 0.4), 0.7);
-      add(box(0.12, 0.22, 0.12), 0.85);
-      add(box(0.2, 0.06, 0.06), 0.99);
-      add(box(0.06, 0.06, 0.2), 0.99);
-      break;
-    case E.QUEEN: {
-      // Neang: a wider slab with a crown of four corner teeth around a
-      // centre block -- reads as a crown, where the Koul below is a
-      // stepped, narrowing mitre. (They used to be a block plus one
-      // small cube each, near-identical at a glance.)
-      add(box(0.3, 0.42, 0.3), 0.37);
-      add(box(0.4, 0.07, 0.4), 0.615);
-      for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
-        const tooth = add(box(0.09, 0.13, 0.09), 0.71);
-        tooth.position.x = dx * 0.155; tooth.position.z = dz * 0.155;
-      }
-      add(box(0.12, 0.1, 0.12), 0.7);
-      break;
-    }
-    case E.BISHOP:
-      // Koul: a slimmer column that steps in twice to a pointed cap, so
-      // it narrows to a tip instead of widening to a crown.
-      add(box(0.26, 0.24, 0.26), 0.28);
-      add(box(0.22, 0.14, 0.22), 0.47);
-      add(box(0.14, 0.12, 0.14), 0.6);
-      add(box(0.06, 0.08, 0.06), 0.7);
-      break;
-    case E.KNIGHT:
-      add(box(0.3, 0.36, 0.3), 0.34);
-      add(box(0.34, 0.22, 0.18), 0.58).position.z = 0.08;
-      add(box(0.08, 0.14, 0.08), 0.74).position.z = -0.02;
-      break;
-    case E.ROOK:
-      add(box(0.5, 0.22, 0.34), 0.27);
-      add(box(0.18, 0.18, 0.18), 0.46);
-      break;
-    case E.PAWN:
-      add(box(0.32, 0.32, 0.32), 0.32);
-      add(box(0.2, 0.16, 0.2), 0.56);
-      break;
-  }
-  if (promoted) add(box(0.42, 0.06, 0.42), 0.22, MAT_GOLD);
-  if (color === E.BLACK) g.rotation.y = Math.PI;
-  return g;
-}
 
 // Big, chunky, rounded "toy block" piece set for the Kids Playroom
 // theme: oversized rounded bodies (cylinders/spheres) each topped with
@@ -10683,42 +10600,10 @@ function updateSquareTints() {
   }
 }
 
-// ---------- pixel-theme textures ----------
-// A flat-shaded, hard-edged skyline (night sky, blue mountains, jungle
-// canopy) used as the scene background for the Pixel Jungle theme.
-let skylineTexCache = null;
-function buildSkylineTexture() {
-  if (skylineTexCache) return skylineTexCache;
-  const cv = document.createElement('canvas');
-  cv.width = 256; cv.height = 144;
-  const ctx = cv.getContext('2d');
-  ctx.fillStyle = '#05070c'; ctx.fillRect(0, 0, 256, 144);
-  ctx.fillStyle = '#3d7fb0';
-  ctx.beginPath();
-  ctx.moveTo(0, 90); ctx.lineTo(30, 55); ctx.lineTo(55, 75); ctx.lineTo(90, 30);
-  ctx.lineTo(120, 68); ctx.lineTo(150, 40); ctx.lineTo(185, 72); ctx.lineTo(215, 48);
-  ctx.lineTo(256, 80); ctx.lineTo(256, 144); ctx.lineTo(0, 144); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = '#cfe8f7';
-  [[90, 30], [150, 40], [215, 48]].forEach(([x, y]) => ctx.fillRect(x - 8, y, 16, 8));
-  ctx.fillStyle = '#1c4d24';
-  ctx.beginPath(); ctx.moveTo(0, 144); ctx.lineTo(0, 112);
-  for (let x = 0; x <= 256; x += 16) ctx.lineTo(x, 112 - (x % 32 === 0 ? 14 : 4));
-  ctx.lineTo(256, 144); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = '#2e8b3d';
-  ctx.beginPath(); ctx.moveTo(0, 144); ctx.lineTo(0, 124);
-  for (let x = 0; x <= 256; x += 12) ctx.lineTo(x, 124 - (x % 24 === 0 ? 10 : 2));
-  ctx.lineTo(256, 144); ctx.closePath(); ctx.fill();
-  const tex = new THREE.CanvasTexture(cv);
-  tex.magFilter = THREE.NearestFilter; tex.minFilter = THREE.NearestFilter; tex.generateMipmaps = false;
-  skylineTexCache = tex;
-  return tex;
-}
 // A soft, smoothly-filtered studio-gradient backdrop for the Sofisticate
 // theme -- a plain vertical light-to-dark charcoal gradient with a
 // subtle soft highlight band, the classic product-photography softbox
-// look, rather than any of the other backdrops' hard-edged pixel-art
-// illustration. Deliberately left at the default (linear) texture
-// filtering, unlike every pixelated theme's NearestFilter backdrop, so
+// look. Deliberately left at the default (linear) texture filtering, so
 // it stays smooth even though it's rendered at full resolution.
 let sofisticateBackdropCache = null;
 function buildSofisticateBackdrop() {
@@ -10734,24 +10619,6 @@ function buildSofisticateBackdrop() {
   ctx.filter = 'none';
   const tex = new THREE.CanvasTexture(cv);
   sofisticateBackdropCache = tex;
-  return tex;
-}
-// A small hard-edged brick/dirt pattern tinted to the tile's base color.
-const brickTexCache = {};
-function buildBrickTexture(hex, key) {
-  if (brickTexCache[key]) return brickTexCache[key];
-  const cv = document.createElement('canvas'); cv.width = cv.height = 16;
-  const ctx = cv.getContext('2d');
-  ctx.fillStyle = '#' + hex.toString(16).padStart(6, '0');
-  ctx.fillRect(0, 0, 16, 16);
-  ctx.fillStyle = 'rgba(0,0,0,0.2)';
-  ctx.fillRect(0, 7, 16, 1); ctx.fillRect(0, 15, 16, 1);
-  ctx.fillRect(7, 0, 1, 7); ctx.fillRect(3, 8, 1, 7); ctx.fillRect(11, 8, 1, 7);
-  ctx.fillStyle = 'rgba(255,255,255,0.12)';
-  ctx.fillRect(0, 0, 16, 1);
-  const tex = new THREE.CanvasTexture(cv);
-  tex.magFilter = THREE.NearestFilter; tex.minFilter = THREE.NearestFilter; tex.generateMipmaps = false;
-  brickTexCache[key] = tex;
   return tex;
 }
 
@@ -11534,7 +11401,7 @@ populateBackgroundSelect();
 let bgOverride = 'auto';
 // A plain-colour background is drawn as a softly lit room instead of a flat void: the theme's own colour, a little
 // brighter behind the board and falling away to darker corners (with a touch of grain, so the dark gradient never
-// bands). The foggy and realistic scenes and the pixel themes keep the plain colour.
+// bands). The foggy and realistic scenes keep the plain colour.
 const bgVignetteCache = {};
 function vignetteBackdrop(hex) {
   if (bgVignetteCache[hex]) return bgVignetteCache[hex];
@@ -11564,11 +11431,10 @@ function updateBackground() {
     const blur = +document.getElementById('bgSoftness').value;
     const stroke = document.getElementById('bgStrokeChk').checked;
     tex = backgroundTexture(bgOverride, blur, stroke);
-  } else if (t.skyline) tex = buildSkylineTexture();
-  else if (t.paintedBackdrop) tex = buildPaintingBackdrop();
+  } else if (t.paintedBackdrop) tex = buildPaintingBackdrop();
   else if (t.inkBackdrop) tex = buildInkBackdrop();
   else if (t.sofisticateBackdrop) tex = buildSofisticateBackdrop();
-  else tex = (t.fog || t.real || t.pixelated) ? null : vignetteBackdrop(t.bg);
+  else tex = (t.fog || t.real) ? null : vignetteBackdrop(t.bg);
   const fadeEl = document.getElementById('bgFade');
   // cancel any in-flight fade so rapid successive changes (theme, then
   // background) never leave the overlay stuck mid-transition
@@ -11584,29 +11450,6 @@ document.getElementById('bgSel').onchange = (e) => { bgOverride = e.target.value
 document.getElementById('bgSoftness').oninput = () => { if (bgOverride !== 'auto') updateBackground(); };
 document.getElementById('bgStrokeChk').onchange = () => { if (bgOverride !== 'auto') updateBackground(); };
 
-// ---------- retro pixelation (renders at a reduced resolution, then the
-// browser upscales it with crisp/pixelated edges) ----------
-let pixelActive = false;
-function recreateRenderer(smooth) {
-  sceneWake();
-  const oldEl = renderer.domElement;
-  renderer.dispose();
-  sceneDiv.removeChild(oldEl);
-  renderer = createRenderer(smooth);
-  sceneDiv.appendChild(renderer.domElement);
-  attachPickingHandlers(renderer.domElement);
-  controls.dispose();
-  controls = new OrbitControls(camera, renderer.domElement);
-  configureControls(controls);
-  rendererSmooth = smooth;
-}
-function setPixelation(active) {
-  pixelActive = active;
-  const wantSmooth = !active;
-  if (wantSmooth !== rendererSmooth) recreateRenderer(wantSmooth); // MSAA/soft-shadow context option: only settable at renderer creation
-  renderer.domElement.classList.toggle('pixelated', active);
-  resize();
-}
 
 // Applies the shared piece-color materials' own surface treatment: either
 // Marble's own vein texture (the theme's own marblePieces flag applies
@@ -11761,11 +11604,11 @@ function applyTheme(key) {
   // Per-theme piece-mirror strength, tuned board-by-board to match each
   // surface's implied finish: polished/lacquered boards (glass, marble,
   // gems) read as near-mirrors and get a stronger gleam; matte/textured
-  // surfaces (pixel art, canvas paint, grass, felt) would look wrong with
+  // surfaces (canvas paint, grass, felt) would look wrong with
   // a sharp mirror image, so they drop below the default. A theme can
   // still override via its own reflectOpacity (gems/ios/flat2d do).
   const THEME_REFLECT = {
-    wood: 0.14, stone: 0.12, night: 0.2, pixel: 0.08, painting: 0.1,
+    wood: 0.14, stone: 0.12, night: 0.2, painting: 0.1,
     magic: 0.18, magic2: 0.18, glass: 0.26, marble: 0.24,
     sofisticate: 0.22, girlyPink: 0.2, girlyPurple: 0.2,
     girlyYellow: 0.2, kids: 0.18, scifi: 0.2,
@@ -11849,7 +11692,7 @@ function applyTheme(key) {
   // applies whichever of the three surface treatments the active theme
   // and piece style call for.
   updatePieceMaterialTexture();
-  const tiled = t.brickTiles || t.paintedTiles || t.marbleTiles || t.gradientTiles || t.inkTiles || t.real;
+  const tiled = t.paintedTiles || t.marbleTiles || t.gradientTiles || t.inkTiles || t.real;
   for (const m of squareMeshes) {
     const light = (E.fileOf(m.userData.sq) + E.rankOf(m.userData.sq)) % 2 === 1;
     // Khmer board style: every square shares one wood tone instead of the
@@ -11860,9 +11703,7 @@ function applyTheme(key) {
     const hex = khmerBoardStyle ? floorTileLightness(t.tileDark, 0.15) : (light ? t.tileLight : t.tileDark);
     m.userData.baseColor = tiled ? 0xffffff : hex;
     m.material.color.setHex(m.userData.baseColor);
-    m.material.map = t.brickTiles
-      ? buildBrickTexture(hex, khmerBoardStyle ? 'K' : (light ? 'L' : 'D'))
-      : t.paintedTiles
+    m.material.map = t.paintedTiles
       ? buildPaintedTileTexture(hex, 'p' + (khmerBoardStyle ? 'K' : (light ? 'L' : 'D')))
       : t.marbleTiles
       ? buildMarbleTexture(hex, light ? 0x777777 : 0xdddddd, 'bd' + (khmerBoardStyle ? 'K' : (light ? 'L' : 'D')))
@@ -11912,8 +11753,6 @@ function applyTheme(key) {
   applyRealism(t);
   gridOverlayMat.needsUpdate = true;
   buildLabels();
-  document.body.classList.toggle('theme-pixel', !!t.pixelated);
-  setPixelation(!!t.pixelated);
   if (state) { rebuildPieces(); rebuildCaptured(); updateSquareTints(); }
   // keep an active selection's legal-move indicators consistent with
   // whichever marker style (3D markers vs. Magic II portals) the new
@@ -12066,11 +11905,6 @@ const SFX = {
     if (kind === 'move') envOsc({ freq: 700, dur: 0.08, gain: 0.25, freqTo: 900 });
     else if (kind === 'capture') envOsc({ freq: 900, dur: 0.1, gain: 0.3, freqTo: 400 });
     else { envOsc({ freq: 600, dur: 0.12, gain: 0.28 }); envOsc({ freq: 800, dur: 0.16, gain: 0.28, delay: 0.12 }); }
-  },
-  pixel(kind) {
-    if (kind === 'move') envOsc({ freq: 440, type: 'square', dur: 0.07, gain: 0.2 });
-    else if (kind === 'capture') { envOsc({ freq: 440, type: 'square', dur: 0.06, gain: 0.22 }); envOsc({ freq: 660, type: 'square', dur: 0.08, gain: 0.22, delay: 0.06 }); }
-    else { envOsc({ freq: 523, type: 'square', dur: 0.09, gain: 0.22 }); envOsc({ freq: 659, type: 'square', dur: 0.09, gain: 0.22, delay: 0.09 }); envOsc({ freq: 784, type: 'square', dur: 0.14, gain: 0.22, delay: 0.18 }); }
   },
   // Girly (Pink/Purple/Yellow) themes: a twinkly high-pitched bell chime
   // for move/capture/check, matching the cute rounded-candy piece set --
@@ -16553,7 +16387,7 @@ applyRulesLang();
 // and en string; the modal below renders them bilingually and the small
 // dot on the "What's New" button auto-clears once a player has opened it
 // for the current APP_VERSION (tracked in localStorage).
-const APP_VERSION = '1.6.135';
+const APP_VERSION = '1.6.136';
 window.__oukVersion = APP_VERSION; // (the service worker is registered with it: a new cache for every version, see sw.js)
 // Settings that removed features kept in localStorage: cleared at start-up so nothing stale stays on players'
 // devices. When a feature that stores a localStorage key is removed, add its key here.
@@ -16562,6 +16396,14 @@ const RETIRED_STORAGE_KEYS = [
 ];
 try { RETIRED_STORAGE_KEYS.forEach((k) => localStorage.removeItem(k)); } catch (e) {}
 const WHATS_NEW = [
+  {
+    version: '1.6.136',
+    date: '2026-12-06',
+    title: { kh: 'សម្អាតកូដចាស់', en: 'Old code cleared out' },
+    items: [
+      { kh: 'ដកស្បែក «ព្រៃភីកសែល» ចាស់ដែលបានលាក់ចេញ (មិនមានក្នុងម៉ឺនុយទៀតតាំងពីមុនមក)៖ ល្បែងស្រាលជាងមុនបន្តិច', en: 'Removed the old hidden Pixel Jungle theme (no longer in the menu for a while), so the game is a little lighter' }
+    ]
+  },
   {
     version: '1.6.135',
     date: '2026-12-06',
@@ -21021,7 +20863,6 @@ window.__ouk = {
   captured: () => capturedLists(),
   capturedMeshCount: () => capturedGroup.children.length,
   lessonText: () => document.getElementById('lessonText').textContent,
-  pixelated: () => pixelActive,
   hudText: () => document.getElementById('hud').textContent,
   hudVisible: () => document.getElementById('hud').style.display === 'block',
   overlayOpen: () => overlayOpen,
@@ -21236,21 +21077,8 @@ function syncPlanDesk() {
 function resize() {
   sceneWake();
   const w = sceneDiv.clientWidth, h = sceneDiv.clientHeight;
-  if (pixelActive) {
-    // Themes can opt into a sharper (or blockier) internal render
-    // resolution than the Pixel Jungle default via their own pixelScale
-    // while still rendering at a reduced, nearest-neighbor-upscaled
-    // resolution for the retro look.
-    const scale = theme().pixelScale || 0.32;
-    const iw = Math.max(120, Math.round(w * scale)), ih = Math.max(90, Math.round(h * scale));
-    renderer.setPixelRatio(1);
-    renderer.setSize(iw, ih, false);
-    renderer.domElement.style.width = w + 'px';
-    renderer.domElement.style.height = h + 'px';
-  } else {
-    renderer.setPixelRatio(Math.min(devicePixelRatio, pixelCap));
-    renderer.setSize(w, h, true);
-  }
+  renderer.setPixelRatio(Math.min(devicePixelRatio, pixelCap));
+  renderer.setSize(w, h, true);
   camera.aspect = w / h;
   document.body.classList.toggle('scene-narrow', w < 1000);
   syncPlanDesk();
@@ -21789,7 +21617,7 @@ function frameGovernor(now, active) {
   const median = govTimes.slice().sort((x, y) => x - y)[govTimes.length >> 1];
   govTimes.length = 0; govSum = 0;
   const cur = Math.min(devicePixelRatio, pixelCap);
-  if (median <= 40 || pixelActive || cur <= 1) return;
+  if (median <= 40 || cur <= 1) return;
   pixelCap = cur > 1.5 ? 1.5 : cur > 1.25 ? 1.25 : 1;
   try { sessionStorage.setItem('oukPixelCap', String(pixelCap)); } catch (e) {}
   govHoldUntil = now + 2500; // (let the new size settle before judging again)
