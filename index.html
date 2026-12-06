@@ -4741,7 +4741,9 @@ const THEMES = {
     bg: 0x15100a, fog: null,
     frame: 0x3d2410, tileLight: 0xdec48f, tileDark: 0x9a6633,
     pieceW: 0xe9dabb, pieceB: 0x6d2a18, rough: 0.45, metal: 0.05,
-    labelInk: '#f4e6c8', tray: 0x2c1a0c
+    labelInk: '#f4e6c8', tray: 0x2c1a0c,
+    // the default set: every piece's move and strike plays its own pixel-art effect (see triggerPixelFx)
+    pixelFx: true
   },
   stone: {
     // pieceB was a near-neutral grayish-tan only marginally darker than
@@ -5507,7 +5509,7 @@ const THEMES = {
 Object.assign(THEMES.magic2, { pieceStyle: 'khmerorig', okThemeColors: true });
 // Original Cartoon: the Original Khmer pieces in white and brown (the classic wood's own colours), cel-shaded with ink outlines
 THEMES.okCartoon = Object.assign({}, THEMES.wood, {
-  name: 'Original Cartoon — គំនូរជីវចល', pieceStyle: 'khmerorig', okToon: true,
+  name: 'Original Cartoon — គំនូរជីវចល', pieceStyle: 'khmerorig', okToon: true, pixelFx: false,
   bg: 0x26364a, frame: 0x5e3517, tileLight: 0xf2dca6, tileDark: 0xb87a3f,
   pieceW: 0xe9dabb, pieceB: 0x6d2a18, rough: 0.9, metal: 0, labelInk: '#fff1cf', tray: 0x4a2a12, reflectOpacity: 0.05
 });
@@ -5520,10 +5522,10 @@ THEMES.okKids = Object.assign({}, THEMES.night, {
 // Realistic Wood: Classic Wood's Original Khmer set as a real wooden set on a real table (see applyRealism) --
 // a varnished wood-grain board with dark inlaid lines, a rounded rosewood frame, a walnut table, contact shadows
 THEMES.woodReal = Object.assign({}, THEMES.wood, {
-  name: 'Realistic Wood — ឈើពិត', real: true, gridInk: '#2a1406', reflectOpacity: 0.14
+  name: 'Realistic Wood — ឈើពិត', real: true, pixelFx: false, gridInk: '#2a1406', reflectOpacity: 0.14
 });
 // Low Poly: the faceted wooden set in boxwood and ebony on the classic wood board
-THEMES.lowPoly = Object.assign({}, THEMES.wood, { name: 'Low Poly — ឈើកាត់', pieceStyle: 'lowpoly' });
+THEMES.lowPoly = Object.assign({}, THEMES.wood, { name: 'Low Poly — ឈើកាត់', pieceStyle: 'lowpoly', pixelFx: false });
 // Ink & Watercolour: the crystal shapes as a pen-and-wash sketch on a sheet of watercolour paper (see buildInkwashPiece)
 // Ink & Watercolour 2D: the same sketch set drawn flat on the page, in the Flat 2D family (style '2dink')
 THEMES.inkFlat = Object.assign({}, THEMES.flatPaper, {
@@ -5532,7 +5534,7 @@ THEMES.inkFlat = Object.assign({}, THEMES.flatPaper, {
   pieceW: 0xf8f4ea, pieceB: 0x2a231e, labelInk: '#3a322b', tray: 0xe9e2d3, inkTiles: true, inkBackdrop: true, inkFx: true
 });
 THEMES.inkwash = Object.assign({}, THEMES.wood, {
-  name: 'Ink & Watercolour — ទឹកខ្មៅ និងពណ៌ទឹក', pieceStyle: 'inkwash',
+  name: 'Ink & Watercolour — ទឹកខ្មៅ និងពណ៌ទឹក', pieceStyle: 'inkwash', pixelFx: false,
   bg: 0xf3eee3, frame: 0xe4dccb, tileLight: 0xf8f4ea, tileDark: 0xefe8da,
   pieceW: 0xf8f4ea, pieceB: 0x2a231e, rough: 1, metal: 0,
   labelInk: '#3a322b', tray: 0xe9e2d3, reflectOpacity: 0, inkTiles: true, inkBackdrop: true, inkFx: true
@@ -13972,8 +13974,17 @@ function loadPixelFx() {
     .catch((err) => { pixelFxLoading = null; console.warn('pixel effects failed to load (ignored):', err); return null; });
   return pixelFxLoading;
 }
+// The effects' pixel size: in a pixelated theme, the board's own pixel grid; on a smooth board (the default set),
+// whatever makes a board square about 20 effect pixels across, so they are the same size on any screen and zoom.
+function pixelFxScale() {
+  const t = theme();
+  if (t.pixelated) return t.pixelScale || 0.32;
+  const a = fxFloorPoint(27), b = fxFloorPoint(28), d = Math.hypot(b.x - a.x, b.y - a.y);
+  return d > 4 ? Math.max(0.15, Math.min(0.6, 20 / d)) : 0.35;
+}
 function syncPixelFxOverlay() {
-  if (theme().pixelFx) loadPixelFx().then((m) => { if (m && theme().pixelFx) m.attach(sceneDiv, theme().pixelScale || 0.32); });
+  // (loaded a moment after the board is up, so it never holds up the first picture)
+  if (theme().pixelFx) setTimeout(() => loadPixelFx().then((m) => { if (m && theme().pixelFx) m.attach(sceneDiv, pixelFxScale()); }), pixelFxMod ? 0 : 1500);
   else if (pixelFxMod) pixelFxMod.detach();
 }
 const PIXELFX_PIECE = { [E.PAWN]: 'trey', [E.KNIGHT]: 'ses', [E.BISHOP]: 'koul', [E.ROOK]: 'tuuk', [E.QUEEN]: 'neang', [E.KING]: 'king' };
@@ -13988,7 +13999,7 @@ function triggerPixelFx(m, moverPiece, capturedPiece, glideSecs) {
     const t0 = performance.now();
     loadPixelFx().then((mod) => {
       if (!mod || !theme().pixelFx) return;
-      mod.attach(sceneDiv, theme().pixelScale || 0.32);
+      mod.attach(sceneDiv, pixelFxScale());
       const land = Math.max(0, (glideSecs || 0) - (performance.now() - t0) / 1000);
       mod.play(strike ? 'strike' : 'move', key, () => fxFloorPoint(m.from), () => fxFloorPoint(m.to), land);
       window.__oukFxLog.push({ type: 'pixelfx-' + (strike ? 'strike' : 'move') + '-' + key, sq: m.to });
@@ -16661,11 +16672,12 @@ const APP_VERSION = '1.6.128';
 const WHATS_NEW = [
   {
     version: '1.6.128',
-    date: '2026-12-05',
-    title: { kh: 'ស្បែកថ្មី៖ ភីកសែលវាយប្រហារ', en: 'New theme: Pixel Strike' },
+    date: '2026-12-06',
+    title: { kh: 'ចលនាភីកសែល ពេលដើរ និងពេលស៊ី', en: 'Pixel effects for every move and strike' },
     items: [
-      { kh: 'កូនអុកបែបភីកសែល លើក្ដាថ្មភក់ ក្រោមមេឃពេលយប់ មានប្រាសាទ និងព្រះចន្ទ (រូបរាង › ច្នៃប្រឌិត)', en: 'Pixel pieces on a sandstone board under a night sky with a temple and the moon (Looks › Custom)' },
-      { kh: 'កូនអុកនីមួយៗមានចលនាភីកសែលផ្ទាល់ខ្លួន ពេលដើរ និងពេលស៊ី៖ ត្រីបៃតង សេះធូលី និងភ្លើង គោលស្វាយ ទូកទឹក នាងផ្កាឈូក ស្ដេចមាស', en: 'Every piece has its own pixel effect when it moves and when it strikes: Trey jade, Ses dust and fire, Koul violet, Tuuk water, Neang pink, King gold' }
+      { kh: 'ក្នុងស្បែកលំនាំដើម (ឈើបុរាណ) កូនអុកនីមួយៗមានចលនាភីកសែលផ្ទាល់ខ្លួន ពេលដើរ និងពេលស៊ី', en: 'In the default set (Classic Wood), every piece now has its own pixel effect when it moves and when it strikes' },
+      { kh: 'ស្បែកថ្មី «ភីកសែលវាយប្រហារ»៖ កូនអុកបែបភីកសែល លើក្ដាថ្មភក់ ក្រោមមេឃពេលយប់ មានប្រាសាទ និងព្រះចន្ទ (រូបរាង › ច្នៃប្រឌិត)', en: 'A new theme, Pixel Strike: pixel pieces on a sandstone board under a night sky with a temple and the moon (Looks › Custom)' },
+      { kh: 'ត្រីពណ៌បៃតង សេះធូលី និងភ្លើង គោលពណ៌ស្វាយ ទូកទឹក នាងពណ៌ផ្កាឈូក ស្ដេចពណ៌មាស', en: 'Trey jade, Ses dust and fire, Koul violet, Tuuk water, Neang pink, King gold' }
     ]
   },
   {
@@ -21320,7 +21332,6 @@ function resize() {
     renderer.setSize(iw, ih, false);
     renderer.domElement.style.width = w + 'px';
     renderer.domElement.style.height = h + 'px';
-    if (pixelFxMod && theme().pixelFx) pixelFxMod.resize(sceneDiv, scale);
   } else {
     renderer.setPixelRatio(Math.min(devicePixelRatio, pixelCap));
     renderer.setSize(w, h, true);
@@ -21348,6 +21359,7 @@ function resize() {
   const fullH = h * (1 + liftFrac);
   setBaseViewOffset(w, fullH, 0, fullH - h, w, h);
   updateTrayLayout();
+  if (pixelFxMod && theme().pixelFx) pixelFxMod.resize(sceneDiv, pixelFxScale());
 }
 window.addEventListener('resize', resize);
 // ---------- two-finger drag: slide the board up or down on screen ----------
