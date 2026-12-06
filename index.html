@@ -5723,6 +5723,12 @@ scene.add(sun);
 const fill = new THREE.DirectionalLight(0xbfd4ff, 0.45);
 fill.position.set(-5, 6, -6);
 scene.add(fill);
+// A cool back light that edges the pieces' silhouettes -- lit only while the board is drawn in pixels (see
+// renderPixelPost), where it gives each piece a bright rim against the board.
+const rimLight = new THREE.DirectionalLight(0xa9c8ff, 0);
+rimLight.position.set(-3, 5, -9);
+scene.add(rimLight);
+let pixPost = null; // the pixel rendering pass's target and quad (renderPixelPost)
 
 // ---------- procedural studio environment (for reflections) ----------
 // A single generated (not downloaded) soft studio-style gradient, run
@@ -11673,6 +11679,8 @@ function setPixelation(active) {
   // the pixelated default set's scale is measured from the board as it is now, before the renderer is rebuilt
   if (active && !theme().pixelated && !pixelBoardScale) pixelBoardScale = squarePixelScale(18);
   pixelActive = active;
+  rimLight.intensity = active ? 1.1 : 0;
+  if (pixPost) { pixPost.rt.dispose(); pixPost.mat.dispose(); pixPost = null; }
   const wantSmooth = !active;
   if (wantSmooth !== rendererSmooth) recreateRenderer(wantSmooth); // MSAA/soft-shadow context option: only settable at renderer creation
   renderer.domElement.classList.toggle('pixelated', active);
@@ -16706,8 +16714,18 @@ applyRulesLang();
 // and en string; the modal below renders them bilingually and the small
 // dot on the "What's New" button auto-clears once a player has opened it
 // for the current APP_VERSION (tracked in localStorage).
-const APP_VERSION = '1.6.129';
+const APP_VERSION = '1.6.130';
 const WHATS_NEW = [
+  {
+    version: '1.6.130',
+    date: '2026-12-06',
+    title: { kh: 'ភីកសែលកាន់តែស្អាត៖ ជម្រៅ និងពន្លឺ', en: 'Nicer pixels: depth and light' },
+    items: [
+      { kh: 'របៀប «ភីកសែល» ឥឡូវរលោងជាងមុន៖ គែមភីកសែលស្ងប់ មិនញ័រពេលបង្វិលកាមេរ៉ា', en: 'Pixel mode is smoother: pixel edges stay clean and steady as the camera turns' },
+      { kh: 'ជម្រៅ៖ គែមងងឹតជុំវិញកូនអុក គែមខាងលើភ្លឺ និងស្រមោលប៉ះក្ដា', en: 'Depth: a dark outline round each piece, a lit top edge, and a soft shadow where it stands on the board' },
+      { kh: 'ពន្លឺ៖ ពន្លឺខាងក្រោយពណ៌ខៀវលើគែមកូនអុក ពន្លឺកក់ក្ដៅ ស្រមោលត្រជាក់ និងពន្លឺភ្លឺស្រាលជុំវិញចំណុចភ្លឺ', en: 'Light: a cool rim light on the pieces, warm highlights and cool shadows, and a soft glow round bright spots' }
+    ]
+  },
   {
     version: '1.6.129',
     date: '2026-12-06',
@@ -21931,6 +21949,95 @@ function frameGovernor(now, active) {
   trackEvent('auto_quality', { cap: pixelCap, frame_ms: Math.round(median) });
   resize();
 }
+// ---------- pixel rendering: depth, light and smooth pixels ----------
+// When the board is drawn in pixels, the scene is rendered at twice the pixel resolution into a target with its
+// depth, then one full-screen pass makes the final pixels: each is the average of its 2x2 samples (smooth, stable
+// pixel edges as the camera moves); the depth gives a dark outline where a piece stands in front of what is behind
+// it, a lit top edge (light from above) and a soft contact shadow where pieces meet the board; bright pixels glow
+// into their neighbours; highlights are warmed and shadows cooled; and a gentle vignette frames the board.
+const PIX_POST_VS = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
+const PIX_POST_FS = `
+  uniform sampler2D tColor; uniform sampler2D tDepth; uniform vec2 src; uniform vec2 dst; uniform float cNear; uniform float cFar;
+  varying vec2 vUv;
+  float lin(vec2 uv) { float d = texture2D(tDepth, uv).x; return cNear * cFar / (cFar - d * (cFar - cNear)); }
+  float depthAt(vec2 uv) { // the nearest of the pixel's four samples
+    vec2 h = src * 0.5;
+    return min(min(lin(uv + vec2(-h.x, -h.y)), lin(uv + vec2(h.x, -h.y))), min(lin(uv + vec2(-h.x, h.y)), lin(uv + vec2(h.x, h.y))));
+  }
+  vec3 colAt(vec2 uv) {
+    vec2 h = src * 0.5;
+    return 0.25 * (texture2D(tColor, uv + vec2(-h.x, -h.y)).rgb + texture2D(tColor, uv + vec2(h.x, -h.y)).rgb
+                 + texture2D(tColor, uv + vec2(-h.x, h.y)).rgb + texture2D(tColor, uv + vec2(h.x, h.y)).rgb);
+  }
+  void main() {
+    vec2 uv = (floor(vUv / dst) + 0.5) * dst; // the centre of this output pixel
+    vec3 c = colAt(uv);
+    float d = depthAt(uv);
+    float th = 0.012 * d;
+    float dU = depthAt(uv + vec2(0.0, dst.y)), dD = depthAt(uv - vec2(0.0, dst.y));
+    float dL = depthAt(uv - vec2(dst.x, 0.0)), dR = depthAt(uv + vec2(dst.x, 0.0));
+    bool top = dU - d > th;
+    bool edge = top || dD - d > th || dL - d > th || dR - d > th;
+    if (d < cFar * 0.9) {
+      if (top) c = c * 1.45 + vec3(0.05, 0.04, 0.025);   // the lit top edge
+      else if (edge) c *= 0.42;                           // the outline
+      // contact shadow: nearby pixels a little in front of this one (a piece standing on this square)
+      float occ = 0.0;
+      for (int i = 0; i < 8; i++) {
+        float a = float(i) * 0.785398;
+        vec2 o = vec2(cos(a), sin(a)) * dst * 2.0;
+        float diff = d - depthAt(uv + o);
+        occ += step(0.012 * d, diff) * (1.0 - smoothstep(0.4, 0.9, diff));
+      }
+      c *= 1.0 - 0.4 * occ / 8.0;
+    }
+    // glow: the bright pixels around this one bleed a little light into it
+    vec3 glow = vec3(0.0);
+    for (int i = 0; i < 8; i++) {
+      float a = float(i) * 0.785398 + 0.39;
+      for (int r = 1; r <= 2; r++) {
+        vec3 g = colAt(uv + vec2(cos(a), sin(a)) * dst * float(r) * 1.6);
+        glow += max(g - vec3(0.85), vec3(0.0)) / float(r);
+      }
+    }
+    c += glow * 0.07;
+    // warm light, cool shade
+    float l = dot(c, vec3(0.299, 0.587, 0.114));
+    c = mix(c * vec3(0.93, 0.97, 1.08), c * vec3(1.1, 1.02, 0.9), smoothstep(0.06, 0.5, l));
+    // vignette
+    vec2 v = vUv - 0.5;
+    c *= 1.0 - 0.28 * smoothstep(0.25, 0.75, dot(v, v) * 1.6);
+    gl_FragColor = vec4(c, 1.0);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }`;
+function pixelPostOn() { return pixelActive; }
+function renderPixelPost() {
+  const size = renderer.getDrawingBufferSize(new THREE.Vector2());
+  const W = Math.max(1, size.x * 2), H = Math.max(1, size.y * 2);
+  if (!pixPost) {
+    const rt = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: true });
+    rt.depthTexture = new THREE.DepthTexture(W, H);
+    const mat = new THREE.ShaderMaterial({
+      vertexShader: PIX_POST_VS, fragmentShader: PIX_POST_FS, depthTest: false, depthWrite: false,
+      uniforms: { tColor: { value: rt.texture }, tDepth: { value: rt.depthTexture }, src: { value: new THREE.Vector2() }, dst: { value: new THREE.Vector2() }, cNear: { value: 0.1 }, cFar: { value: 100 } }
+    });
+    mat.toneMapped = true;
+    const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat);
+    quad.frustumCulled = false;
+    const qScene = new THREE.Scene(); qScene.add(quad);
+    pixPost = { rt, mat, qScene, qCam: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1) };
+  }
+  const P = pixPost;
+  if (P.rt.width !== W || P.rt.height !== H) P.rt.setSize(W, H);
+  P.mat.uniforms.src.value.set(1 / W, 1 / H);
+  P.mat.uniforms.dst.value.set(1 / size.x, 1 / size.y);
+  P.mat.uniforms.cNear.value = camera.near; P.mat.uniforms.cFar.value = camera.far;
+  renderer.setRenderTarget(P.rt);
+  renderer.render(scene, camera);
+  renderer.setRenderTarget(null);
+  renderer.render(P.qScene, P.qCam);
+}
 function loop() {
   requestAnimationFrame(loop);
   const now = performance.now(); loopTicks++;
@@ -21953,7 +22060,7 @@ function loop() {
   retrackMagicOrbFloat(); // bob Magic Orb/Orbs pieces up and down
   retrackGalacticOrbit(); // bob Galactic pieces and orbit their moons
   if (sceneBusy || now - lastShadowAt >= idleMs) { renderer.shadowMap.needsUpdate = true; lastShadowAt = now; shadowsDrawn++; }
-  renderer.render(scene, camera);
+  if (pixelPostOn()) renderPixelPost(); else renderer.render(scene, camera);
   lastRenderAt = now; framesDrawn++;
   drawWhy[sceneBusy ? (animating === 2 ? 'anim' : 'changed') : moved ? 'camera' : now < sceneInputUntil ? 'input' : animating ? 'pulse' : 'idle']++;
   frameGovernor(now, active);
