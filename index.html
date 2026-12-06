@@ -11677,7 +11677,7 @@ function recreateRenderer(smooth) {
 }
 function setPixelation(active) {
   // the pixelated default set's scale is measured from the board as it is now, before the renderer is rebuilt
-  if (active && !theme().pixelated && !pixelBoardScale) pixelBoardScale = squarePixelScale(30, 1);
+  if (active && !theme().pixelated && !pixelBoardScale) pixelBoardScale = squarePixelScale(60, PIXEL_MAX_SCALE());
   pixelActive = active;
   rimLight.intensity = active ? 1.1 : 0;
   if (pixPost) { pixPost.rt.dispose(); pixPost.mat.dispose(); pixPost = null; }
@@ -13991,9 +13991,10 @@ function loadPixelFx() {
 }
 // The effects' pixel size: in a pixelated theme, the board's own pixel grid; on a smooth board (the default set),
 // whatever makes a board square about 20 effect pixels across, so they are the same size on any screen and zoom.
-// px: how many effect pixels make one board square. Smooth effects: 20. The pixel board: 30, pixelfx's own scale --
-// a piece about as wide as its 24 x 38 stock character, so the board's pixels and the effects' pixels match the
-// library's art. cap: the finest scale allowed (render px per CSS px).
+// px: how many effect pixels make one board square. Smooth effects: 20. The pixel board: 60 -- fine pixels, the
+// board's and the effects' the same size. cap: the finest scale allowed (render px per CSS px; at most the screen's
+// own pixels).
+const PIXEL_MAX_SCALE = () => Math.min(3, Math.max(1, window.devicePixelRatio || 1));
 function squarePixelScale(px, cap) {
   const a = fxFloorPoint(27), b = fxFloorPoint(28), d = Math.hypot(b.x - a.x, b.y - a.y);
   return d > 12 ? Math.max(0.15, Math.min(cap || 0.6, (px || 20) / d)) : 0.35; // (no real board on screen yet: a middling scale)
@@ -14010,7 +14011,7 @@ function pixelModeOn() { const t = theme(); return !!t.pixelated || (!!t.pixelFx
 function pixelRenderScale() {
   const t = theme();
   if (t.pixelated) return t.pixelScale || 0.32;
-  if (!pixelBoardScale) pixelBoardScale = squarePixelScale(30, 1);
+  if (!pixelBoardScale) pixelBoardScale = squarePixelScale(60, PIXEL_MAX_SCALE());
   return pixelBoardScale;
 }
 document.getElementById('fxStyleSel').value = fxStyle;
@@ -14028,7 +14029,7 @@ function syncPixelFxOverlay() {
     // the pixel board's scale is measured again once the board is really on screen (at start-up the camera has not
     // settled when the theme is first applied)
     if (pixelActive && !theme().pixelated) {
-      const k = squarePixelScale(30, 1);
+      const k = squarePixelScale(60, PIXEL_MAX_SCALE());
       if (Math.abs(k - pixelBoardScale) > 0.02) { pixelBoardScale = k; resize(); }
     }
     loadPixelFx().then((m) => { if (m && theme().pixelFx) m.attach(sceneDiv, pixelFxScale(), !pixelActive); });
@@ -16716,8 +16717,16 @@ applyRulesLang();
 // and en string; the modal below renders them bilingually and the small
 // dot on the "What's New" button auto-clears once a player has opened it
 // for the current APP_VERSION (tracked in localStorage).
-const APP_VERSION = '1.6.131';
+const APP_VERSION = '1.6.132';
 const WHATS_NEW = [
+  {
+    version: '1.6.132',
+    date: '2026-12-06',
+    title: { kh: 'ភីកសែលតូចពាក់កណ្ដាល', en: 'Pixels half the size' },
+    items: [
+      { kh: 'របៀប «ភីកសែល»៖ ភីកសែលនៃក្ដា កូនអុក និងចលនា តូចជាងមុនពាក់កណ្ដាល ឃើញច្បាស់ជាងមុន', en: 'Pixel mode: the board, pieces and effects now use pixels half the size, for a sharper picture' }
+    ]
+  },
   {
     version: '1.6.131',
     date: '2026-12-06',
@@ -21968,15 +21977,15 @@ function frameGovernor(now, active) {
 // into their neighbours; highlights are warmed and shadows cooled; and a gentle vignette frames the board.
 const PIX_POST_VS = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
 const PIX_POST_FS = `
-  uniform sampler2D tColor; uniform sampler2D tDepth; uniform vec2 src; uniform vec2 dst; uniform float cNear; uniform float cFar;
+  uniform sampler2D tColor; uniform sampler2D tDepth; uniform vec2 src; uniform vec2 dst; uniform float ss; uniform float cNear; uniform float cFar;
   varying vec2 vUv;
   float lin(vec2 uv) { float d = texture2D(tDepth, uv).x; return cNear * cFar / (cFar - d * (cFar - cNear)); }
   float depthAt(vec2 uv) { // the nearest of the pixel's four samples
-    vec2 h = src * 0.5;
+    vec2 h = src * ss;
     return min(min(lin(uv + vec2(-h.x, -h.y)), lin(uv + vec2(h.x, -h.y))), min(lin(uv + vec2(-h.x, h.y)), lin(uv + vec2(h.x, h.y))));
   }
   vec3 colAt(vec2 uv) {
-    vec2 h = src * 0.5;
+    vec2 h = src * ss;
     return 0.25 * (texture2D(tColor, uv + vec2(-h.x, -h.y)).rgb + texture2D(tColor, uv + vec2(h.x, -h.y)).rgb
                  + texture2D(tColor, uv + vec2(-h.x, h.y)).rgb + texture2D(tColor, uv + vec2(h.x, h.y)).rgb);
   }
@@ -22037,13 +22046,15 @@ const PIX_POST_FS = `
 function pixelPostOn() { return pixelActive; }
 function renderPixelPost() {
   const size = renderer.getDrawingBufferSize(new THREE.Vector2());
-  const W = Math.max(1, size.x * 2), H = Math.max(1, size.y * 2);
+  // twice the pixels while they are coarser than the screen's own (smooth, steady pixel edges); once when they are fine
+  const k = sceneDiv.clientWidth && size.x / sceneDiv.clientWidth > 0.9 ? 1 : 2;
+  const W = Math.max(1, size.x * k), H = Math.max(1, size.y * k);
   if (!pixPost) {
     const rt = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: true });
     rt.depthTexture = new THREE.DepthTexture(W, H);
     const mat = new THREE.ShaderMaterial({
       vertexShader: PIX_POST_VS, fragmentShader: PIX_POST_FS, depthTest: false, depthWrite: false,
-      uniforms: { tColor: { value: rt.texture }, tDepth: { value: rt.depthTexture }, src: { value: new THREE.Vector2() }, dst: { value: new THREE.Vector2() }, cNear: { value: 0.1 }, cFar: { value: 100 } }
+      uniforms: { tColor: { value: rt.texture }, tDepth: { value: rt.depthTexture }, src: { value: new THREE.Vector2() }, dst: { value: new THREE.Vector2() }, ss: { value: 0.5 }, cNear: { value: 0.1 }, cFar: { value: 100 } }
     });
     mat.toneMapped = true;
     const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat);
@@ -22055,6 +22066,7 @@ function renderPixelPost() {
   if (P.rt.width !== W || P.rt.height !== H) P.rt.setSize(W, H);
   P.mat.uniforms.src.value.set(1 / W, 1 / H);
   P.mat.uniforms.dst.value.set(1 / size.x, 1 / size.y);
+  P.mat.uniforms.ss.value = k === 2 ? 0.5 : 0.0;
   P.mat.uniforms.cNear.value = camera.near; P.mat.uniforms.cFar.value = camera.far;
   renderer.setRenderTarget(P.rt);
   renderer.render(scene, camera);
