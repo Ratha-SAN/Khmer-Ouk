@@ -2335,7 +2335,6 @@
       <option value="magic2">Magic II — វេទមន្តខ្លាំង</option>
       <option value="galactic">Galactic — ចក្រវាឡ</option>
       <option value="gems">Gem Blitz — ត្បូងភ្លឺចាំង</option>
-      <option value="pixelFx">Pixel Strike — ភីកសែលវាយប្រហារ</option>
       <option value="flat2d">2D Khmer Art — សិល្បៈខ្មែរ 2D</option>
       <option value="flatVec">Flat 2D — រាបស្មើ 2D</option>
       <option value="flatClassic">Flat Classic — រាបស្មើ បុរាណ</option>
@@ -2374,11 +2373,6 @@
       <label title="ឈ្មោះកូនអុក — Piece names above the pieces"><input type="checkbox" id="pieceNameChk"> ឈ្មោះ Names</label>
       <label title="ផ្ដួលកូនអុកដែលត្រូវស៊ី — Captured pieces tumble and roll away"><input type="checkbox" id="ragdollChk"> ផ្ដួល Ragdoll</label>
     </div>
-    <select id="fxStyleSel" style="margin-top:6px;display:none" title="ចលនាពេលដើរ និងពេលស៊ី — Move and strike effects">
-      <option value="smooth" data-kh="ចលនា៖ រលោង" data-en="Effects: Smooth">ចលនា៖ រលោង — Effects: Smooth</option>
-      <option value="pixel" data-kh="ចលនា៖ ភីកសែល (ក្ដា និងកូនអុកភីកសែល)" data-en="Effects: Pixel (pixel board and pieces)">ចលនា៖ ភីកសែល — Effects: Pixel (pixel board and pieces)</option>
-      <option value="neon" data-kh="ចលនា៖ ភីកសែលនីអុង (ពណ៌ភ្លឺចែងចាំង)" data-en="Effects: Pixel Neon (glowing colours)">ចលនា៖ ភីកសែលនីអុង — Effects: Pixel Neon (glowing colours)</option>
-    </select>
     <div id="pieceNameOpts" style="margin-top:6px;display:none">
       <select id="pieceNamePosSel" style="margin-bottom:6px">
         <option value="tip" selected>Name position: at tip</option>
@@ -4746,9 +4740,7 @@ const THEMES = {
     bg: 0x15100a, fog: null,
     frame: 0x3d2410, tileLight: 0xdec48f, tileDark: 0x9a6633,
     pieceW: 0xe9dabb, pieceB: 0x6d2a18, rough: 0.45, metal: 0.05,
-    labelInk: '#f4e6c8', tray: 0x2c1a0c,
-    // the default set: every piece's move and strike plays its own pixel-art effect (see triggerPixelFx)
-    pixelFx: true
+    labelInk: '#f4e6c8', tray: 0x2c1a0c
   },
   stone: {
     // pieceB was a near-neutral grayish-tan only marginally darker than
@@ -4779,17 +4771,6 @@ const THEMES = {
     pieceW: 0xe8dcb8, pieceB: 0x7a2e1d, rough: 0.95, metal: 0.0,
     labelInk: '#ffffff', tray: 0x1c2410,
     pixelated: true, skyline: true, brickTiles: true
-  },
-  // Pixel Strike: blocky pixel pieces on sandstone under a night sky with a temple on the skyline, rendered at half
-  // resolution. Every piece type has its own pixel-art move and strike effect (pixelFx: see triggerPixelFx and
-  // pixelfx/ouk-pixelfx.js), drawn on the same pixel grid as the board.
-  pixelFx: {
-    name: 'Pixel Strike', style: 'pixel',
-    bg: 0x0b0a1e, fog: null,
-    frame: 0x3a2a22, tileLight: 0xd2ad72, tileDark: 0x7a5a3c,
-    pieceW: 0xf2e6c8, pieceB: 0x6a2236, rough: 0.95, metal: 0.0,
-    labelInk: '#ffe9b0', tray: 0x1a1426,
-    pixelated: true, pixelScale: 0.5, templeSky: true, brickTiles: true, pixelFx: true
   },
   // Same jungle color family as Pixel Jungle, but rendered smoothly with
   // soft blurred brush-stroke textures for a watercolor/painting look.
@@ -5514,7 +5495,7 @@ const THEMES = {
 Object.assign(THEMES.magic2, { pieceStyle: 'khmerorig', okThemeColors: true });
 // Original Cartoon: the Original Khmer pieces in white and brown (the classic wood's own colours), cel-shaded with ink outlines
 THEMES.okCartoon = Object.assign({}, THEMES.wood, {
-  name: 'Original Cartoon — គំនូរជីវចល', pieceStyle: 'khmerorig', okToon: true, pixelFx: false,
+  name: 'Original Cartoon — គំនូរជីវចល', pieceStyle: 'khmerorig', okToon: true,
   bg: 0x26364a, frame: 0x5e3517, tileLight: 0xf2dca6, tileDark: 0xb87a3f,
   pieceW: 0xe9dabb, pieceB: 0x6d2a18, rough: 0.9, metal: 0, labelInk: '#fff1cf', tray: 0x4a2a12, reflectOpacity: 0.05
 });
@@ -5527,10 +5508,10 @@ THEMES.okKids = Object.assign({}, THEMES.night, {
 // Realistic Wood: Classic Wood's Original Khmer set as a real wooden set on a real table (see applyRealism) --
 // a varnished wood-grain board with dark inlaid lines, a rounded rosewood frame, a walnut table, contact shadows
 THEMES.woodReal = Object.assign({}, THEMES.wood, {
-  name: 'Realistic Wood — ឈើពិត', real: true, pixelFx: false, gridInk: '#2a1406', reflectOpacity: 0.14
+  name: 'Realistic Wood — ឈើពិត', real: true, gridInk: '#2a1406', reflectOpacity: 0.14
 });
 // Low Poly: the faceted wooden set in boxwood and ebony on the classic wood board
-THEMES.lowPoly = Object.assign({}, THEMES.wood, { name: 'Low Poly — ឈើកាត់', pieceStyle: 'lowpoly', pixelFx: false });
+THEMES.lowPoly = Object.assign({}, THEMES.wood, { name: 'Low Poly — ឈើកាត់', pieceStyle: 'lowpoly' });
 // Ink & Watercolour: the crystal shapes as a pen-and-wash sketch on a sheet of watercolour paper (see buildInkwashPiece)
 // Ink & Watercolour 2D: the same sketch set drawn flat on the page, in the Flat 2D family (style '2dink')
 THEMES.inkFlat = Object.assign({}, THEMES.flatPaper, {
@@ -5539,33 +5520,13 @@ THEMES.inkFlat = Object.assign({}, THEMES.flatPaper, {
   pieceW: 0xf8f4ea, pieceB: 0x2a231e, labelInk: '#3a322b', tray: 0xe9e2d3, inkTiles: true, inkBackdrop: true, inkFx: true
 });
 THEMES.inkwash = Object.assign({}, THEMES.wood, {
-  name: 'Ink & Watercolour — ទឹកខ្មៅ និងពណ៌ទឹក', pieceStyle: 'inkwash', pixelFx: false,
+  name: 'Ink & Watercolour — ទឹកខ្មៅ និងពណ៌ទឹក', pieceStyle: 'inkwash',
   bg: 0xf3eee3, frame: 0xe4dccb, tileLight: 0xf8f4ea, tileDark: 0xefe8da,
   pieceW: 0xf8f4ea, pieceB: 0x2a231e, rough: 1, metal: 0,
   labelInk: '#3a322b', tray: 0xe9e2d3, reflectOpacity: 0, inkTiles: true, inkBackdrop: true, inkFx: true
 });
 let themeKey = 'wood';
-// The Effects setting (Smooth / Pixel / Pixel Neon) for the themes with the pixel effects -- read here, before
-// anything asks for the theme, since Pixel Neon recolours the theme itself (see NEON_SET).
-const FX_STYLE_KEY = 'oukFxStyle';
-let fxStyle = 'smooth';
-try { const v = localStorage.getItem(FX_STYLE_KEY); if (v === 'pixel' || v === 'neon') fxStyle = v; } catch (e) {}
-// Pixel Neon: the default set at night in neon -- a dark indigo board with glowing cyan grid lines, cyan pieces
-// against hot magenta ones (pixelfx's cyber and neon ramps), lit from within, with neon outlines and a strong
-// pixel glow in the pixel pass (neonPost).
-const NEON_SET = {
-  bg: 0x05020f, frame: 0x1a0b36, tileLight: 0x1a0c3a, tileDark: 0x12082c,
-  pieceW: 0x4ce8ff, pieceB: 0xf53cd1, rough: 0.3, metal: 0.15,
-  labelInk: '#7ff6ff', gridInk: '#3ef0ff', tray: 0x0e0624, pieceGlow: 0.32, neonPost: true,
-  okThemeColors: true // (the Original Khmer pieces take these colours instead of their own wood)
-};
-const neonThemes = new Map();
-const theme = () => {
-  const t = THEMES[themeKey];
-  if (fxStyle !== 'neon' || !t.pixelFx || t.pixelated) return t;
-  if (!neonThemes.has(t)) neonThemes.set(t, Object.assign({}, t, NEON_SET));
-  return neonThemes.get(t);
-};
+const theme = () => THEMES[themeKey];
 // piece style is independent of the board theme; 'auto' follows the theme's own pieces
 // (theme.pieceStyle if it has one -- the Original theme uses the Original Khmer set -- else
 // theme.style). Picking a theme resets this to 'auto', so every theme loads with its own
@@ -5744,12 +5705,6 @@ scene.add(sun);
 const fill = new THREE.DirectionalLight(0xbfd4ff, 0.45);
 fill.position.set(-5, 6, -6);
 scene.add(fill);
-// A cool back light that edges the pieces' silhouettes -- lit only while the board is drawn in pixels (see
-// renderPixelPost), where it gives each piece a bright rim against the board.
-const rimLight = new THREE.DirectionalLight(0xa9c8ff, 0);
-rimLight.position.set(-3, 5, -9);
-scene.add(rimLight);
-let pixPost = null; // the pixel rendering pass's target and quad (renderPixelPost)
 
 // ---------- procedural studio environment (for reflections) ----------
 // A single generated (not downloaded) soft studio-style gradient, run
@@ -6635,14 +6590,13 @@ function applyUiPalette(t) {
   window.__oukUiPalette = pal; // debug hook, see window.__ouk.uiPalette()
 }
 function applyPieceLuminescence() {
-  const k = Math.max(pieceLuminescence, (THEMES[themeKey] && theme().pieceGlow) || 0); // (Pixel Neon's pieces glow from within)
   MAT_W.emissive.copy(glowTint(MAT_W.color));
   MAT_B.emissive.copy(glowTint(MAT_B.color));
-  MAT_W.emissiveIntensity = k;
-  MAT_B.emissiveIntensity = k;
+  MAT_W.emissiveIntensity = pieceLuminescence;
+  MAT_B.emissiveIntensity = pieceLuminescence;
   for (const [mat, base] of [[MAT_BASE_W, MAT_W], [MAT_BASE_B, MAT_B], [MAT_ACCENT_W, MAT_W], [MAT_ACCENT_B, MAT_B], [MAT_PLAIN_BASE_W, MAT_W], [MAT_PLAIN_BASE_B, MAT_B]]) {
     mat.emissive.copy(base.emissive);
-    mat.emissiveIntensity = k;
+    mat.emissiveIntensity = pieceLuminescence;
   }
 }
 applyPieceLuminescence();
@@ -10757,58 +10711,6 @@ function buildSkylineTexture() {
   skylineTexCache = tex;
   return tex;
 }
-// Pixel Strike's backdrop: a banded night sky with stars and a moon, a five-towered temple on the horizon reflected in
-// a moat, and sugar palms -- hard colour steps and nearest-neighbour filtering, like the board it frames.
-let templeSkyTexCache = null;
-function buildTempleSkyTexture() {
-  if (templeSkyTexCache) return templeSkyTexCache;
-  const W = 256, H = 144, cv = document.createElement('canvas');
-  cv.width = W; cv.height = H;
-  const c = cv.getContext('2d');
-  const bands = ['#0b0a1e', '#120f2c', '#1a163a', '#251d4a', '#33265a', '#463066'];
-  bands.forEach((col, i) => { c.fillStyle = col; c.fillRect(0, i * 14, W, 14); });
-  c.fillStyle = '#5a3a6e'; c.fillRect(0, 84, W, 8);
-  let s = 7; const r = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
-  for (let i = 0; i < 70; i++) { const x = Math.floor(r() * W), y = Math.floor(r() * 80); c.fillStyle = r() < 0.2 ? '#fff6c4' : (r() < 0.5 ? '#c9c2ff' : '#7f78c8'); c.fillRect(x, y, 1, 1); }
-  [[30, 14], [196, 22], [120, 9]].forEach(([x, y]) => { c.fillStyle = '#fff6c4'; c.fillRect(x, y, 1, 1); c.fillStyle = 'rgba(255,246,196,.55)'; c.fillRect(x - 1, y, 1, 1); c.fillRect(x + 1, y, 1, 1); c.fillRect(x, y - 1, 1, 1); c.fillRect(x, y + 1, 1, 1); });
-  // the moon
-  c.fillStyle = '#3b2f6a'; c.beginPath(); c.arc(214, 30, 13, 0, Math.PI * 2); c.fill();
-  c.fillStyle = '#f3e6b4'; c.beginPath(); c.arc(214, 30, 10, 0, Math.PI * 2); c.fill();
-  c.fillStyle = '#d8c690'; c.fillRect(209, 26, 3, 2); c.fillRect(216, 33, 4, 2); c.fillRect(212, 35, 2, 1);
-  // a stepped tower: tiers narrowing to a point, from base centre (x, y)
-  const tower = (x, y, w, h, col) => {
-    c.fillStyle = col; const tiers = 6;
-    for (let i = 0; i < tiers; i++) { const tw = Math.max(2, Math.round(w * (1 - i / tiers))); c.fillRect(Math.round(x - tw / 2), Math.round(y - (i + 1) * h / tiers), tw, Math.ceil(h / tiers)); }
-    c.fillRect(x - 1, Math.round(y - h - 4), 2, 4); c.fillRect(x, Math.round(y - h - 7), 1, 3);
-  };
-  const temple = (col) => {
-    c.fillStyle = col;
-    c.fillRect(70, 84, 116, 8); c.fillRect(78, 78, 100, 6); c.fillRect(88, 72, 80, 6); // terraces
-    tower(128, 72, 22, 34, col); tower(104, 72, 15, 22, col); tower(152, 72, 15, 22, col);
-    tower(86, 78, 12, 16, col); tower(170, 78, 12, 16, col);
-  };
-  temple('#1a1230');
-  // the moat, with the temple and moon reflected in broken lines
-  c.fillStyle = '#16123a'; c.fillRect(0, 92, W, 20);
-  for (let y = 93; y < 112; y += 2) { c.fillStyle = y % 4 ? '#1f1a4a' : '#130f30'; c.fillRect(0, y, W, 1); }
-  c.fillStyle = '#2a2050'; for (let y = 94; y < 108; y += 2) { const w = 60 - (y - 94) * 3; c.fillRect(128 - w / 2 + (y % 6) - 2, y, w, 1); }
-  c.fillStyle = '#cdbb84'; for (let y = 95; y < 110; y += 3) c.fillRect(210 + ((y * 7) % 5) - 2, y, 8 - ((y - 95) >> 2), 1);
-  // the far bank and the sugar palms (a trunk and a round crown of fronds)
-  c.fillStyle = '#0d0a1c'; c.fillRect(0, 112, W, 32);
-  c.fillStyle = '#140f26'; for (let x = 0; x < W; x += 6) c.fillRect(x, 110 + ((x * 13) % 3), 6, 3);
-  const palm = (x, h) => {
-    c.fillStyle = '#0d0a1c'; c.fillRect(x, 112 - h, 2, h);
-    const cy = 112 - h;
-    [[-7, 1], [-5, -2], [-3, -4], [0, -5], [3, -4], [5, -2], [7, 1], [-6, 3], [6, 3]].forEach(([dx, dy]) => {
-      for (let k = 0; k <= 4; k++) c.fillRect(Math.round(x + 1 + dx * k / 4), Math.round(cy + dy * k / 4), 2, 1);
-    });
-  };
-  palm(18, 34); palm(34, 26); palm(226, 38); palm(244, 28); palm(200, 22);
-  const tex = new THREE.CanvasTexture(cv);
-  tex.magFilter = THREE.NearestFilter; tex.minFilter = THREE.NearestFilter; tex.generateMipmaps = false;
-  templeSkyTexCache = tex;
-  return tex;
-}
 // A soft, smoothly-filtered studio-gradient backdrop for the Sofisticate
 // theme -- a plain vertical light-to-dark charcoal gradient with a
 // subtle soft highlight band, the classic product-photography softbox
@@ -11661,7 +11563,6 @@ function updateBackground() {
     const stroke = document.getElementById('bgStrokeChk').checked;
     tex = backgroundTexture(bgOverride, blur, stroke);
   } else if (t.skyline) tex = buildSkylineTexture();
-  else if (t.templeSky) tex = buildTempleSkyTexture();
   else if (t.paintedBackdrop) tex = buildPaintingBackdrop();
   else if (t.inkBackdrop) tex = buildInkBackdrop();
   else if (t.sofisticateBackdrop) tex = buildSofisticateBackdrop();
@@ -11698,12 +11599,7 @@ function recreateRenderer(smooth) {
   rendererSmooth = smooth;
 }
 function setPixelation(active) {
-  // the pixelated default set's scale is measured from the board as it is now, before the renderer is rebuilt
-  if (active && !theme().pixelated && !pixelBoardScale) pixelBoardScale = squarePixelScale(60, PIXEL_MAX_SCALE());
   pixelActive = active;
-  rimLight.intensity = active ? (theme().neonPost ? 2.2 : 1.1) : 0;
-  rimLight.color.setHex(theme().neonPost ? 0xff4fd8 : 0xa9c8ff); // (Pixel Neon: a magenta back light)
-  if (pixPost) { pixPost.rt.dispose(); pixPost.mat.dispose(); pixPost = null; }
   const wantSmooth = !active;
   if (wantSmooth !== rendererSmooth) recreateRenderer(wantSmooth); // MSAA/soft-shadow context option: only settable at renderer creation
   renderer.domElement.classList.toggle('pixelated', active);
@@ -12015,9 +11911,7 @@ function applyTheme(key) {
   gridOverlayMat.needsUpdate = true;
   buildLabels();
   document.body.classList.toggle('theme-pixel', !!t.pixelated);
-  setPixelation(pixelModeOn());
-  syncPixelFxOverlay();
-  document.getElementById('fxStyleSel').style.display = t.pixelFx && !t.pixelated ? '' : 'none'; // (Pixel Strike is always pixels)
+  setPixelation(!!t.pixelated);
   if (state) { rebuildPieces(); rebuildCaptured(); updateSquareTints(); }
   // keep an active selection's legal-move indicators consistent with
   // whichever marker style (3D markers vs. Magic II portals) the new
@@ -12030,7 +11924,7 @@ function applyTheme(key) {
 // only on an actual theme-dropdown change (not every applyTheme() call,
 // e.g. toggling the Khmer-board checkbox re-applies the current theme and
 // must never yank the user's music choice back on its own).
-const THEME_MUSIC_TRACK = { pixelFx: 'arcade1', scifi: 'synth1', nature: 'relax6', cambodia: 'anthem1', gems: 'arcade4', okGems: 'arcade4', modern: 'arcade5', yantra: 'khmer6', orbs: 'arcade6' };
+const THEME_MUSIC_TRACK = { scifi: 'synth1', nature: 'relax6', cambodia: 'anthem1', gems: 'arcade4', okGems: 'arcade4', modern: 'arcade5', yantra: 'khmer6', orbs: 'arcade6' };
 document.getElementById('themeSel').onchange = (e) => {
   // every theme loads with its own pieces: drop any manual piece-style choice
   pieceStyleOverride = 'auto';
@@ -13998,85 +13892,6 @@ function triggerYantraEffect(m, moverPiece, capturedPiece, isCheck, isCheckmate)
   }
 }
 
-// ============ Pixel Strike theme: pixel-art move and strike effects ============
-// Each piece type has its own move effect (where it lands) and strike effect (on the piece it takes), from the
-// pixelfx library (MIT, see pixelfx/LICENSE), recoloured per piece: Trey jade, Ses dust and fire, Koul violet, Tuuk
-// water, Neang pink, King gold. They live in pixelfx/ouk-pixelfx.js, loaded only when this theme is in use, and are
-// drawn on a canvas over the board at the board's own pixel resolution. Each one is lined up so that its blow lands
-// when the piece does.
-let pixelFxMod = null, pixelFxLoading = null;
-function loadPixelFx() {
-  if (pixelFxMod) return Promise.resolve(pixelFxMod);
-  if (!pixelFxLoading) pixelFxLoading = import('./pixelfx/ouk-pixelfx.js')
-    .then((m) => (pixelFxMod = m))
-    .catch((err) => { pixelFxLoading = null; console.warn('pixel effects failed to load (ignored):', err); return null; });
-  return pixelFxLoading;
-}
-// The effects' pixel size: in a pixelated theme, the board's own pixel grid; on a smooth board (the default set),
-// whatever makes a board square about 20 effect pixels across, so they are the same size on any screen and zoom.
-// px: how many effect pixels make one board square. Smooth effects: 20. The pixel board: 60 -- fine pixels, the
-// board's and the effects' the same size. cap: the finest scale allowed (render px per CSS px; at most the screen's
-// own pixels).
-const PIXEL_MAX_SCALE = () => Math.min(3, Math.max(1, window.devicePixelRatio || 1));
-function squarePixelScale(px, cap) {
-  const a = fxFloorPoint(27), b = fxFloorPoint(28), d = Math.hypot(b.x - a.x, b.y - a.y);
-  return d > 12 ? Math.max(0.15, Math.min(cap || 0.6, (px || 20) / d)) : 0.35; // (no real board on screen yet: a middling scale)
-}
-function pixelFxScale() { return pixelActive ? pixelRenderScale() : squarePixelScale(20); }
-// Smooth or Pixel (the Effects setting, for the themes with these effects): Smooth draws the effects softly, with a
-// glow, over the theme's own smooth board; Pixel renders the whole 3D view -- board and pieces -- in pixels, on the
-// effects' own pixel grid, with the effects as crisp pixel art.
-let pixelBoardScale = 0; // the pixelated default set's render scale, fixed when Pixel is switched on (or the window changes)
-function pixelModeOn() { const t = theme(); return !!t.pixelated || (!!t.pixelFx && fxStyle !== 'smooth'); }
-function pixelRenderScale() {
-  const t = theme();
-  if (t.pixelated) return t.pixelScale || 0.32;
-  if (!pixelBoardScale) pixelBoardScale = squarePixelScale(60, PIXEL_MAX_SCALE());
-  return pixelBoardScale;
-}
-document.getElementById('fxStyleSel').value = fxStyle;
-document.getElementById('fxStyleSel').onchange = (e) => {
-  fxStyle = e.target.value === 'pixel' || e.target.value === 'neon' ? e.target.value : 'smooth';
-  try { localStorage.setItem(FX_STYLE_KEY, fxStyle); } catch (err) {}
-  pixelBoardScale = 0;
-  applyTheme(themeKey); // (Pixel Neon recolours the board and pieces; all three set the pixel rendering)
-  trackEvent('fx_style', { style: fxStyle });
-};
-function syncPixelFxOverlay() {
-  // (loaded a moment after the board is up, so it never holds up the first picture)
-  if (theme().pixelFx) setTimeout(() => {
-    // the pixel board's scale is measured again once the board is really on screen (at start-up the camera has not
-    // settled when the theme is first applied)
-    if (pixelActive && !theme().pixelated) {
-      const k = squarePixelScale(60, PIXEL_MAX_SCALE());
-      if (Math.abs(k - pixelBoardScale) > 0.02) { pixelBoardScale = k; resize(); }
-    }
-    loadPixelFx().then((m) => { if (m && theme().pixelFx) m.attach(sceneDiv, pixelFxScale(), !pixelActive); });
-  }, pixelFxMod ? 0 : 1500);
-  else if (pixelFxMod) pixelFxMod.detach();
-}
-const PIXELFX_PIECE = { [E.PAWN]: 'trey', [E.KNIGHT]: 'ses', [E.BISHOP]: 'koul', [E.ROOK]: 'tuuk', [E.QUEEN]: 'neang', [E.KING]: 'king' };
-function fxFloorPoint(sq) { const p = sqPos(sq); return fxWorldScreenPoint(p.x, 0, p.z); }
-function triggerPixelFx(m, moverPiece, capturedPiece, glideSecs) {
-  if (!theme().pixelFx) return;
-  try {
-    const strike = capturedPiece !== E.EMPTY;
-    if (fxPrefersReducedMotion()) { if (strike) fxSimpleFlash(fxScreenPoint(m.to), '#ffd84a'); return; }
-    const key = PIXELFX_PIECE[E.isProm(moverPiece) ? E.QUEEN : E.typeOf(moverPiece)];
-    if (!key) return;
-    const t0 = performance.now();
-    loadPixelFx().then((mod) => {
-      if (!mod || !theme().pixelFx) return;
-      mod.attach(sceneDiv, pixelFxScale(), !pixelActive);
-      const land = Math.max(0, (glideSecs || 0) - (performance.now() - t0) / 1000);
-      mod.play(strike ? 'strike' : 'move', key, () => fxFloorPoint(m.from), () => fxFloorPoint(m.to), land);
-      window.__oukFxLog.push({ type: 'pixelfx-' + (strike ? 'strike' : 'move') + '-' + key, sq: m.to });
-    }).catch((err) => console.warn('pixel effect failed (ignored):', err));
-  } catch (err) {
-    console.warn('pixel effect failed (ignored):', err);
-  }
-}
-
 // ============ Magic Orb theme: "super magic attack" capture effects ============
 // Every capture channels the SAME multi-stage sequence (a ring collapsing
 // inward, a bright core flash, then an outward supernova burst with
@@ -15345,7 +15160,6 @@ function applyMove(m) {
   triggerInkEffect(m, mover, captured);
   triggerModernEffect(m, mover, captured, isCheck, isCheckmate, modernCaptureCue);
   triggerYantraEffect(m, mover, captured, isCheck, isCheckmate);
-  triggerPixelFx(m, mover, captured, glideSecs);
   triggerMagicOrbEffect(m, mover, captured, isCheck, isCheckmate);
   triggerGalacticEffect(m, mover, captured, isCheck, isCheckmate);
   if (promoted) fxPromote(m.to, E.colorOf(mover));
@@ -16736,61 +16550,14 @@ applyRulesLang();
 // and en string; the modal below renders them bilingually and the small
 // dot on the "What's New" button auto-clears once a player has opened it
 // for the current APP_VERSION (tracked in localStorage).
-const APP_VERSION = '1.6.133';
+const APP_VERSION = '1.6.134';
 const WHATS_NEW = [
   {
-    version: '1.6.133',
+    version: '1.6.134',
     date: '2026-12-06',
-    title: { kh: 'ថ្មី៖ ភីកសែលនីអុង', en: 'New: Pixel Neon' },
+    title: { kh: 'ដកចលនាភីកសែលចេញ', en: 'Pixel effects removed' },
     items: [
-      { kh: 'ជម្រើសថ្មីក្នុង ចលនា (ឈើបុរាណ)៖ ក្ដាពេលយប់ បន្ទាត់ពណ៌ខៀវភ្លឺ កូនអុកពណ៌ខៀវភ្លឺ និងផ្កាឈូកភ្លឺ មេឃពណ៌ស្វាយ', en: 'A new Effects choice in Classic Wood: a night board with glowing cyan lines, glowing cyan and magenta pieces, and a violet dusk sky' },
-      { kh: 'គែមកូនអុកភ្លឺតាមពណ៌របស់វា និងពន្លឺភ្លឺចែងចាំងជុំវិញចលនា', en: 'Piece outlines glow in their own colour, and the effects bloom with light' }
-    ]
-  },
-  {
-    version: '1.6.132',
-    date: '2026-12-06',
-    title: { kh: 'ភីកសែលតូចពាក់កណ្ដាល', en: 'Pixels half the size' },
-    items: [
-      { kh: 'របៀប «ភីកសែល»៖ ភីកសែលនៃក្ដា កូនអុក និងចលនា តូចជាងមុនពាក់កណ្ដាល ឃើញច្បាស់ជាងមុន', en: 'Pixel mode: the board, pieces and effects now use pixels half the size, for a sharper picture' }
-    ]
-  },
-  {
-    version: '1.6.131',
-    date: '2026-12-06',
-    title: { kh: 'ភីកសែលតូចជាង និងពណ៌ច្បាស់ជាង', en: 'Smaller, clearer pixels' },
-    items: [
-      { kh: 'របៀប «ភីកសែល» ប្រើភីកសែលតូចជាងមុន ទំហំស្មើនឹងចលនាភីកសែល ឃើញកូនអុកច្បាស់', en: 'Pixel mode uses smaller pixels, the same size as the pixel effects, so the pieces are clear' },
-      { kh: 'ពណ៌ជាជំហានច្បាស់ៗ ស្រមោលពណ៌ស្វាយខៀវ ពន្លឺកក់ក្ដៅ និងគែមខ្មៅស្វាយ ដូចសិល្បៈភីកសែល', en: 'Colours in clean pixel-art steps: slate-violet shade, warm light and dark violet outlines' }
-    ]
-  },
-  {
-    version: '1.6.130',
-    date: '2026-12-06',
-    title: { kh: 'ភីកសែលកាន់តែស្អាត៖ ជម្រៅ និងពន្លឺ', en: 'Nicer pixels: depth and light' },
-    items: [
-      { kh: 'របៀប «ភីកសែល» ឥឡូវរលោងជាងមុន៖ គែមភីកសែលស្ងប់ មិនញ័រពេលបង្វិលកាមេរ៉ា', en: 'Pixel mode is smoother: pixel edges stay clean and steady as the camera turns' },
-      { kh: 'ជម្រៅ៖ គែមងងឹតជុំវិញកូនអុក គែមខាងលើភ្លឺ និងស្រមោលប៉ះក្ដា', en: 'Depth: a dark outline round each piece, a lit top edge, and a soft shadow where it stands on the board' },
-      { kh: 'ពន្លឺ៖ ពន្លឺខាងក្រោយពណ៌ខៀវលើគែមកូនអុក ពន្លឺកក់ក្ដៅ ស្រមោលត្រជាក់ និងពន្លឺភ្លឺស្រាលជុំវិញចំណុចភ្លឺ', en: 'Light: a cool rim light on the pieces, warm highlights and cool shadows, and a soft glow round bright spots' }
-    ]
-  },
-  {
-    version: '1.6.129',
-    date: '2026-12-06',
-    title: { kh: 'ចលនា៖ រលោង ឬ ភីកសែល', en: 'Effects: Smooth or Pixel' },
-    items: [
-      { kh: 'ការកំណត់ថ្មីក្នុង រូបរាង (ឈើបុរាណ)៖ «រលោង» បង្ហាញចលនាដើរ និងស៊ីយ៉ាងទន់រលោង មានពន្លឺភ្លឺស្រាល', en: 'A new setting in Looks (Classic Wood): "Smooth" shows the move and strike effects soft, with a gentle glow' },
-      { kh: '«ភីកសែល» បង្ហាញក្ដា និងកូនអុក 3D ជាភីកសែល ជាមួយចលនាភីកសែលច្បាស់ៗ', en: '"Pixel" shows the 3D board and pieces in pixels, with crisp pixel effects' }
-    ]
-  },
-  {
-    version: '1.6.128',
-    date: '2026-12-06',
-    title: { kh: 'ចលនាភីកសែល ពេលដើរ និងពេលស៊ី', en: 'Pixel effects for every move and strike' },
-    items: [
-      { kh: 'ក្នុងស្បែកលំនាំដើម (ឈើបុរាណ) កូនអុកនីមួយៗមានចលនាភីកសែលផ្ទាល់ខ្លួន ពេលដើរ និងពេលស៊ី', en: 'In the default set (Classic Wood), every piece now has its own pixel effect when it moves and when it strikes' },
-      { kh: 'ស្បែកថ្មី «ភីកសែលវាយប្រហារ»៖ កូនអុកបែបភីកសែល លើក្ដាថ្មភក់ ក្រោមមេឃពេលយប់ មានប្រាសាទ និងព្រះចន្ទ (រូបរាង › ច្នៃប្រឌិត)', en: 'A new theme, Pixel Strike: pixel pieces on a sandstone board under a night sky with a temple and the moon (Looks › Custom)' },
-      { kh: 'ត្រីពណ៌បៃតង សេះធូលី និងភ្លើង គោលពណ៌ស្វាយ ទូកទឹក នាងពណ៌ផ្កាឈូក ស្ដេចពណ៌មាស', en: 'Trey jade, Ses dust and fire, Koul violet, Tuuk water, Neang pink, King gold' }
+      { kh: 'ចលនាភីកសែល ស្បែក «ភីកសែលវាយប្រហារ» និងរបៀបភីកសែល ត្រូវបានដកចេញ។ ឈើបុរាណ ត្រឡប់មករូបរាងដើមវិញ', en: 'The pixel effects, the Pixel Strike theme and the pixel modes have been removed; Classic Wood is back to its original look' }
     ]
   },
   {
@@ -20840,7 +20607,7 @@ function applyAccessTier() {
 const THEME_CATEGORIES = [
   { key: 'original', label: 'ដើម Original', themes: ['wood', 'woodReal', 'okCartoon', 'okWood', 'okGems', 'okNaga', 'okNight', 'okStone'] },
   { key: 'flat', label: 'រាបស្មើ Flat 2D', themes: ['flatVec', 'flatClassic', 'flatKhmer', 'flatPaper', 'flatNight', 'inkFlat'] },
-  { key: 'custom', label: 'ច្នៃប្រឌិត Custom', themes: ['flat2d', 'yantra', 'magic2', 'gems', 'pixelFx', 'modern', 'galactic', 'okKids', 'lowPoly', 'inkwash'] }
+  { key: 'custom', label: 'ច្នៃប្រឌិត Custom', themes: ['flat2d', 'yantra', 'magic2', 'gems', 'modern', 'galactic', 'okKids', 'lowPoly', 'inkwash'] }
 ];
 function themeCategoryOf(key) { return THEME_CATEGORIES.find(c => c.themes.includes(key)); }
 let openThemeCatKey = null;
@@ -21220,8 +20987,6 @@ window.__ouk = {
   capturedMeshCount: () => capturedGroup.children.length,
   lessonText: () => document.getElementById('lessonText').textContent,
   pixelated: () => pixelActive,
-  // Test-only: the pixel effects' scales (the square's on-screen size, the pixel board's render scale, the effects')
-  debugPixelFx: () => { const a = fxFloorPoint(27), b = fxFloorPoint(28); return { square: Math.hypot(b.x - a.x, b.y - a.y), board: pixelBoardScale, fx: pixelFxScale(), style: fxStyle, loaded: !!pixelFxMod }; },
   hudText: () => document.getElementById('hud').textContent,
   hudVisible: () => document.getElementById('hud').style.display === 'block',
   overlayOpen: () => overlayOpen,
@@ -21441,7 +21206,7 @@ function resize() {
     // resolution than the Pixel Jungle default via their own pixelScale
     // while still rendering at a reduced, nearest-neighbor-upscaled
     // resolution for the retro look.
-    const scale = pixelRenderScale();
+    const scale = theme().pixelScale || 0.32;
     const iw = Math.max(120, Math.round(w * scale)), ih = Math.max(90, Math.round(h * scale));
     renderer.setPixelRatio(1);
     renderer.setSize(iw, ih, false);
@@ -21474,9 +21239,8 @@ function resize() {
   const fullH = h * (1 + liftFrac);
   setBaseViewOffset(w, fullH, 0, fullH - h, w, h);
   updateTrayLayout();
-  if (pixelFxMod && theme().pixelFx) pixelFxMod.attach(sceneDiv, pixelFxScale(), !pixelActive);
 }
-window.addEventListener('resize', () => { pixelBoardScale = 0; resize(); });
+window.addEventListener('resize', resize);
 // ---------- two-finger drag: slide the board up or down on screen ----------
 // Dragging with two fingers moves the whole picture straight up or down (never sideways), as a lens shift of the
 // camera's view window: the viewing angle, zoom and orbit stay exactly as they are. Pinching still zooms (that is
@@ -21997,124 +21761,6 @@ function frameGovernor(now, active) {
   trackEvent('auto_quality', { cap: pixelCap, frame_ms: Math.round(median) });
   resize();
 }
-// ---------- pixel rendering: depth, light and smooth pixels ----------
-// When the board is drawn in pixels, the scene is rendered at twice the pixel resolution into a target with its
-// depth, then one full-screen pass makes the final pixels: each is the average of its 2x2 samples (smooth, stable
-// pixel edges as the camera moves); the depth gives a dark outline where a piece stands in front of what is behind
-// it, a lit top edge (light from above) and a soft contact shadow where pieces meet the board; bright pixels glow
-// into their neighbours; highlights are warmed and shadows cooled; and a gentle vignette frames the board.
-const PIX_POST_VS = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
-const PIX_POST_FS = `
-  uniform sampler2D tColor; uniform sampler2D tDepth; uniform vec2 src; uniform vec2 dst; uniform float ss; uniform float neon; uniform float cNear; uniform float cFar;
-  varying vec2 vUv;
-  float lin(vec2 uv) { float d = texture2D(tDepth, uv).x; return cNear * cFar / (cFar - d * (cFar - cNear)); }
-  float depthAt(vec2 uv) { // the nearest of the pixel's four samples
-    vec2 h = src * ss;
-    return min(min(lin(uv + vec2(-h.x, -h.y)), lin(uv + vec2(h.x, -h.y))), min(lin(uv + vec2(-h.x, h.y)), lin(uv + vec2(h.x, h.y))));
-  }
-  vec3 colAt(vec2 uv) {
-    vec2 h = src * ss;
-    return 0.25 * (texture2D(tColor, uv + vec2(-h.x, -h.y)).rgb + texture2D(tColor, uv + vec2(h.x, -h.y)).rgb
-                 + texture2D(tColor, uv + vec2(-h.x, h.y)).rgb + texture2D(tColor, uv + vec2(h.x, h.y)).rgb);
-  }
-  void main() {
-    vec2 uv = (floor(vUv / dst) + 0.5) * dst; // the centre of this output pixel
-    vec3 c = colAt(uv);
-    float d = depthAt(uv);
-    float th = 0.012 * d;
-    float dU = depthAt(uv + vec2(0.0, dst.y)), dD = depthAt(uv - vec2(0.0, dst.y));
-    float dL = depthAt(uv - vec2(dst.x, 0.0)), dR = depthAt(uv + vec2(dst.x, 0.0));
-    bool top = dU - d > th;
-    bool edge = top || dD - d > th || dL - d > th || dR - d > th;
-    bool edgeInk = false;
-    if (d < cFar * 0.9) {
-      if (top) c = c * 1.45 + vec3(0.05, 0.04, 0.025);   // the lit top edge
-      else if (edge) edgeInk = true;                      // the outline (inked below)
-      // contact shadow: nearby pixels a little in front of this one (a piece standing on this square)
-      float occ = 0.0;
-      for (int i = 0; i < 8; i++) {
-        float a = float(i) * 0.785398;
-        vec2 o = vec2(cos(a), sin(a)) * dst * 2.0;
-        float diff = d - depthAt(uv + o);
-        occ += step(0.012 * d, diff) * (1.0 - smoothstep(0.4, 0.9, diff));
-      }
-      c *= 1.0 - 0.4 * occ / 8.0;
-    }
-    // glow: the bright pixels around this one bleed a little light into it
-    vec3 glow = vec3(0.0);
-    for (int i = 0; i < 8; i++) {
-      float a = float(i) * 0.785398 + 0.39;
-      for (int r = 1; r <= 2; r++) {
-        vec3 g = colAt(uv + vec2(cos(a), sin(a)) * dst * float(r) * 1.6);
-        glow += max(g - vec3(mix(0.85, 0.35, neon)), vec3(0.0)) / float(r);
-      }
-    }
-    c += glow * mix(0.07, 0.2, neon);
-    // warm light, cool shade
-    float l = dot(c, vec3(0.299, 0.587, 0.114));
-    c = mix(c * vec3(0.93, 0.97, 1.08), c * vec3(1.1, 1.02, 0.9), smoothstep(0.06, 0.5, l));
-    // vignette
-    vec2 v = vUv - 0.5;
-    c *= 1.0 - 0.22 * smoothstep(0.25, 0.75, dot(v, v) * 1.6);
-    gl_FragColor = vec4(c, 1.0);
-    #include <tonemapping_fragment>
-    #include <colorspace_fragment>
-    // pixelfx's colour: hard ramp steps (no smooth gradients), shade hue-shifted toward slate violet and light toward
-    // warm cream, a little more saturation, and outlines in its dark violet-black ink (#17121f)
-    vec3 o = gl_FragColor.rgb;
-    float lum = max(dot(o, vec3(0.299, 0.587, 0.114)), 0.0001);
-    float q = (floor(lum * 7.0) + 0.5) / 7.0;
-    vec3 r = o * (q / lum);
-    r *= mix(vec3(0.82, 0.8, 1.06), vec3(1.07, 1.01, 0.88), smoothstep(0.1, 0.85, q));
-    float g = dot(r, vec3(0.299, 0.587, 0.114));
-    r = mix(vec3(g), r, 1.15);
-    if (neon > 0.5) {
-      // neon: deep violet shade, colours pushed to full saturation, and outlines that glow in the piece's own hue
-      r *= mix(vec3(0.7, 0.55, 1.15), vec3(1.0), smoothstep(0.15, 0.7, q));
-      float g2 = dot(r, vec3(0.299, 0.587, 0.114));
-      r = mix(vec3(g2), r, 1.45);
-      r = max(r, vec3(0.035, 0.016, 0.075));
-      if (edgeInk) { float m = max(max(o.r, o.g), max(o.b, 0.001)); r = clamp(o / m, 0.0, 1.0) * 0.95 + 0.08; }
-      if (d >= cFar * 0.9) {
-        // the sky: a synthwave dusk in hard bands, deep violet over the horizon fading to near black, a magenta line low down
-        float y = floor(vUv.y * 9.0) / 9.0;
-        r = mix(vec3(0.16, 0.04, 0.3), vec3(0.02, 0.01, 0.05), smoothstep(0.0, 0.85, y));
-        if (y < 0.12) r = vec3(0.35, 0.05, 0.42);
-      }
-    } else if (edgeInk) r = mix(r * 0.4, vec3(0.09, 0.07, 0.122), 0.7);
-    gl_FragColor.rgb = clamp(r, 0.0, 1.0);
-  }`;
-function pixelPostOn() { return pixelActive; }
-function renderPixelPost() {
-  const size = renderer.getDrawingBufferSize(new THREE.Vector2());
-  // twice the pixels while they are coarser than the screen's own (smooth, steady pixel edges); once when they are fine
-  const k = sceneDiv.clientWidth && size.x / sceneDiv.clientWidth > 0.9 ? 1 : 2;
-  const W = Math.max(1, size.x * k), H = Math.max(1, size.y * k);
-  if (!pixPost) {
-    const rt = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: true });
-    rt.depthTexture = new THREE.DepthTexture(W, H);
-    const mat = new THREE.ShaderMaterial({
-      vertexShader: PIX_POST_VS, fragmentShader: PIX_POST_FS, depthTest: false, depthWrite: false,
-      uniforms: { tColor: { value: rt.texture }, tDepth: { value: rt.depthTexture }, src: { value: new THREE.Vector2() }, dst: { value: new THREE.Vector2() }, ss: { value: 0.5 }, neon: { value: 0 }, cNear: { value: 0.1 }, cFar: { value: 100 } }
-    });
-    mat.toneMapped = true;
-    const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat);
-    quad.frustumCulled = false;
-    const qScene = new THREE.Scene(); qScene.add(quad);
-    pixPost = { rt, mat, qScene, qCam: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1) };
-  }
-  const P = pixPost;
-  if (P.rt.width !== W || P.rt.height !== H) P.rt.setSize(W, H);
-  P.mat.uniforms.src.value.set(1 / W, 1 / H);
-  P.mat.uniforms.dst.value.set(1 / size.x, 1 / size.y);
-  P.mat.uniforms.ss.value = k === 2 ? 0.5 : 0.0;
-  P.mat.uniforms.neon.value = theme().neonPost ? 1 : 0;
-  P.mat.uniforms.cNear.value = camera.near; P.mat.uniforms.cFar.value = camera.far;
-  renderer.setRenderTarget(P.rt);
-  renderer.render(scene, camera);
-  renderer.setRenderTarget(null);
-  renderer.render(P.qScene, P.qCam);
-}
 function loop() {
   requestAnimationFrame(loop);
   const now = performance.now(); loopTicks++;
@@ -22137,7 +21783,7 @@ function loop() {
   retrackMagicOrbFloat(); // bob Magic Orb/Orbs pieces up and down
   retrackGalacticOrbit(); // bob Galactic pieces and orbit their moons
   if (sceneBusy || now - lastShadowAt >= idleMs) { renderer.shadowMap.needsUpdate = true; lastShadowAt = now; shadowsDrawn++; }
-  if (pixelPostOn()) renderPixelPost(); else renderer.render(scene, camera);
+  renderer.render(scene, camera);
   lastRenderAt = now; framesDrawn++;
   drawWhy[sceneBusy ? (animating === 2 ? 'anim' : 'changed') : moved ? 'camera' : now < sceneInputUntil ? 'input' : animating ? 'pulse' : 'idle']++;
   frameGovernor(now, active);
