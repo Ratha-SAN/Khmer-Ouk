@@ -6071,10 +6071,12 @@ function applyRealism(t) {
   } else trayMat.roughness = 0.9;
   realTable.visible = real;
   if (real) scene.fog = new THREE.Fog(t.bg, t.realFog ? t.realFog[0] : 16, t.realFog ? t.realFog[1] : 40);
-  // tighter, cleaner shadows: the shadow camera spans the table around the board, with a small bias against acne
+  // tighter, cleaner shadows: the shadow camera spans the table around the board, with a normal bias against acne.
+  // No depth bias: a negative one left the board under a flat piece (a pawn's underside sits on it) lit, so a pawn
+  // cast only a hollow ring -- hidden by the old blurrier soft shadows, plain to see with three.js r182+'s sharper ones.
   const ext = real ? 9.5 : 7;
   sun.shadow.camera.left = -ext; sun.shadow.camera.right = ext; sun.shadow.camera.top = ext; sun.shadow.camera.bottom = -ext;
-  sun.shadow.bias = real ? -0.0004 : 0; sun.shadow.normalBias = real ? 0.02 : 0;
+  sun.shadow.bias = 0; sun.shadow.normalBias = real ? 0.02 : 0;
   sun.shadow.camera.updateProjectionMatrix();
 }
 
@@ -16420,7 +16422,7 @@ applyRulesLang();
 // and en string; the modal below renders them bilingually and the small
 // dot on the "What's New" button auto-clears once a player has opened it
 // for the current APP_VERSION (tracked in localStorage).
-const APP_VERSION = '1.6.137';
+const APP_VERSION = '1.6.138';
 window.__oukVersion = APP_VERSION; // (the service worker is registered with it: a new cache for every version, see sw.js)
 // Settings that removed features kept in localStorage: cleared at start-up so nothing stale stays on players'
 // devices. When a feature that stores a localStorage key is removed, add its key here.
@@ -16429,6 +16431,14 @@ const RETIRED_STORAGE_KEYS = [
 ];
 try { RETIRED_STORAGE_KEYS.forEach((k) => localStorage.removeItem(k)); } catch (e) {}
 const WHATS_NEW = [
+  {
+    version: '1.6.138',
+    date: '2026-12-14',
+    title: { kh: 'ស្រមោលកូនអុកក្នុង ឈើពិត', en: 'Piece shadows in Realistic Wood' },
+    items: [
+      { kh: 'ក្នុងស្បែក «ឈើពិត» ត្រីនីមួយៗមានស្រមោលពេញ ជំនួសឱ្យរង្វង់ប្រហោង', en: 'In Realistic Wood every pawn now casts a solid shadow instead of a hollow ring' }
+    ]
+  },
   {
     version: '1.6.137',
     date: '2026-12-14',

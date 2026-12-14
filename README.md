@@ -27,3 +27,5 @@ removal has to leave nothing behind that breaks:
    names) and `node tools/checks/saved-data.js`.
 4. Compare every theme before and after: lighting changes in three.js show up as boards that are suddenly lighter or
    darker (the 0.160 -> 0.187 upgrade needed `syncSceneEnvironment` for exactly that).
+5. Look at the pieces' shadows close up too (a phone-sharp screenshot, zoomed in): sharper shadow filtering can
+   reveal shadow-bias artefacts, like the hollow ring the flat pawns cast in Realistic Wood after that upgrade.
