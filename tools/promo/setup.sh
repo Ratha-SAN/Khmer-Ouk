@@ -4,9 +4,12 @@
 # Then serve the repository on port 8791 (see README.md).
 set -e
 W="${PROMO_WORK:-/tmp/ouk-promo}"
+# three.js: the version the game itself loads (read from index.html, so an upgrade there is picked up here)
+THREE_V="$(grep -o 'three@[0-9.]*' "$(cd "$(dirname "$0")/../.." && pwd)/index.html" | head -1)"
+[ -n "$THREE_V" ] || { echo "could not find the three.js version in index.html"; exit 1; }
 mkdir -p "$W/cache/cdn" "$W/cache/font" "$W/clips" "$W/ov" "$W/audio"
 cd "$W/cache/cdn"
-for p in three@0.160.0 react@18.3.1 react-dom@18.3.1; do
+for p in "$THREE_V" react@18.3.1 react-dom@18.3.1; do
   d="$(echo "$p" | tr @ -)"
   if [ ! -d "$d/package" ]; then
     t="$(npm pack "$p" --silent | tail -1)"

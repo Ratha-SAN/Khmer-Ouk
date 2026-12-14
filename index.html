@@ -1973,17 +1973,18 @@
 </style>
 <script type="importmap">
 { "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
 } }
 </script>
 <!-- The libraries (React, Firebase) and the scripts that set them up are loaded further down, after the Start
      pop-up's markup: left here in the head they held the whole page back, and a first-time visitor on a slow
      connection looked at a blank screen until all six had arrived. They are fetched from here on (the preload
      hints below), so nothing starts later than before. -->
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" crossorigin>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js" crossorigin>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/geometries/RoundedBoxGeometry.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/controls/OrbitControls.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/geometries/RoundedBoxGeometry.js" crossorigin>
 <link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/react@18/umd/react.production.min.js" crossorigin>
 <link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/react-dom@18/umd/react-dom.production.min.js" crossorigin>
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js">
@@ -5633,7 +5634,7 @@ function createRenderer() {
   r.shadowMap.enabled = true;
   r.shadowMap.autoUpdate = false; // (the loop asks for a new shadow map when the scene has changed)
   r.domElement.addEventListener('webglcontextrestored', () => sceneWake(1000));
-  r.shadowMap.type = THREE.PCFSoftShadowMap;
+  r.shadowMap.type = THREE.PCFShadowMap; // (soft since three.js r182; PCFSoftShadowMap was retired)
   r.toneMapping = realToneMapping ? THREE.ACESFilmicToneMapping : THREE.LinearToneMapping;
   r.toneMappingExposure = sceneBrightness * themeExposure;
   return r;
@@ -5657,7 +5658,22 @@ function attachPickingHandlers(el) {
   });
 }
 let downXY = null;
-let renderer = createRenderer();
+// three.js needs WebGL 2 (every browser since about 2021). Where there is none, the game cannot draw the board:
+// say so plainly instead of leaving a blank screen.
+let renderer;
+try {
+  renderer = createRenderer();
+} catch (err) {
+  const box = document.createElement('div');
+  box.id = 'noWebGL';
+  box.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;' +
+    'background:#15100a;color:#f4e6c8;font:16px/1.6 "Noto Sans Khmer",system-ui,sans-serif;text-align:center';
+  box.innerHTML = '<div style="max-width:420px"><div style="font-size:22px;color:#e0b84a;margin-bottom:10px">អុកចត្រង្គ — Ouk Chatrang</div>' +
+    '<p>កម្មវិធីរុករកនេះមិនអាចបង្ហាញក្ដាអុក 3D បានទេ។ សូមធ្វើបច្ចុប្បន្នភាពកម្មវិធីរុករក ឬបើកល្បែងក្នុង Chrome ឬ Safari។</p>' +
+    '<p>This browser cannot show the 3D board (it needs WebGL 2). Please update your browser, or open the game in Chrome or Safari.</p></div>';
+  document.body.appendChild(box);
+  throw err;
+}
 sceneDiv.appendChild(renderer.domElement);
 attachPickingHandlers(renderer.domElement);
 const scene = new THREE.Scene();
@@ -5750,8 +5766,25 @@ function buildJewelEnvironment() {
   return envRT.texture;
 }
 let jewelEnv = null;
+// The scene's environment map (reflections and soft image light) is handed to each physically based material
+// directly instead of through scene.environment: since three.js r17x scene.environment overrides every material's
+// own envMapIntensity with one scene-wide value (and also lights the matte Lambert/Phong materials), which washed
+// every board out. Given directly, each material keeps its own envMapIntensity, and matte materials get none --
+// the look the themes were made with. syncSceneEnvironment runs before each frame is drawn.
+let sceneEnvTex = null;
+function syncSceneEnvironment() {
+  scene.traverse((o) => {
+    if (!o.isMesh) return;
+    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    for (const m of mats) {
+      // only materials with no environment of their own (or the one this gave them): the gems keep their jewel map
+      if (!m || !m.isMeshStandardMaterial || (m.envMap && m.envMap !== m.userData.sceneEnvTex)) continue;
+      if (m.envMap !== sceneEnvTex) { m.envMap = sceneEnvTex; m.userData.sceneEnvTex = sceneEnvTex; m.needsUpdate = true; }
+    }
+  });
+}
 try {
-  scene.environment = buildStudioEnvironment();
+  sceneEnvTex = buildStudioEnvironment();
 } catch (err) {
   console.warn('procedural environment map failed (reflections will be flat):', err);
 }
@@ -6018,9 +6051,9 @@ function applyRealism(t) {
   themeExposure = real ? (t.realExposure || 1.12) : 1;
   renderer.toneMapping = real ? THREE.ACESFilmicToneMapping : THREE.LinearToneMapping;
   renderer.toneMappingExposure = sceneBrightness * themeExposure;
-  if (!studioEnv) studioEnv = scene.environment;
+  if (!studioEnv) studioEnv = sceneEnvTex;
   if (real && !realRoomEnv) { try { realRoomEnv = buildRoomEnvironment(); } catch (e) { realRoomEnv = null; } }
-  scene.environment = (real && realRoomEnv) ? realRoomEnv : studioEnv;
+  sceneEnvTex = (real && realRoomEnv) ? realRoomEnv : studioEnv;
   if (real && !realFrameGeo) realFrameGeo = new RoundedBoxGeometry(9.4, 0.5, 11.9, 4, 0.09);
   frame.geometry = real ? realFrameGeo : boxFrameGeo;
   frame.castShadow = real;
@@ -6234,7 +6267,7 @@ const realGem = (color, emissive, ior) => new THREE.MeshPhysicalMaterial({
   color, emissive, emissiveIntensity: 0.55, roughness: 0.02, metalness: 0, flatShading: true,
   transmission: 0.45, thickness: 0.7, ior: ior || 1.77, attenuationColor: new THREE.Color(color), attenuationDistance: 0.32,
   specularIntensity: 1, specularColor: 0xffffff, clearcoat: 1, clearcoatRoughness: 0.02,
-  iridescence: 0.35, iridescenceIOR: 1.5, iridescenceThicknessRange: [180, 520], envMapIntensity: 1.6,
+  iridescence: 0.35, iridescenceIOR: 1.5, iridescenceThicknessMinimum: 180, iridescenceThicknessMaximum: 520, envMapIntensity: 1.6,
 });
 const MAT_GEM_RUBY = realGem(...GEM_HUE_DEFAULTS.ruby, 1.77);
 const MAT_GEM_AMBER = realGem(...GEM_HUE_DEFAULTS.amber, 1.54);
@@ -16387,7 +16420,7 @@ applyRulesLang();
 // and en string; the modal below renders them bilingually and the small
 // dot on the "What's New" button auto-clears once a player has opened it
 // for the current APP_VERSION (tracked in localStorage).
-const APP_VERSION = '1.6.136';
+const APP_VERSION = '1.6.137';
 window.__oukVersion = APP_VERSION; // (the service worker is registered with it: a new cache for every version, see sw.js)
 // Settings that removed features kept in localStorage: cleared at start-up so nothing stale stays on players'
 // devices. When a feature that stores a localStorage key is removed, add its key here.
@@ -16396,6 +16429,15 @@ const RETIRED_STORAGE_KEYS = [
 ];
 try { RETIRED_STORAGE_KEYS.forEach((k) => localStorage.removeItem(k)); } catch (e) {}
 const WHATS_NEW = [
+  {
+    version: '1.6.137',
+    date: '2026-12-14',
+    title: { kh: 'ម៉ាស៊ីនបង្ហាញ 3D ថ្មី', en: 'A newer 3D engine' },
+    items: [
+      { kh: 'ល្បែងប្រើ three.js កំណែថ្មី (0.187)៖ ស្រមោលទន់ស្អាតជាងមុន ហើយរូបរាងនៃស្បែកនីមួយៗនៅដដែល', en: 'The game now runs on a newer three.js (0.187): softer, cleaner shadows, with every theme looking as before' },
+      { kh: 'កម្មវិធីរុករកចាស់ខ្លាំងដែលមិនអាចបង្ហាញ 3D បាន ឥឡូវបង្ហាញសារពន្យល់ ជំនួសឱ្យអេក្រង់ទទេ', en: 'A very old browser that cannot show 3D now gets a short message instead of a blank screen' }
+    ]
+  },
   {
     version: '1.6.136',
     date: '2026-12-06',
@@ -20986,7 +21028,7 @@ window.__ouk = {
   pieceEmissiveIntensity: () => ({ w: MAT_W.emissiveIntensity, b: MAT_B.emissiveIntensity }),
   pieceEmissiveColor: () => ({ w: MAT_W.emissive.getHex(), b: MAT_B.emissive.getHex() }),
   blackPieceColor: () => MAT_B.color,
-  sceneHasEnvironment: () => !!scene.environment,
+  sceneHasEnvironment: () => !!sceneEnvTex,
   matWPhysical: () => ({ transmission: MAT_W.transmission, ior: MAT_W.ior, thickness: MAT_W.thickness, clearcoat: MAT_W.clearcoat, clearcoatRoughness: MAT_W.clearcoatRoughness, envMapIntensity: MAT_W.envMapIntensity, roughness: MAT_W.roughness, hasMap: !!MAT_W.map, opacity: MAT_W.opacity, transparent: MAT_W.transparent }),
   matBPhysical: () => ({ transmission: MAT_B.transmission, ior: MAT_B.ior, thickness: MAT_B.thickness, clearcoat: MAT_B.clearcoat, clearcoatRoughness: MAT_B.clearcoatRoughness, envMapIntensity: MAT_B.envMapIntensity, roughness: MAT_B.roughness, hasMap: !!MAT_B.map, opacity: MAT_B.opacity, transparent: MAT_B.transparent }),
   pieceBFloor: () => theme().pieceBFloor || 0.1,
@@ -21578,7 +21620,8 @@ document.getElementById('settingsBtn').onclick = () => toggleSettingsPanel();
 document.getElementById('homeScreenPopupClose').onclick = () => { document.getElementById('homeScreenPopup').style.display = 'none'; };
 document.getElementById('panelCloseBtn').onclick = () => { if (!document.body.classList.contains('panel-hidden')) toggleSettingsPanel(); };
 
-let clock = new THREE.Clock();
+// seconds since the game started, for the pulsing and bobbing animations (THREE.Clock is deprecated in three.js)
+const clock = { t0: performance.now(), getElapsedTime() { return (performance.now() - this.t0) / 1000; } };
 // is anything in the scene moving on its own right now? 2: yes, draw every frame; 1: only a slow pulse (the check
 // ring), 20 frames a second are plenty; 0: nothing
 function sceneAnimating() {
@@ -21646,6 +21689,7 @@ function loop() {
   retrackMagicOrbFloat(); // bob Magic Orb/Orbs pieces up and down
   retrackGalacticOrbit(); // bob Galactic pieces and orbit their moons
   if (sceneBusy || now - lastShadowAt >= idleMs) { renderer.shadowMap.needsUpdate = true; lastShadowAt = now; shadowsDrawn++; }
+  syncSceneEnvironment();
   renderer.render(scene, camera);
   lastRenderAt = now; framesDrawn++;
   drawWhy[sceneBusy ? (animating === 2 ? 'anim' : 'changed') : moved ? 'camera' : now < sceneInputUntil ? 'input' : animating ? 'pulse' : 'idle']++;

@@ -18,3 +18,12 @@ removal has to leave nothing behind that breaks:
 4. Bump `APP_VERSION` and say in the new What's New entry what was taken out and which versions had it (the removed
    feature's own entries can then go).
 5. Run the check: `node tools/checks/saved-data.js` (how to run it is at the top of the file).
+
+## Upgrading three.js
+
+1. Change the version in `index.html` (the import map and the `modulepreload` links; all must match).
+2. Read three.js's migration guide (github.com/mrdoob/three.js/wiki/Migration-Guide) for every version in between.
+3. Run `node tools/checks/three-version.js`, then `bash tools/promo/setup.sh` (it fetches the version `index.html`
+   names) and `node tools/checks/saved-data.js`.
+4. Compare every theme before and after: lighting changes in three.js show up as boards that are suddenly lighter or
+   darker (the 0.160 -> 0.187 upgrade needed `syncSceneEnvironment` for exactly that).

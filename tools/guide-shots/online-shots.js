@@ -26,7 +26,7 @@ const MARK = `window.__mark = function (items) {
   const phone = async (name, displayName, uid) => {
     const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
     await ctx.exposeBinding('__fsOp', store.binding);
-    await ctx.route('https://cdn.jsdelivr.net/**', (r) => { const u = new URL(r.request().url()).pathname.replace('/npm/', ''); const m = u.match(/^(three|react|react-dom)@[^/]+\/(.*)$/); if (!m) return r.abort(); return r.fulfill({ path: CDN + (m[1] === 'three' ? 'three-0.160.0' : m[1] + '-18.3.1') + '/package/' + m[2], contentType: 'application/javascript' }); });
+    await ctx.route('https://cdn.jsdelivr.net/**', (r) => { const u = new URL(r.request().url()).pathname.replace('/npm/', ''); const m = u.match(/^(three|react|react-dom)@[^/]+\/(.*)$/); if (!m) return r.abort(); return r.fulfill({ path: CDN + (m[1] === 'three' ? 'three-' + u.match(/^three@([0-9.]+)/)[1] : m[1] + '-18.3.1') + '/package/' + m[2], contentType: 'application/javascript' }); });
     await ctx.route('https://www.gstatic.com/**', (r) => r.fulfill({ body: /firebase-app-compat/.test(r.request().url()) ? FB : '', contentType: 'application/javascript' }));
     await ctx.route('https://fonts.local/**', (r) => r.fulfill({ path: FONT + 'noto-sans-khmer-khmer-' + new URL(r.request().url()).pathname.slice(1) + '-normal.woff2', contentType: 'font/woff2' }));
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(name + ': ' + e.message));

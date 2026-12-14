@@ -26,7 +26,7 @@ const fails = []; const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAI
 
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 405, height: 720 }, serviceWorkers: 'block' });
-  await ctx.route('https://cdn.jsdelivr.net/**', (r) => { const u = new URL(r.request().url()).pathname.replace('/npm/', ''); const m = u.match(/^(three|react|react-dom)@[^/]+\/(.*)$/); if (!m) return r.abort(); return r.fulfill({ path: CDN + (m[1] === 'three' ? 'three-0.160.0' : m[1] + '-18.3.1') + '/package/' + m[2], contentType: 'application/javascript' }); });
+  await ctx.route('https://cdn.jsdelivr.net/**', (r) => { const u = new URL(r.request().url()).pathname.replace('/npm/', ''); const m = u.match(/^(three|react|react-dom)@[^/]+\/(.*)$/); if (!m) return r.abort(); return r.fulfill({ path: CDN + (m[1] === 'three' ? 'three-' + u.match(/^three@([0-9.]+)/)[1] : m[1] + '-18.3.1') + '/package/' + m[2], contentType: 'application/javascript' }); });
   await ctx.route('https://www.gstatic.com/**', (r) => r.fulfill({ body: '', contentType: 'application/javascript' }));
   await ctx.route(/telegram\.org|googletagmanager|google-analytics/, (r) => r.fulfill({ body: '', contentType: 'application/javascript' }));
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
