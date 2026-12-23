@@ -16311,7 +16311,7 @@ applyRulesLang();
 // and en string; the modal below renders them bilingually and the small
 // dot on the "What's New" button auto-clears once a player has opened it
 // for the current APP_VERSION (tracked in localStorage).
-const APP_VERSION = '1.6.139';
+const APP_VERSION = '1.6.140';
 window.__oukVersion = APP_VERSION; // (the service worker is registered with it: a new cache for every version, see sw.js)
 // Settings that removed features kept in localStorage: cleared at start-up so nothing stale stays on players'
 // devices. When a feature that stores a localStorage key is removed, add its key here.
@@ -16321,12 +16321,12 @@ const RETIRED_STORAGE_KEYS = [
 try { RETIRED_STORAGE_KEYS.forEach((k) => localStorage.removeItem(k)); } catch (e) {}
 const WHATS_NEW = [
   {
-    version: '1.6.139',
+    version: '1.6.140',
     date: '2026-12-23',
     title: { kh: 'កម្រិតកុំព្យូទ័រស្មើគ្នាជាងមុន', en: 'Fairer steps between the computer levels' },
     items: [
-      { kh: 'កម្រិត ១ (ស្រួល) និង ២ (ធម្មតា) ងាយជាងមុន ហើយកម្រិតនីមួយៗពិបាកជាងកម្រិតមុនក្នុងគម្លាតប្រហែលគ្នា', en: 'Levels 1 (Easy) and 2 (Normal) are easier than before, and each level is now a similar step up from the one below it' },
-      { kh: 'កម្រិត ៤ (ពិបាក) ងាយជាងមុនបន្តិច ដើម្បីកុំឱ្យខ្លាំងភ្លាមៗពេកពីកម្រិត ៣។ កម្រិត ៥ (ជំនាញ) នៅតែខ្លាំងបំផុត', en: 'Level 4 (Hard) is a little easier, so the jump from level 3 is no longer so big. Level 5 (Expert) is still the strongest' },
+      { kh: 'កម្រិត ១ (ស្រួល) ងាយជាងមុន ហើយពីកម្រិត ១ ទៅ ៥ កម្រិតនីមួយៗពិបាកជាងកម្រិតមុនក្នុងគម្លាតប្រហែលគ្នា។ កម្រិត ២ និង ៣ ខ្លាំងដូចមុន', en: 'Level 1 (Easy) is easier than before, and from level 1 to 5 each level is now a similar step up from the one below it. Levels 2 and 3 are about as strong as before' },
+      { kh: 'កម្រិត ៤ (ពិបាក) ងាយជាងមុនច្រើន៖ ពីមុនវាខ្លាំងស្ទើរស្មើកម្រិត ៥។ បើចង់បានគូប្រកួតខ្លាំងដូចមុន សូមជ្រើសកម្រិត ៥ (ជំនាញ)', en: 'Level 4 (Hard) is much easier: it used to be almost as strong as level 5. For an opponent as strong as before, choose level 5 (Expert)' },
       { kh: 'កុំព្យូទ័រចេះបញ្ចប់ល្បែងដែលខ្លួនឈ្នះ៖ វាអុកងាប់ស្ដេចដែលនៅតែម្នាក់ឯង ជំនួសឱ្យការដើរទៅដើរមករហូតដល់ស្មើ', en: 'The computer now finishes games it is winning: it checkmates a lone Sdach instead of wandering until the count makes it a draw' }
     ]
   },
