@@ -5372,6 +5372,9 @@ const THEMES = {
 // Magic II wears the Original Khmer pieces (painted in its own piece colours); the other Custom
 // themes -- 2D Khmer Art, Sak Yantra, Gem Blitz, Modern Ops and Galactic -- keep their own sets.
 Object.assign(THEMES.magic2, { pieceStyle: 'khmerorig', okThemeColors: true });
+// On the one-tone Khmer board (painted lighter than these themes' own dark squares, see floorTileLightness) the dark
+// side's pieces were almost the colour of the board: darker there, so the two sides and the board stay apart.
+THEMES.okNight.pieceBFloorKhmer = 0.035; THEMES.okStone.pieceBFloorKhmer = 0.03;
 // Original Cartoon: the Original Khmer pieces in white and brown (the classic wood's own colours), cel-shaded with ink outlines
 THEMES.okCartoon = Object.assign({}, THEMES.wood, {
   name: 'Original Cartoon — គំនូរជីវចល', pieceStyle: 'khmerorig', okToon: true,
@@ -5494,7 +5497,7 @@ const sceneDiv = document.getElementById('scene');
 // overall scene brightness, applied as a renderer exposure multiplier so it
 // stays independent of the azimuth/elevation/mood lighting controls
 let sceneBrightness = 1, pieceLuminescence = 0;
-let themeExposure = 1, realToneMapping = false; // the realistic scene's tone mapping (see applyRealism)
+let themeExposure = 1, sceneToneMapping = THREE.LinearToneMapping; // (see applyLighting)
 // ---------- drawing only when something changes ----------
 // The scene used to be drawn on every display frame, moving or not: on a phone that is the graphics chip working
 // flat out (with the battery drain and the heat that go with it) to repaint the same picture, and a warm phone
@@ -5524,7 +5527,7 @@ function createRenderer() {
   r.shadowMap.autoUpdate = false; // (the loop asks for a new shadow map when the scene has changed)
   r.domElement.addEventListener('webglcontextrestored', () => sceneWake(1000));
   r.shadowMap.type = THREE.PCFShadowMap; // (soft since three.js r182; PCFSoftShadowMap was retired)
-  r.toneMapping = realToneMapping ? THREE.ACESFilmicToneMapping : THREE.LinearToneMapping;
+  r.toneMapping = sceneToneMapping;
   r.toneMappingExposure = sceneBrightness * themeExposure;
   return r;
 }
@@ -5592,6 +5595,11 @@ scene.add(sun);
 const fill = new THREE.DirectionalLight(0xbfd4ff, 0.45);
 fill.position.set(-5, 6, -6);
 scene.add(fill);
+// a wide soft lamp over the middle of the board: the board is brightest there and falls away towards its frame
+// (no shadow of its own, so it costs little). It stands low at the viewer's side (placeViewerLights): from above the
+// board it would be mirrored in the varnish as a ball of glare. Its strength comes from the lighting mood.
+const lamp = new THREE.SpotLight(0xffe9cc, 0, 0, 0.42, 1, 0);
+scene.add(lamp, lamp.target);
 
 // ---------- procedural studio environment (for reflections) ----------
 // A single generated (not downloaded) soft studio-style gradient, run
@@ -5706,32 +5714,50 @@ function refreshLightScale() {
   hemiLight.color.setHex(themeHemiSkyColorOverride != null ? themeHemiSkyColorOverride : HEMI_SKY_COLOR);
   hemiLight.groundColor.setHex(themeHemiGroundColorOverride != null ? themeHemiGroundColorOverride : HEMI_GROUND_COLOR);
   hemiLight.intensity = HEMI_BASE_INTENSITY * themeHemiScale;
+  // the 3D scenes (see applyLighting): less light from everywhere at once and more from the lamps, so round shapes
+  // look round and dark pieces stay dark. (A theme that sets its own ambientScale has already seen to the first.)
+  if (litScene) {
+    if (theme().ambientScale == null) ambientLight.intensity *= 0.45;
+    if (theme().hemiScale == null) hemiLight.intensity *= 0.8;
+  }
+  sun.intensity = litScene ? moodSunLit : moodSunIntensity;
+  fill.color.setHex(moodFillColor); if (litScene) fill.color.lerp(RIM_WHITE, 0.6); // (a strong blue would tint brown wood purple)
+  fill.intensity = moodFillIntensity * (litScene ? 2 : 1);
+  if (theme().real) ambientLight.intensity *= 0.7;
+  lamp.intensity = litScene ? moodLampIntensity : theme().real ? moodLampIntensity * 0.7 : 0;
 }
+const RIM_WHITE = new THREE.Color(0xffffff);
+let moodFillColor = 0xbfd4ff, moodSunIntensity = 1.9, moodSunLit = 2.2, moodFillIntensity = 0.45, moodLampIntensity = 1.6;
 function setLightMood(m) {
   lightAzimuth = m.azimuth; lightElevation = m.elevation;
   document.getElementById('lightAzimuth').value = m.azimuth;
   document.getElementById('lightElevation').value = m.elevation;
   updateSunPosition();
-  sun.color.setHex(m.sunColor); sun.intensity = m.sunIntensity;
+  sun.color.setHex(m.sunColor); moodSunIntensity = m.sunIntensity; moodSunLit = m.sunLit;
   moodAmbientColor = m.ambientColor; moodAmbientIntensity = m.ambientIntensity;
-  fill.color.setHex(m.fillColor); fill.intensity = m.fillIntensity;
+  moodFillColor = m.fillColor; moodFillIntensity = m.fillIntensity;
+  lamp.color.setHex(m.lampColor); moodLampIntensity = m.lampIntensity; lamp.angle = m.lampAngle;
   refreshLightScale();
 }
 document.getElementById('lightDaytime').onclick = () => setLightMood({
-  azimuth: 40, elevation: 50, sunColor: 0xfff6ea, sunIntensity: 1.9,
-  ambientColor: 0xfff2dd, ambientIntensity: 0.6, fillColor: 0xbfd4ff, fillIntensity: 0.45
+  azimuth: 40, elevation: 50, sunColor: 0xfff6ea, sunIntensity: 1.9, sunLit: 2.2,
+  ambientColor: 0xfff2dd, ambientIntensity: 0.6, fillColor: 0xbfd4ff, fillIntensity: 0.45,
+  lampColor: 0xffe9cc, lampIntensity: 1.6, lampAngle: 0.42
 });
 document.getElementById('lightSpotlight').onclick = () => setLightMood({
-  azimuth: 0, elevation: 82, sunColor: 0xffffff, sunIntensity: 2.4,
-  ambientColor: 0x201a14, ambientIntensity: 0.22, fillColor: 0xffffff, fillIntensity: 0.08
+  azimuth: 0, elevation: 82, sunColor: 0xffffff, sunIntensity: 2.4, sunLit: 0.7,
+  ambientColor: 0x201a14, ambientIntensity: 0.22, fillColor: 0xffffff, fillIntensity: 0.08,
+  lampColor: 0xfff1dc, lampIntensity: 5.5, lampAngle: 0.34
 });
 document.getElementById('lightEvening').onclick = () => setLightMood({
-  azimuth: 290, elevation: 18, sunColor: 0xffa550, sunIntensity: 1.5,
-  ambientColor: 0x3a2a1f, ambientIntensity: 0.5, fillColor: 0xff7744, fillIntensity: 0.3
+  azimuth: 290, elevation: 18, sunColor: 0xffa550, sunIntensity: 1.5, sunLit: 1.7,
+  ambientColor: 0x3a2a1f, ambientIntensity: 0.5, fillColor: 0xff7744, fillIntensity: 0.3,
+  lampColor: 0xffd9b0, lampIntensity: 1.8, lampAngle: 0.45
 });
 document.getElementById('lightStudio').onclick = () => setLightMood({
-  azimuth: 150, elevation: 58, sunColor: 0xdfeeff, sunIntensity: 1.3,
-  ambientColor: 0xaad0ff, ambientIntensity: 0.85, fillColor: 0xffffff, fillIntensity: 0.4
+  azimuth: 150, elevation: 58, sunColor: 0xdfeeff, sunIntensity: 1.3, sunLit: 1.6,
+  ambientColor: 0xaad0ff, ambientIntensity: 0.85, fillColor: 0xffffff, fillIntensity: 0.4,
+  lampColor: 0xffffff, lampIntensity: 1.2, lampAngle: 0.48
 });
 document.getElementById('lightAzimuth').oninput = (e) => { lightAzimuth = +e.target.value; updateSunPosition(); };
 document.getElementById('lightElevation').oninput = (e) => { lightElevation = +e.target.value; updateSunPosition(); };
@@ -5756,10 +5782,17 @@ frame.position.y = -0.3;
 frame.receiveShadow = true;
 scene.add(frame);
 
-const tileGeom = new THREE.BoxGeometry(1, 0.12, 1);
+// one square: a flat box without the sides that touch a neighbouring square (seen edge-on, those hidden walls came
+// through the grid lines as a dark hairline)
+function tileGeometry(sq) {
+  const g = new THREE.BoxGeometry(1, 0.12, 1), f = E.fileOf(sq), r = E.rankOf(sq), ix = Array.from(g.index.array);
+  const keep = [f === 7, f === 0, true, true, r === 0, r === 7]; // BoxGeometry's sides: +x, -x, +y, -y, +z, -z (6 indices each)
+  g.setIndex(ix.filter((v, i) => keep[Math.floor(i / 6)])); g.clearGroups();
+  return g;
+}
 const squareMeshes = [];
 for (let sq = 0; sq < 64; sq++) {
-  const m = new THREE.Mesh(tileGeom, new THREE.MeshPhysicalMaterial({ roughness: 0.85 }));
+  const m = new THREE.Mesh(tileGeometry(sq), new THREE.MeshPhysicalMaterial({ roughness: 0.85 }));
   const p = sqPos(sq);
   m.position.set(p.x, -0.06, p.z);
   m.receiveShadow = true;
@@ -5799,6 +5832,22 @@ gridOverlayMesh.rotation.x = -Math.PI / 2;
 gridOverlayMesh.position.y = 0.001;
 gridOverlayMesh.visible = false;
 scene.add(gridOverlayMesh);
+// In the 3D scenes (see applyLighting) the lines are lit like the board they are drawn on, so a shadow falls across
+// them too. Only the 18 thin lines are drawn, not a sheet over the whole board, which would have to be lit twice.
+const gridLitMat = new THREE.MeshLambertMaterial({ transparent: true, opacity: 0.75, depthWrite: false });
+const gridLines = new THREE.Mesh((() => {
+  const pos = [], nor = [], w = 0.019;
+  const quad = (x0, z0, x1, z1) => { pos.push(x0, 0, z0, x0, 0, z1, x1, 0, z1, x0, 0, z0, x1, 0, z1, x1, 0, z0); for (let i = 0; i < 6; i++) nor.push(0, 1, 0); };
+  for (let i = -4; i <= 4; i++) {
+    quad(i - w, -4 - w, i + w, 4 + w);                                     // along the files
+    for (let k = -4; k < 4; k++) quad(k + w, i - w, k + 1 - w, i + w);     // along the ranks, between them (no crossing drawn twice)
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  return g;
+})(), gridLitMat);
+gridLines.position.y = 0.0015; gridLines.receiveShadow = true; gridLines.raycast = () => {}; gridLines.visible = false;
+scene.add(gridLines);
 
 // ---------- realistic scene (themes with real: true -- Realistic Wood) ----------
 // A real board on a real table: one varnished wooden playing surface (glued planks with running grain, cut
@@ -5930,22 +5979,15 @@ const NO_CONTACT_SHADOW = { inkwash: 1 };
 function addContactShadow(g) {
   const st = pieceStyle(), t = theme();
   if (st.slice(0, 2) === '2d' || NO_CONTACT_SHADOW[st]) return;
-  const m = new THREE.Mesh(realContactGeo, contactShadowMaterial(t.real ? 1 : 0.55));
+  const m = new THREE.Mesh(realContactGeo, contactShadowMaterial(t.real ? 1 : litScene ? 0.8 : 0.55));
   m.position.y = 0.003; m.raycast = () => {}; m.userData.contactShadow = true; m.renderOrder = 1;
   g.add(m);
 }
 function applyRealism(t) {
   const real = !!t.real;
-  realToneMapping = real;
-  themeExposure = real ? (t.realExposure || 1.12) : 1;
-  renderer.toneMapping = real ? THREE.ACESFilmicToneMapping : THREE.LinearToneMapping;
-  renderer.toneMappingExposure = sceneBrightness * themeExposure;
   if (!studioEnv) studioEnv = sceneEnvTex;
   if (real && !realRoomEnv) { try { realRoomEnv = buildRoomEnvironment(); } catch (e) { realRoomEnv = null; } }
   sceneEnvTex = (real && realRoomEnv) ? realRoomEnv : studioEnv;
-  if (real && !realFrameGeo) realFrameGeo = new RoundedBoxGeometry(9.4, 0.5, 11.9, 4, 0.09);
-  frame.geometry = real ? realFrameGeo : boxFrameGeo;
-  frame.castShadow = real;
   if (real) {
     frameMat.map = realFrameTexture(); frameMat.color.setHex(0xffffff);
     frameMat.roughness = 0.48; frameMat.clearcoat = 0.35; frameMat.clearcoatRoughness = 0.28; frameMat.envMapIntensity = 0.4;
@@ -5960,12 +6002,72 @@ function applyRealism(t) {
   } else trayMat.roughness = 0.9;
   realTable.visible = real;
   if (real) scene.fog = new THREE.Fog(t.bg, t.realFog ? t.realFog[0] : 16, t.realFog ? t.realFog[1] : 40);
+}
+
+// ---------- the light of the 3D scenes ----------
+// The 3D themes are lit as a real board on a table would be: a warm key light with a shadow (sun), a soft lamp on the
+// middle of the board, a cool light from behind that draws a bright edge round the pieces (fill), little light from
+// everywhere at once, and a tone curve that keeps colours true and highlights from burning out. The board stands on
+// a dark table top in the theme's colour that fades into the room. Not for the realistic scene (applyRealism has its
+// own table, room and film-style tone curve), the watercolour one (white paper) or the flat 2D themes: they are
+// drawn, not lit.
+let litScene = false;
+const groundMat = new THREE.MeshLambertMaterial({ transparent: true, depthWrite: false });
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), groundMat);
+ground.rotation.x = -Math.PI / 2; ground.position.y = -0.556; ground.receiveShadow = true; ground.visible = false;
+ground.renderOrder = -1; ground.raycast = () => {};
+scene.add(ground);
+const groundTexCache = {};
+function groundTexture(hex) {
+  if (groundTexCache[hex]) return groundTexCache[hex];
+  const S = 512, u = S / 30, cv = document.createElement('canvas'); cv.width = cv.height = S;
+  const ctx = cv.getContext('2d'), c = new THREE.Color(hex), hsl = {};
+  c.getHSL(hsl); c.setHSL(hsl.h, Math.min(hsl.s, 0.5), Math.min(0.2, Math.max(0.09, hsl.l * 1.9)));
+  ctx.fillStyle = '#' + c.getHexString(); ctx.fillRect(0, 0, S, S);
+  ctx.filter = 'blur(' + (0.4 * u).toFixed(1) + 'px)'; // the dark line where the board stands
+  ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(S / 2 - 4.7 * u, S / 2 - 5.95 * u, 9.4 * u, 11.9 * u);
+  ctx.filter = 'none'; ctx.globalCompositeOperation = 'destination-in';
+  const g = ctx.createRadialGradient(S / 2, S / 2, 5 * u, S / 2, S / 2, 14.5 * u); // fading into the room
+  g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.35, 'rgba(0,0,0,0.8)'); g.addColorStop(0.7, 'rgba(0,0,0,0.25)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+  return (groundTexCache[hex] = tex);
+}
+// the two lights that keep their place beside the viewer: the lamp at the left, the rim light at the far side
+function placeViewerLights() {
+  const az = viewAz(), at = (l, a, r, y) => l.position.set(r * Math.sin(az + a), y, r * Math.cos(az + a));
+  at(lamp, -1.35, 12, 8);
+  if (litScene) at(fill, Math.PI + 0.45, 9, 4.2); else fill.position.set(-5, 6, -6);
+}
+// (a chosen background picture is a place of its own: no table top in front of it)
+function showGround() { ground.visible = litScene && bgOverride === 'auto'; }
+function applyLighting(t) {
+  const real = !!t.real;
+  litScene = !real && !t.topDown && !t.inkTiles;
+  sceneToneMapping = real ? THREE.ACESFilmicToneMapping : litScene ? THREE.NeutralToneMapping : THREE.LinearToneMapping;
+  themeExposure = real ? (t.realExposure || 1.12) : 1;
+  renderer.toneMapping = sceneToneMapping;
+  renderer.toneMappingExposure = sceneBrightness * themeExposure;
+  const solid = litScene || real; // (a frame with rounded edges that catch the light, and a shadow)
+  if (solid && !realFrameGeo) realFrameGeo = new RoundedBoxGeometry(9.4, 0.5, 11.9, 4, 0.09);
+  frame.geometry = solid ? realFrameGeo : boxFrameGeo;
+  frame.castShadow = solid;
+  if (litScene) {
+    if (t.frameRough == null) frameMat.roughness = 0.5;
+    frameMat.clearcoat = 0.2; frameMat.clearcoatRoughness = 0.5; // (satin: a gloss would mirror the lamps as glare)
+    groundMat.map = groundTexture(t.bg); groundMat.needsUpdate = true;
+  }
+  showGround();
+  gridOverlayMesh.visible = khmerBoardStyle && !litScene;
+  gridLines.visible = khmerBoardStyle && litScene;
+  refreshLightScale();
   // tighter, cleaner shadows: the shadow camera spans the table around the board, with a normal bias against acne.
   // No depth bias: a negative one left the board under a flat piece (a pawn's underside sits on it) lit, so a pawn
   // cast only a hollow ring -- hidden by the old blurrier soft shadows, plain to see with three.js r182+'s sharper ones.
-  const ext = real ? 9.5 : 7;
+  const ext = solid ? 9.5 : 7;
   sun.shadow.camera.left = -ext; sun.shadow.camera.right = ext; sun.shadow.camera.top = ext; sun.shadow.camera.bottom = -ext;
-  sun.shadow.bias = 0; sun.shadow.normalBias = real ? 0.02 : 0;
+  sun.shadow.bias = 0; sun.shadow.normalBias = solid ? 0.02 : 0;
+  sun.shadow.radius = litScene ? 2.5 : 1;
   sun.shadow.camera.updateProjectionMatrix();
 }
 
@@ -9122,7 +9224,7 @@ const galacticPlanetMat = (kind, emissiveHex, emissiveIntensity) => new THREE.Me
   map: buildGalacticTexture(kind), roughness: 0.55, metalness: 0.05,
   emissive: new THREE.Color(emissiveHex), emissiveIntensity
 });
-const MAT_PLANET_SUN = galacticPlanetMat('star', 0xff8a2a, 0.9);
+const MAT_PLANET_SUN = galacticPlanetMat('star', 0xff8a2a, 0.9); MAT_PLANET_SUN.toneMapped = false; // (it shines)
 const MAT_PLANET_NEBULA = galacticPlanetMat('nebula', 0x6a3fd8, 0.22);
 const MAT_PLANET_NATURE = galacticPlanetMat('nature', 0x2f9c3a, 0.16);
 const MAT_PLANET_STORM = galacticPlanetMat('storm', 0x2a6fc0, 0.18);
@@ -10373,6 +10475,7 @@ let sideViewMode = 0;
 function applySideTrays() {
   const turned = sideViewMode === 1;
   frame.rotation.y = turned ? Math.PI / 2 : 0;
+  ground.rotation.z = frame.rotation.y; // (the dark line painted round the board turns with it)
   trayEnds.forEach((t, k) => {
     const s = k === 0 ? 1 : -1; // trayEnds[0] is White's tray (near White's seat, or on White's right)
     t.rotation.y = turned ? Math.PI / 2 : 0;
@@ -11370,7 +11473,7 @@ function updateBackground() {
     bgFadeOutTimer = setTimeout(() => fadeEl.classList.remove('show'), 30);
   }, 220);
 }
-document.getElementById('bgSel').onchange = (e) => { bgOverride = e.target.value; updateBackground(); };
+document.getElementById('bgSel').onchange = (e) => { bgOverride = e.target.value; updateBackground(); showGround(); };
 document.getElementById('bgSoftness').oninput = () => { if (bgOverride !== 'auto') updateBackground(); };
 document.getElementById('bgStrokeChk').onchange = () => { if (bgOverride !== 'auto') updateBackground(); };
 
@@ -11501,7 +11604,7 @@ function applyTheme(key) {
   // a higher floor via pieceBFloor. Everything else only gets a low safety
   // floor so an intentionally-dark, high-contrast color (e.g. Angkor
   // Stone's charcoal) isn't dragged back toward gray.
-  raiseMinLightness(MAT_B.color, t.pieceBFloor || 0.1);
+  raiseMinLightness(MAT_B.color, (khmerBoardStyle && t.pieceBFloorKhmer) || t.pieceBFloor || 0.1);
   applyPieceLuminescence();
   // Snapshot the real, final piece colors (see pieceRealColorW/B's own
   // comment) now, before anything below can overwrite MAT_W/MAT_B.color
@@ -11674,8 +11777,10 @@ function applyTheme(key) {
   }
   gridOverlayMesh.visible = khmerBoardStyle;
   gridOverlayMat.map = buildGridTexture(t.gridInk || t.labelInk);
+  gridLitMat.color.set(t.gridInk || t.labelInk);
   applyRealism(t);
   gridOverlayMat.needsUpdate = true;
+  applyLighting(t);
   buildLabels();
   if (state) { rebuildPieces(); rebuildCaptured(); updateSquareTints(); }
   // keep an active selection's legal-move indicators consistent with
@@ -16311,7 +16416,7 @@ applyRulesLang();
 // and en string; the modal below renders them bilingually and the small
 // dot on the "What's New" button auto-clears once a player has opened it
 // for the current APP_VERSION (tracked in localStorage).
-const APP_VERSION = '1.6.141';
+const APP_VERSION = '1.6.142';
 window.__oukVersion = APP_VERSION; // (the service worker is registered with it: a new cache for every version, see sw.js)
 // Settings that removed features kept in localStorage: cleared at start-up so nothing stale stays on players'
 // devices. When a feature that stores a localStorage key is removed, add its key here.
@@ -16320,6 +16425,18 @@ const RETIRED_STORAGE_KEYS = [
 ];
 try { RETIRED_STORAGE_KEYS.forEach((k) => localStorage.removeItem(k)); } catch (e) {}
 const WHATS_NEW = [
+  {
+    version: '1.6.142',
+    date: '2026-12-23',
+    title: { kh: 'ពន្លឺថ្មីសម្រាប់ក្ដារអុក 3D', en: 'New lighting for the 3D boards' },
+    items: [
+      { kh: 'ស្បែក 3D មានពន្លឺធម្មជាតិជាងមុន៖ កូនអុកមូលមើលទៅមូល ពណ៌ខ្មៅពិតជាខ្មៅ ហើយពណ៌ក្ដារស្រស់ជាងមុន', en: 'The 3D themes are lit more naturally: round pieces look round, black is really black, and the boards have richer colours' },
+      { kh: 'ក្ដារអុកឥឡូវដាក់លើតុ មានស្រមោលនៅជុំវិញ ជំនួសឱ្យការអណ្ដែតក្នុងទីងងឹត', en: 'The board now stands on a table with a shadow around it, instead of floating in the dark' },
+      { kh: 'បន្ទាត់ក្ដារច្បាស់ជាងមុន ហើយស្រមោលកូនអុកធ្លាក់លើបន្ទាត់ផងដែរ', en: 'The grid lines are sharper, and the shadows of the pieces fall across them too' },
+      { kh: 'ពន្លឺ «Spotlight» ឥឡូវពិតជាចង្កៀងបំភ្លឺកណ្ដាលក្ដារ', en: 'The Spotlight setting is now a real lamp on the middle of the board' },
+      { kh: 'ក្នុងស្បែក «ទំនើបយប់» និង «ថ្មអង្គរ» កូនអុកខាងខ្មៅងងឹតជាងមុន ងាយមើលឃើញលើក្ដារ', en: 'In Original Night and Original Stone the dark side is darker, so it stands out from the board' }
+    ]
+  },
   {
     version: '1.6.141',
     date: '2026-12-23',
@@ -20706,7 +20823,7 @@ window.__ouk = {
   // Test-only (tools/checks/saved-data.js): what a removed feature leaves behind must still load cleanly
   debugSavePayload: () => buildSavePayload(),
   debugRestorePayload: (payload) => restoreSavePayload(payload),
-  debugBoardStyle: () => ({ khmer: khmerBoardStyle, grid: gridOverlayMesh.visible, checkbox: document.getElementById('khmerBoardChk').checked }),
+  debugBoardStyle: () => ({ khmer: khmerBoardStyle, grid: gridOverlayMesh.visible || gridLines.visible, checkbox: document.getElementById('khmerBoardChk').checked }),
   debugProfileThemeSelect: () => { fillProfileThemeSelect(); const sel = document.getElementById('profileDefaultTheme'); return { value: sel.value, index: sel.selectedIndex }; },
   debugKnownThemeKey: (key) => knownThemeKey(key),
   debugThemeLists: () => ({ themes: Object.keys(THEMES), options: Array.from(document.getElementById('themeSel').options).map((o) => o.value),
@@ -20979,7 +21096,7 @@ window.__ouk = {
     return { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 };
   },
   tileColorsUniform: () => new Set(squareMeshes.map(m => m.userData.baseColor)).size === 1,
-  gridVisible: () => gridOverlayMesh.visible,
+  gridVisible: () => gridOverlayMesh.visible || gridLines.visible,
   pieceStyle: () => pieceStyleOverride,
   pieceStyleEffective: () => pieceStyle(),
   resolvedPieceStyle: () => pieceStyle(),
@@ -21599,6 +21716,7 @@ function loop() {
   retrackGalacticOrbit(); // bob Galactic pieces and orbit their moons
   if (sceneBusy || now - lastShadowAt >= idleMs) { renderer.shadowMap.needsUpdate = true; lastShadowAt = now; shadowsDrawn++; }
   syncSceneEnvironment();
+  placeViewerLights();
   renderer.render(scene, camera);
   lastRenderAt = now; framesDrawn++;
   drawWhy[sceneBusy ? (animating === 2 ? 'anim' : 'changed') : moved ? 'camera' : now < sceneInputUntil ? 'input' : animating ? 'pulse' : 'idle']++;
