@@ -140,7 +140,7 @@ footer.foot::before{content:'';display:block;height:7px;margin:-18px 0 14px;back
 <li><strong>Level 1</strong> weighs up its own move and the captures that could follow, but it often misjudges which move is best, and now and then it plays a careless one.</li>
 <li><strong>Level 2</strong> looks just as far, misjudges less and does not make careless moves.</li>
 <li><strong>Level 3</strong> looks two plies ahead (one move by each side), again with small misjudgements.</li>
-<li><strong>Level 4</strong> looks four plies ahead (two moves by each side) and seldom misjudges a move.</li>
+<li><strong>Level 4</strong> looks five plies ahead (its own next three moves and the two replies between them) and seldom misjudges a move.</li>
 <li><strong>Level 5</strong> has no limit on how far it looks: it goes deeper and deeper for up to about two and a half seconds.</li>
 </ul>
 <p>Levels 1 to 5 share one search: it remembers positions it has already worked out, tries the most promising moves first and never stops looking while a king is in check. It counts material first, using the piece values you can see in the <a href="/strategy/">strategy guide</a>, and then how freely the pieces can move, open files for the Tuuk, protected Trey and pieces left undefended. It knows the counting rules: it treats a count that runs out as the draw it is, it avoids shuffling a piece back and forth, and once the other side has almost nothing left it looks further ahead, so that it can finish a won game. It is a hobby engine, not a world-class one, so patient players can beat the top levels.</p>

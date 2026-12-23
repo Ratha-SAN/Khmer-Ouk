@@ -1,10 +1,12 @@
-// Measures the computer's levels by letting them play each other (no browser needed; about two minutes on 4 cores):
+// Measures the computer's levels by letting them play each other (no browser needed; about four and a half minutes on 4 cores):
 //   node tools/checks/ai-ladder.js [games per pair, default 24]
 // Run it after any change to LEVELS or the search in index.html. It fails (exit code 1) when:
 //  - a level does not clearly beat the one below it (a score under 65%; under 55% for level 5, which
-//    plays half as many games, with a tenth of its time);
+//    plays half as many games, with less than a quarter of its time);
 //  - level 3 or 4 cannot mate a lone Sdach before the count of 64 runs out (Tuuk + Neang, Tuuk + Koul + four Neang).
-// Level 5 gets 250 ms a move here instead of its 2.6 s, so in the game it is stronger still than the figure shown.
+// Level 5 gets 600 ms a move here instead of its 2.6 s, so in the game it is stronger still than the figure shown: with
+// its full time it scored 95% against level 4 (20 games). Before setting level 4 or 5 anew, measure with the full time
+// (take the 600 out below, and allow a quarter of an hour): a shortened match made level 4 look close when it was not.
 const fs = require('fs'), os = require('os'), path = require('path'), { fork } = require('child_process');
 
 function engine() {
@@ -16,7 +18,7 @@ function engine() {
 
 if (process.argv[2] === 'worker') {
   const E = engine();
-  const move = (S, level, recent) => E.chooseAiMove(S, level, { recent: recent.slice(-12), budget: level === 5 ? 250 : 0 });
+  const move = (S, level, recent) => E.chooseAiMove(S, level, { recent: recent.slice(-12), budget: level === 5 ? 600 : 0 });
   // one game, `a` against `b`; the result for `a`: 1, 0.5 or 0. The computer starts a count when it is losing, as in the game.
   const game = ({ a, b, aWhite }) => {
     const S = E.initialState(), level = aWhite ? [a, b] : [b, a], recent = [];
