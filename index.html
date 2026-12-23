@@ -3738,62 +3738,9 @@
     return Math.round(score);
   }
 
-  function orderMoves(S, moves) {
-    for (var i = 0; i < moves.length; i++) {
-      var m = moves[i], cap = S.board[m.to];
-      m._s = cap !== EMPTY ? 10000 + pieceVal(cap) - (pieceVal(S.board[m.from]) >> 4) : 0;
-    }
-    moves.sort(function (a, b) { return b._s - a._s; });
-    return moves;
-  }
-
-  function qsearch(S, alpha, beta, color, depth) {
-    if (S.result) return 0; // the count ran out on the way here: a draw
-    var stand = evaluate(S, color);
-    if (stand >= beta) return beta;
-    if (stand > alpha) alpha = stand;
-    if (depth <= 0) return alpha;
-    var moves = genPseudo(S, color);
-    orderMoves(S, moves);
-    for (var i = 0; i < moves.length; i++) {
-      if (S.board[moves[i].to] === EMPTY) continue; // captures only
-      var u = makeMove(S, moves[i]);
-      if (inCheck(S, color)) { unmakeMove(S, u); continue; }
-      var sc = -qsearch(S, -beta, -alpha, 1 - color, depth - 1);
-      unmakeMove(S, u);
-      if (sc >= beta) return beta;
-      if (sc > alpha) alpha = sc;
-    }
-    return alpha;
-  }
-
   var _deadline = 0, _nodes = 0;
   function TimeUp() { this.timeup = true; }
   var MAX_PLY = 30;
-
-  function search(S, depth, alpha, beta, color, ply) {
-    if (((++_nodes) & 1023) === 0 && _deadline && Date.now() > _deadline) throw new TimeUp();
-    if (S.result) return 0; // the count ran out: a draw, whatever is on the board
-    if (depth <= 0) {
-      // a side in check at the end of the line gets every way out looked at, so that a checkmate waiting there is
-      // seen as one (it used to be scored as an ordinary position: the computer walked into mates in one)
-      if (ply >= MAX_PLY || !inCheck(S, color)) return qsearch(S, alpha, beta, color, 6);
-      depth = 1;
-    }
-    var moves = genPseudo(S, color);
-    orderMoves(S, moves);
-    var legal = 0;
-    for (var i = 0; i < moves.length; i++) {
-      var u = makeMove(S, moves[i]);
-      if (inCheck(S, color)) { unmakeMove(S, u); continue; }
-      legal++;
-      var sc = -search(S, depth - 1, -beta, -alpha, 1 - color, ply + 1);
-      unmakeMove(S, u);
-      if (sc > alpha) { alpha = sc; if (alpha >= beta) break; }
-    }
-    if (legal === 0) return inCheck(S, color) ? -(MATE - ply) : 0; // stalemate = draw
-    return alpha;
-  }
 
   // a position as a short string (the board and whose turn): how the computer knows it has been here before
   function posKey(S) {
@@ -3802,85 +3749,37 @@
     return s;
   }
 
-  // The best move at `depth`. ropts (optional):
-  //   avoid: {posKey: true} -- positions the game has been in lately; a move that goes back to one loses REPEAT
-  //          points, so with nothing better to do the computer tries something else instead of shuffling one
-  //          piece back and forth;
-  //   vary:  moves within this many points of the best are treated as equal and one is picked at random (0: only
-  //          exact ties), so the same position does not always get the same answer.
+  // A move that goes back to a position the game has been in lately loses this many points, so with nothing better to
+  // do the computer tries something else instead of shuffling one piece back and forth.
   var REPEAT = 30;
-  function searchRoot(S, depth, prevBest, ropts) {
-    var color = S.turn;
-    var moves = genLegal(S, color);
-    orderMoves(S, moves);
-    if (prevBest) {
-      for (var k = 0; k < moves.length; k++) {
-        if (moves[k].from === prevBest.from && moves[k].to === prevBest.to && moves[k].special === prevBest.special) {
-          moves.splice(0, 0, moves.splice(k, 1)[0]); break;
-        }
-      }
-    }
-    var avoid = ropts && ropts.avoid, vary = (ropts && ropts.vary) || 0;
-    // Only the shallow search works out exact scores for the runners-up (which is what lets it pick among equals);
-    // deeper, that would cost about half the speed, so a later move has to be strictly better to take over.
-    var exact = depth <= 2;
-    var best = null, bestScore = -Infinity, scored = [];
-    for (var i = 0; i < moves.length; i++) {
-      var u = makeMove(S, moves[i]);
-      var pen = (avoid && avoid[posKey(S)]) ? REPEAT : 0;
-      var floor = bestScore === -Infinity ? -Infinity : bestScore + pen - (exact ? vary + 1 : 0);
-      var sc = -search(S, depth - 1, -Infinity, -floor, 1 - color, 1) - pen;
-      unmakeMove(S, u);
-      if (exact) scored.push({ m: moves[i], sc: sc });
-      if (sc > bestScore) { bestScore = sc; best = moves[i]; }
-    }
-    if (exact && scored.length > 1) {
-      var slack = Math.abs(bestScore) > MATE - 1000 ? 0 : vary; // (a forced mate: the quickest one, no variety)
-      var pool = scored.filter(function (x) { return x.sc >= bestScore - slack; });
-      if (pool.length > 1) best = pool[(Math.random() * pool.length) | 0].m;
-    }
-    return { move: best, score: bestScore };
-  }
 
   // ---- the computer's levels -----------------------------------------------
-  // Six levels, weakest to strongest:
-  //  0: the starter, for a very first game: a random legal move that takes a piece only now and then. It plans
-  //     nothing and leaves its own pieces hanging, so a newcomer can try moving, capturing and giving mate.
-  //  1: about 60% as strong as level 2, meaning it scores about 3 points to level 2's 5 when they play each
-  //     other (37.5%). The same recipe as level 2 with a wider choice of "nearly as good" moves (the best 6
-  //     instead of 5, up to 250 points off instead of 200), so it drops a little material more often. Measured
-  //     over 1,120 self-play games: 34% with a level-3 share of 0.30, 42% with 0.32, 41% with 0.33 and 42% with
-  //     0.36 (each give or take 3 points) -- the line through those puts 37.5% at 0.31.
-  //     It never plays a blind random move: even one in twenty of those makes it lose nearly every game.
-  //  2: 3 moves in 10 are level 3's own; the rest are plausible but not the best -- picked at random from the few
-  //     moves that look nearly as good two plies ahead -- so it plays soundly and rarely throws pieces away. (It
-  //     was 6 in 10 before level 3 learned to see a mate in one and to finish a won game; 3 in 10 keeps level 2
-  //     as strong as it was: 53% against the old level 2 over 200 games.)
-  //  3: a fixed two-ply search (four plies once the other side is nearly bare, so that a won game gets finished).
-  //  4: the strong search (see strongMove), up to 1 s of thinking.
-  //  5: the strong search, up to 2.6 s (hardest): about one ply deeper than level 4.
-  var TUNE = {
-    l0Take: 0.3,                                      // level 0 takes a piece this often when it can
-    l1Slip: 0, l1Best: 0.31, l1Top: 6, l1Within: 250,  // level 1: blind random moves (none), level-3 moves, the others' range
-    l2Best: 0.3, l2Top: 5, l2Within: 200
+  // Six levels, weakest to strongest. Level 0 moves at random; 1 to 5 all use the one search below (strongMove) and
+  // differ only in this table:
+  //   depth:  how many plies (single moves) it looks ahead, captures followed further (none: as far as time allows);
+  //   noise:  how far its judgement of a move is typically off, in points (a Trey is 100; at most three times this),
+  //           so that it takes a good move for a better one now and then, as a person does; a forced mate it can see
+  //           is never misjudged;
+  //   slip:   how often it plays any legal move without thinking;
+  //   finish: how many plies it looks ahead, judging exactly, once the other side is nearly bare. A level that keeps
+  //           misjudging there cannot give mate even with a Tuuk and four Neang, and every won game drifts to a draw;
+  //   budget: the longest it may think, in ms. Levels 1 to 4 nearly always reach their depth well before that, so they
+  //           play alike on a slow phone and a fast computer; level 5 uses the time it has.
+  // The numbers were set by letting the levels play each other: see tools/checks/ai-ladder.js, and run it after any
+  // change here or in the search.
+  var LEVELS = {
+    0: { take: 0.3 },                                             // the starter: takes a piece this often when it can
+    1: { depth: 1, noise: 90, slip: 0.04, finish: 2, budget: 1000 },
+    2: { depth: 1, noise: 50, finish: 3, budget: 1000 },
+    3: { depth: 2, noise: 35, finish: 5, budget: 1200 },
+    4: { depth: 4, noise: 10, finish: 6, budget: 1200 },
+    5: { budget: 2600 }
   };
 
   function randomMove(S, legal, take) {
     var caps = legal.filter(function (m) { return S.board[m.to] !== EMPTY; });
     var pool = (caps.length && Math.random() < take) ? caps : legal;
     return pool[(Math.random() * pool.length) | 0];
-  }
-  // one of the `top` moves that look best two plies ahead and are within `within` points of the very best
-  function nearBestMove(S, legal, top, within) {
-    var W = toJSON(S), color = W.turn, scored = [];
-    for (var k = 0; k < legal.length; k++) {
-      var u = makeMove(W, legal[k]);
-      scored.push({ m: legal[k], sc: -search(W, 1, -Infinity, Infinity, 1 - color, 1) });
-      unmakeMove(W, u);
-    }
-    scored.sort(function (a, b) { return b.sc - a.sc; });
-    var near = scored.filter(function (x, i) { return i < top && x.sc >= scored[0].sc - within; });
-    return near[(Math.random() * near.length) | 0].m;
   }
   // is the side to move far enough ahead of a nearly bare opponent that it should be finishing the game?
   function finishing(S) {
@@ -3891,27 +3790,8 @@
     }
     return mat[1 - S.turn] <= 600 && mat[S.turn] - mat[1 - S.turn] >= 500;
   }
-  // level 3's move: two plies -- and up to four when finishing, where the lone Sdach has so few replies that the
-  // deeper look costs little and is what finds the mate
-  function steadyMove(S, ropts) {
-    var best = searchRoot(toJSON(S), 2, null, ropts).move;
-    if (best && finishing(S)) {
-      var outer = _deadline;
-      _deadline = Math.min(outer || Infinity, Date.now() + 500);
-      try {
-        for (var d = 3; d <= 4; d++) {
-          var r = searchRoot(toJSON(S), d, best, ropts);
-          if (r.move) best = r.move;
-          if (r.score >= MATE - 100) break;
-        }
-      } catch (e) { /* out of time: keep the shallower answer */ }
-      _deadline = outer;
-    }
-    return best;
-  }
 
-  // ---- the strong search (levels 4 and 5) -----------------------------------
-  // Levels 0-3 keep the plain search above, on which their strengths were measured. Levels 4 and 5 use this one:
+  // ---- the search (levels 1 to 5) ------------------------------------------
   //  - a transposition table: a position reached again by another order of moves is not searched again, and the
   //    best move found for it last time is tried first;
   //  - move ordering by the table's move, then captures (most valuable victim first), then "killer" quiet moves
@@ -4107,11 +3987,14 @@
     return { move: best, score: bestScore };
   }
 
-  // levels 4 and 5: deepen one ply at a time until the thinking time is used up. A new depth is only started while
-  // less than 45% of the time is gone (the next one usually takes three or four times as long as the last).
+  // Deepen one ply at a time until the depth asked for, or the thinking time is used up. A new depth is only started
+  // while less than 45% of the time is gone (the next one usually takes three or four times as long as the last).
+  // how: { budget, depth, noise } as in LEVELS; avoid: { posKey: true }, the positions the game has been in lately
   var _lastDepth = 0; // (the depth the last strong search completed: for tests)
-  function strongMove(S, legal, budget, ropts) {
-    var W = toJSON(S), start = Date.now(), best = null;
+  function strongMove(S, legal, how, avoid) {
+    var W = toJSON(S), start = Date.now(), best = null, budget = how.budget, maxDepth = how.depth || 30;
+    // a level that looks only so far must not profit from what a deeper search (a hint) has left in the table
+    if (how.depth) { ttFlag.fill(0); hist.fill(0); }
     clearHeuristics();
     var moves = legal.map(function (m) { var c = { from: m.from, to: m.to, special: m.special }; c._e = encMove(c); return c; });
     orderStrong(W, moves, -1, 0);
@@ -4120,10 +4003,15 @@
       noise = {};
       for (var k = 0; k < moves.length; k++) noise[moves[k]._e] = (Math.random() * 10) | 0;
     }
+    if (how.noise) { // one misjudgement for each move, on a bell curve, the same for the whole search
+      noise = noise || {};
+      for (var q = 0; q < moves.length; q++)
+        noise[moves[q]._e] = (noise[moves[q]._e] || 0) + Math.round((Math.random() + Math.random() + Math.random() - 1.5) * 2 * how.noise);
+    }
     _deadline = start + budget;
-    for (var d = 1; d <= 30; d++) {
+    for (var d = 1; d <= maxDepth; d++) {
       try {
-        var r = rootStrong(W, d, moves, ropts && ropts.avoid, noise);
+        var r = rootStrong(W, d, moves, avoid, noise);
         if (r.move) { best = r.move; _lastDepth = d; }
         moves.sort(function (a, b) { return b._r - a._r; }); // the best first next time
         if (Math.abs(r.score) >= MATE - 100) break;    // a forced mate (for either side) is settled
@@ -4137,39 +4025,28 @@
     return best;
   }
 
-  // opts (optional): { recent: [posKey, ...] } -- the positions of the last few moves of the game
+  // opts (optional): { recent: [posKey, ...] } -- the positions of the last few moves of the game;
+  //   budget: another thinking time in ms (the hint); how: another row in place of the level's (tools/checks/ai-ladder.js)
   function chooseAiMove(S, level, opts) {
     var legal = genLegal(S, S.turn);
     if (legal.length === 0) return null;
     _nodes = 0;
-    if (level <= 0) return randomMove(S, legal, TUNE.l0Take);
-    var ropts = { avoid: null, vary: S.captureOccurred ? 0 : 6 }; // (a little variety in the opening)
+    var L = (opts && opts.how) || LEVELS[Math.max(0, Math.min(5, level))];
+    if (L.take != null) return randomMove(S, legal, L.take);
+    var closing = L.finish && finishing(S);
+    if (L.slip && !closing && Math.random() < L.slip) return randomMove(S, legal, 0.5);
+    var avoid = null;
     if (opts && opts.recent && opts.recent.length) {
-      ropts.avoid = {};
-      for (var q = 0; q < opts.recent.length; q++) ropts.avoid[opts.recent[q]] = true;
+      avoid = {};
+      for (var q = 0; q < opts.recent.length; q++) avoid[opts.recent[q]] = true;
     }
-    if (level <= 3) {
-      _deadline = Date.now() + 1200;
-      try {
-        var roll = Math.random();
-        if (level === 1) {
-          if (roll < TUNE.l1Slip) return randomMove(S, legal, 0.75);
-          if (roll >= TUNE.l1Slip + TUNE.l1Best) return nearBestMove(S, legal, TUNE.l1Top, TUNE.l1Within);
-        } else if (level === 2 && roll >= TUNE.l2Best) {
-          return nearBestMove(S, legal, TUNE.l2Top, TUNE.l2Within);
-        }
-        return steadyMove(S, ropts) || legal[0];
-      } catch (e) { return legal[(Math.random() * legal.length) | 0]; } // (out of time: only on a very slow device)
-      finally { _deadline = 0; }
-    }
-    // levels 4-5: the strong search, on a working copy (a timeout mid-search must never leave the game mutated)
-    var best = strongMove(S, legal, (opts && opts.budget) || STRONG_BUDGET[level >= 5 ? 5 : 4], ropts);
+    // (searched on a working copy: a timeout mid-search must never leave the game mutated)
+    var best = strongMove(S, legal, { budget: (opts && opts.budget) || L.budget, depth: closing ? L.finish : L.depth, noise: closing ? 0 : L.noise }, avoid);
     if (!best) return legal[0];
     for (var j = 0; j < legal.length; j++)
       if (legal[j].from === best.from && legal[j].to === best.to && legal[j].special === best.special) return legal[j];
     return legal[0];
   }
-  var STRONG_BUDGET = { 4: 1000, 5: 2600 }; // thinking time in ms: level 5 thinks longest and looks furthest ahead
 
   // ---- helpers for UI / tests ---------------------------------------------
   function sqName(sq) { return 'abcdefgh'[fileOf(sq)] + (rankOf(sq) + 1); }
@@ -4196,7 +4073,7 @@
     canCountBoard: canCountBoard, canCountPiece: canCountPiece,
     pieceHonorLimit: pieceHonorLimit, startCounting: startCounting, stopCounting: stopCounting,
     kingJumpAvailable: kingJumpAvailable, queenJumpAvailable: queenJumpAvailable,
-    evaluate: evaluate, chooseAiMove: chooseAiMove, posKey: posKey,
+    evaluate: evaluate, chooseAiMove: chooseAiMove, posKey: posKey, LEVELS: LEVELS,
     lastSearchDepth: function () { return _lastDepth; }
   };
 })(typeof self !== 'undefined' ? self : globalThis);
@@ -4666,9 +4543,21 @@
           if (k !== 5) recent.push(E.posKey(S));
           E.unmakeMove(S, u);
         });
-        var pick = E.chooseAiMove(S, 3, { recent: recent });
+        // (judging exactly: the levels' own misjudgement could make one of the other squares look better)
+        var pick = E.chooseAiMove(S, 3, { recent: recent, how: { depth: 2, budget: 1000 } });
         eq(pick.to, legal[5].to, 'the one square it has not just been on');
       }
+    });
+    T('AI levels 3 and 4: give mate to a lone Sdach within the count (Tuuk, Koul and two Neang)', function () {
+      [3, 4].forEach(function (level) {
+        var S = E.emptyState(), st = null;
+        S.captureOccurred = true; S.kingMoved = [true, true]; S.queenMoved = [true, true];
+        put(S, 'd1', E.KING, E.WHITE); put(S, 'a1', E.ROOK, E.WHITE); put(S, 'c2', E.BISHOP, E.WHITE);
+        put(S, 'e2', E.QUEEN, E.WHITE); put(S, 'f3', E.QUEEN, E.WHITE); put(S, 'd5', E.KING, E.BLACK);
+        for (var ply = 0; ply < 100 && !(st = E.gameStatus(S)); ply++)
+          E.makeMove(S, S.turn === E.WHITE ? E.chooseAiMove(S, level) : E.chooseAiMove(S, 3, { how: { depth: 3, budget: 1000 } }));
+        assert(st && st.type === 'checkmate', 'level ' + level + ': no mate in 50 moves' + (st ? ' (' + st.type + ')' : ''));
+      });
     });
     T('AI level 0 (the starter): never beats level 3, and gets checkmated by it', function () {
       var mates = 0;
@@ -15164,7 +15053,7 @@ let worker = null, workerOk = false;
 try {
   const src = document.getElementById('engine-src').textContent +
     ';self.onmessage=function(e){var S=OukEngine.fromJSON(e.data.state);' +
-    'var m=OukEngine.chooseAiMove(S,e.data.level,{recent:e.data.recent});self.postMessage({tag:e.data.tag||"ai",move:m});};';
+    'var m=OukEngine.chooseAiMove(S,e.data.level,{recent:e.data.recent,budget:e.data.budget});self.postMessage({tag:e.data.tag||"ai",move:m});};';
   worker = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
   workerOk = true;
 } catch (err) {
@@ -15220,9 +15109,9 @@ function requestHint() {
   };
   if (workerOk) {
     worker.onmessage = (e) => { if (!(e.data && e.data.tag === 'hint')) return; finish(e.data.move); };
-    worker.postMessage({ state: E.toJSON(state), level: 4, tag: 'hint' });
+    worker.postMessage({ state: E.toJSON(state), level: 5, budget: 1000, tag: 'hint' }); // (the strongest play, for a second)
   } else {
-    setTimeout(() => finish(E.chooseAiMove(state, 4)), 30);
+    setTimeout(() => finish(E.chooseAiMove(state, 5, { budget: 1000 })), 30);
   }
 }
 document.getElementById('hintBtn').onclick = requestHint;
@@ -16422,7 +16311,7 @@ applyRulesLang();
 // and en string; the modal below renders them bilingually and the small
 // dot on the "What's New" button auto-clears once a player has opened it
 // for the current APP_VERSION (tracked in localStorage).
-const APP_VERSION = '1.6.138';
+const APP_VERSION = '1.6.139';
 window.__oukVersion = APP_VERSION; // (the service worker is registered with it: a new cache for every version, see sw.js)
 // Settings that removed features kept in localStorage: cleared at start-up so nothing stale stays on players'
 // devices. When a feature that stores a localStorage key is removed, add its key here.
@@ -16431,6 +16320,16 @@ const RETIRED_STORAGE_KEYS = [
 ];
 try { RETIRED_STORAGE_KEYS.forEach((k) => localStorage.removeItem(k)); } catch (e) {}
 const WHATS_NEW = [
+  {
+    version: '1.6.139',
+    date: '2026-12-23',
+    title: { kh: 'កម្រិតកុំព្យូទ័រស្មើគ្នាជាងមុន', en: 'Fairer steps between the computer levels' },
+    items: [
+      { kh: 'កម្រិត ១ (ស្រួល) និង ២ (ធម្មតា) ងាយជាងមុន ហើយកម្រិតនីមួយៗពិបាកជាងកម្រិតមុនក្នុងគម្លាតប្រហែលគ្នា', en: 'Levels 1 (Easy) and 2 (Normal) are easier than before, and each level is now a similar step up from the one below it' },
+      { kh: 'កម្រិត ៤ (ពិបាក) ងាយជាងមុនបន្តិច ដើម្បីកុំឱ្យខ្លាំងភ្លាមៗពេកពីកម្រិត ៣។ កម្រិត ៥ (ជំនាញ) នៅតែខ្លាំងបំផុត', en: 'Level 4 (Hard) is a little easier, so the jump from level 3 is no longer so big. Level 5 (Expert) is still the strongest' },
+      { kh: 'កុំព្យូទ័រចេះបញ្ចប់ល្បែងដែលខ្លួនឈ្នះ៖ វាអុកងាប់ស្ដេចដែលនៅតែម្នាក់ឯង ជំនួសឱ្យការដើរទៅដើរមករហូតដល់ស្មើ', en: 'The computer now finishes games it is winning: it checkmates a lone Sdach instead of wandering until the count makes it a draw' }
+    ]
+  },
   {
     version: '1.6.138',
     date: '2026-12-14',
